@@ -200,6 +200,8 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
 | `minutes_uefa` | Bu sezon UEFA maçlarında, elemeler dahil |
 | `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
 | `attack_impact_elo`, `defense_impact_elo` | `impact_elo`'nun mevkiye göre bölünmüş hali; toplamları `impact_elo`'dur |
+| `season_stats` | Bu sezonun lig ve UEFA maçları birlikte (elemeler dahil). `ga` = gol + asist; `*_per_90` ve `avg_minutes` hiç oynamayanda `null`. `clean_sheets` yalnızca `GK`, `CB`, `LB`, `RB` için doludur: takımının gol yemediği ve oyuncunun en az 60 dakika oynadığı maçlar. `by_competition` aynı sayıları `league` ve `uefa` olarak ayırır |
+| `season_stats.percentiles` | On ligde aynı asıl mevkideki, bu sezon en az 270 dakika oynamış oyuncular arasındaki yer: en düşük 0, en yüksek 99. Oyuncunun kendisi 270 dakikanın altındaysa `null` |
 | `history` | Ay sonu ve bugünkü `elo` ile `market_value_eur`. Hiç oynamamış oyuncuda yalnızca bugün vardır |
 | `recent_matches` | Bu sezon oynadığı son 6 maç, en yenisi başta. `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
 
@@ -342,6 +344,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "defense_impact_elo",
           "market_value_eur",
           "value_delta_7d",
+          "season_stats",
           "history",
           "recent_matches"
         ],
@@ -365,6 +368,49 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "defense_impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
           "market_value_eur": {"type": "integer", "minimum": 0},
           "value_delta_7d": {"type": ["integer", "null"]},
+          "season_stats": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["matches", "minutes", "goals", "assists", "ga", "goals_per_90", "assists_per_90", "ga_per_90", "avg_minutes", "yellow_cards", "red_cards", "clean_sheets", "by_competition", "percentiles"],
+            "properties": {
+              "matches": {"type": "integer", "minimum": 0},
+              "minutes": {"type": "integer", "minimum": 0},
+              "goals": {"type": "integer", "minimum": 0},
+              "assists": {"type": "integer", "minimum": 0},
+              "ga": {"type": "integer", "minimum": 0},
+              "goals_per_90": {"type": ["number", "null"], "minimum": 0},
+              "assists_per_90": {"type": ["number", "null"], "minimum": 0},
+              "ga_per_90": {"type": ["number", "null"], "minimum": 0},
+              "avg_minutes": {"type": ["number", "null"], "minimum": 0},
+              "yellow_cards": {"type": "integer", "minimum": 0},
+              "red_cards": {"type": "integer", "minimum": 0},
+              "clean_sheets": {"type": ["integer", "null"], "minimum": 0},
+              "by_competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["league", "uefa"],
+                "patternProperties": {
+                  "^(league|uefa)$": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["matches", "minutes", "goals", "assists"],
+                    "properties": {
+                      "matches": {"type": "integer", "minimum": 0},
+                      "minutes": {"type": "integer", "minimum": 0},
+                      "goals": {"type": "integer", "minimum": 0},
+                      "assists": {"type": "integer", "minimum": 0}
+                    }
+                  }
+                }
+              },
+              "percentiles": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "required": ["elo_pct", "attack_impact_pct", "defense_impact_pct", "ga_per_90_pct", "minutes_pct"],
+                "patternProperties": {"_pct$": {"type": "integer", "minimum": 0, "maximum": 99}}
+              }
+            }
+          },
           "history": {
             "type": "array",
             "items": {

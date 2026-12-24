@@ -86,6 +86,29 @@ export interface RecentMatch {
   value_delta: number | null
 }
 
+export interface MatchTotals {
+  matches: number
+  minutes: number
+  goals: number
+  assists: number
+}
+
+/** Bu sezonun lig ve UEFA maçları birlikte */
+export interface SeasonStats extends MatchTotals {
+  ga: number
+  goals_per_90: number | null
+  assists_per_90: number | null
+  ga_per_90: number | null
+  avg_minutes: number | null
+  yellow_cards: number
+  red_cards: number
+  /** Yalnızca GK, CB, LB ve RB için */
+  clean_sheets: number | null
+  by_competition: { league: MatchTotals; uefa: MatchTotals }
+  /** Aynı mevkide 0-99; 270 dakikanın altında null */
+  percentiles: Record<'elo_pct' | 'attack_impact_pct' | 'defense_impact_pct' | 'ga_per_90_pct' | 'minutes_pct', number> | null
+}
+
 export interface Player {
   id: string
   name: string
@@ -108,6 +131,7 @@ export interface Player {
   defense_impact_elo: number
   market_value_eur: number
   value_delta_7d: number | null
+  season_stats: SeasonStats
   history: { date: string; elo: number; market_value_eur: number }[]
   recent_matches: RecentMatch[]
 }

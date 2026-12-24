@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { segments, ticks } from './chart'
-import { compareRows } from './compare'
+import { compareRows, seasonRows } from './compare'
 import type { Index } from './data'
 import { LEAGUES } from './leagues'
 import { link, parseHash, readScenario } from './router'
@@ -111,6 +111,21 @@ it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {
   expect(compareRows(b!, a!).find((r) => r.label === 'Oyuncu Elo')!.better).toBe(1)
   expect(rows.find((r) => r.label === 'Yaş')!.better).toBeNull()
   expect(compareRows(a!, a!).every((r) => r.better === null)).toBe(true)
+})
+
+it('sezon satırları lig ve UEFA toplamını gösterir', () => {
+  const players = readLeague('TUR-1').players
+  for (const { season_stats: s } of players) {
+    for (const key of ['matches', 'minutes', 'goals', 'assists'] as const) {
+      expect(s[key]).toBe(s.by_competition.league[key] + s.by_competition.uefa[key])
+    }
+  }
+  const scorer = players.reduce((a, b) => (b.season_stats.goals > a.season_stats.goals ? b : a))
+  const unused = players.find((p) => p.season_stats.matches === 0)!
+  const rows = seasonRows(scorer, unused)
+  expect(rows.map((r) => r.label)).toEqual(['Maç', 'Dakika', 'Gol', 'Asist', 'G+A / 90 dk'])
+  expect(rows[2]).toMatchObject({ text: [String(scorer.season_stats.goals), '0'], better: 0 })
+  expect(rows[4]).toMatchObject({ better: null })
 })
 
 it('senaryo başlığı oyuncuları ve takımı söyler', () => {

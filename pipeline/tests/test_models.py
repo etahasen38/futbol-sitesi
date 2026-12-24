@@ -418,6 +418,32 @@ def test_newcomer_has_no_value_delta_yet():
     assert pd.isna(model.build().set_index("player_id").at[109, "value_delta_7d"])
 
 
+def test_season_stats_split_and_percentiles():
+    cup = match(99, "UCL", "2026-12-08", TEAMS[0], TEAMS[1], hg=0, ag=0)
+    model = make_model(scorers=(109,), cups=(cup,))
+    players = model.build()
+    stats = model.season_stats(players)
+    s, row = stats[109], players.set_index("player_id").loc[109]
+    parts = s["by_competition"]
+    assert parts["uefa"] == {"matches": 1, "minutes": 90, "goals": 1, "assists": 0}
+    assert parts["league"]["minutes"] == row["minutes_season"] and parts["league"]["goals"] == row["goals_season"]
+    assert all(s[k] == parts["league"][k] + parts["uefa"][k] for k in ("matches", "minutes", "goals", "assists"))
+    assert s["ga"] == s["goals"] and s["goals_per_90"] == s["ga_per_90"] == 1 and s["avg_minutes"] == 90
+    assert s["percentiles"]["ga_per_90_pct"] == 99      # mevkisinde gol atan tek oyuncu
+    assert s["clean_sheets"] is None and stats[101]["clean_sheets"] >= 1
+
+
+def test_season_stats_of_unused_player():
+    model = make_model(extra_squad=((150, "MID"),))
+    s = model.season_stats(model.build())[150]
+    assert s["matches"] == 0 and s["ga_per_90"] is None and s["avg_minutes"] is None and s["percentiles"] is None
+
+
+def test_percentile_scale():
+    groups = pd.Series([1, 2, 2, 5, 7]).groupby([0, 0, 0, 0, 1])
+    assert pe.percentile(groups).fillna(-1).tolist() == [0, 50, 50, 99, -1]
+
+
 def test_transferred_player_takes_the_new_team():
     run_lineups = make_model().rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals",
                                      "assists"]].copy()

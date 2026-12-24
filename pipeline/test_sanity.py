@@ -191,6 +191,17 @@ def test_single_match_value_moves_are_small(players):
     assert (d.loc[d["katkı"] > 0, "değişim"] < 0).mean() < 0.01   # yalnızca kırmızı kart ve kendi kalesine gol
 
 
+def test_season_stats(players):
+    s = pd.json_normalize(players["season_stats"].tolist())
+    assert (s["by_competition.league.minutes"] == players["minutes_season"].to_numpy()).all()
+    assert (s["by_competition.uefa.minutes"] == players["minutes_uefa"].to_numpy()).all()
+    assert s["percentiles.elo_pct"].notna().eq(s["minutes"] >= config.PERCENTILE_MIN_MINUTES).all()
+    middle = s.groupby(players["primary_position"].to_numpy())["percentiles.elo_pct"].median()
+    assert middle.between(47, 52).all()
+    assert 2 < s["yellow_cards"].sum() / load_matches().query(
+        "season == @config.CURRENT_SEASON and status == 'FINISHED'").shape[0] < 6
+
+
 # --- Veri ---
 
 def test_cache_is_complete():

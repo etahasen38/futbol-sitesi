@@ -4,9 +4,10 @@ import { DownloadButton } from '../components/DownloadButton'
 import { LineChart } from '../components/LineChart'
 import { Pitch } from '../components/Pitch'
 import { RecentMatches } from '../components/RecentMatches'
+import { SeasonStats } from '../components/SeasonStats'
 import { button, Change, Notice, Panel, primaryButton, Stat, ValueChange } from '../components/ui'
 import { useLeagues, type Index, type League } from '../data'
-import { decimal, euroMillions, euroShort, fileSlug, integer } from '../format'
+import { decimal, euroMillions, euroShort, fileSlug } from '../format'
 import { leagueName, POSITION_NAMES } from '../leagues'
 import { link } from '../router'
 import { playerRanks } from '../stats'
@@ -47,10 +48,6 @@ function Profile({ player, league, updated }: { player: Player; league: League; 
               {ranks.league.place}. <span className="text-sm font-normal text-soft">/ {ranks.league.of}</span>
             </Stat>
           </dl>
-          <p className="mt-5 text-sm text-soft">
-            Bu sezon ligde {integer(player.minutes_season)} dakika, {player.goals_season} gol, {player.assists_season} asist.
-            {player.minutes_uefa > 0 && ` UEFA maçlarında ${integer(player.minutes_uefa)} dakika.`}
-          </p>
           {(player.position_estimated || player.age === null) && (
             <ul className="mt-3 space-y-1 border-l-2 border-line pl-3 text-xs text-soft">
               {player.position_estimated && <li>Mevki tahminidir: son iki sezonda ilk 11'de başladığı maç yok, kadro listesindeki grubundan ({POSITION_NAMES[player.primary_position].toLocaleLowerCase('tr')}) alındı.</li>}
@@ -65,6 +62,7 @@ function Profile({ player, league, updated }: { player: Player; league: League; 
         </div>
         <Pitch player={player} />
       </section>
+      <SeasonStats player={player} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Tahmini piyasa değeri" note={HISTORY_NOTE}>
           <LineChart label={`${player.name} piyasa değeri geçmişi`} format={euroMillions} axisFormat={euroShort}

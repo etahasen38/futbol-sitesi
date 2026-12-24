@@ -1,5 +1,5 @@
 {
-"last_updated":"2026-12-24T22:28:56Z",
+"last_updated":"2026-12-24T23:09:42Z",
 "teams":[
 {"rank":1,"id":"barcelona","name":"Barcelona","league":"ESP-1","elo":1942.0,"elo_delta_7d":3.0,"attack_rating":2.125,"defense_rating":0.641,"total_market_value_eur":1378000000,"avg_age":23.2,"squad_size":35},
 {"rank":2,"id":"paris-saint-germain","name":"Paris Saint-Germain","league":"FRA-1","elo":1936.3,"elo_delta_7d":0.0,"attack_rating":1.648,"defense_rating":0.582,"total_market_value_eur":1216300000,"avg_age":24.3,"squad_size":29},

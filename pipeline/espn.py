@@ -12,7 +12,7 @@ from teams import TeamRegistry
 MATCH_COLUMNS = ["event_id", "season", "competition", "stage", "date", "home_team_id", "away_team_id",
                  "status", "home_goals", "away_goals", "neutral", "extra_time", "awarded"]
 LINEUP_COLUMNS = ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]
-INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals"]
+INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals", "yellow_cards"]
 PLAYER_COLUMNS = ["player_id", "name", "birth_date", "group"]
 SQUAD_COLUMNS = ["team_id", "player_id"]
 NOT_PLAYED = ("POSTPONED", "CANCELED", "CANCELLED", "ABANDONED", "SUSPENDED", "FORFEIT")
@@ -78,7 +78,7 @@ def _minute(play: dict) -> int:
 
 
 def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegistry) -> tuple[list, dict, list]:
-    """Oynayan oyuncuların satırları, {oyuncu: ad} ve kırmızı kart / kendi kalesine gol satırları.
+    """Oynayan oyuncuların satırları, {oyuncu: ad} ve kart / kendi kalesine gol satırları.
     Kadro yayımlanmamışsa üçü de boştur."""
     rows, names, incidents = [], {}, []
     for side in summary.get("rosters") or []:
@@ -102,9 +102,9 @@ def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegis
                          int(p.get("formationPlace") or 0) if p["starter"] else 0,
                          min(length, max(1, end - start)),
                          int(stats.get("totalGoals", 0)), int(stats.get("goalAssists", 0))))
-            own_goals = int(stats.get("ownGoals", 0))
-            if reds or own_goals:
-                incidents.append((event_id, pid, len(reds), own_goals))
+            own_goals, yellows = int(stats.get("ownGoals", 0)), int(stats.get("yellowCards", 0))
+            if reds or own_goals or yellows:
+                incidents.append((event_id, pid, len(reds), own_goals, yellows))
     return rows, names, incidents
 
 

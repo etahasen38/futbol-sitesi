@@ -13,7 +13,7 @@ LINEUPS_DIR = CACHE_DIR / "lineups"    # {yarışma}/{yıl-ay}.csv
 TEAMS_CSV = CACHE_DIR / "teams.csv"
 PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
-INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kırmızı kartlar ve kendi kalesine goller
+INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller; sarı kartlar 2026/27'den başlar
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
 
@@ -269,5 +269,8 @@ VALUE_IDLE_DAILY_LIMIT = 0.001                  # günde en çok binde 1
 
 # --- Çıktılar ---
 RECENT_MATCHES = 6
+PERCENTILE_MIN_MINUTES = 270   # mevki kıyasına bu sezon (lig + UEFA) en az bu kadar oynayan girer
+CLEAN_SHEET_POSITIONS = ("GK", "CB", "LB", "RB")
+CLEAN_SHEET_MIN_MINUTES = 60
 PLAYER_HISTORY_WARMUP_DAYS = 45  # ilk maç kadrosundan bu kadar gün sonrasına kadar geçmiş yazılmaz
 UEFA_TOP = 100

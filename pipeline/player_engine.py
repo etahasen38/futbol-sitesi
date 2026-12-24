@@ -67,6 +67,16 @@ def positions_of(rows: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"primary": primary, "secondary": secondary.reindex(primary.index)})
 
 
+PERCENTILES = {"elo_pct": "player_elo", "attack_impact_pct": "attack_impact_elo",
+               "defense_impact_pct": "defense_impact_elo", "ga_per_90_pct": "ga_per_90", "minutes_pct": "minutes"}
+
+
+def percentile(groups) -> pd.Series:
+    """Gruptaki yer: en düşük 0, en yüksek 99; eşitler ortalama sırayı alır. Tek kişilik grupta NaN."""
+    others = groups.transform("size") - 1
+    return ((groups.rank() - 1) / others.where(others > 0) * 99).round()
+
+
 class PlayerModel:
     def __init__(self, run: EloRun, lineups: pd.DataFrame, squads: pd.DataFrame, registry: pd.DataFrame,
                  today: pd.Timestamp) -> None:
@@ -92,7 +102,9 @@ class PlayerModel:
         rows["opponent_elo"] = np.where(home, rows["away_elo"], rows["home_elo"])
         rows["conceded"] = np.where(home, rows["away_goals"], rows["home_goals"]).astype(float)
         rows["day"] = day_number(rows["date"])
-        rows["punished"] = rows["punished"].astype(bool) if "punished" in rows else False
+        for column in ("red_cards", "own_goals", "yellow_cards"):
+            rows[column] = rows[column] if column in rows else 0
+        rows["punished"] = rows["red_cards"] + rows["own_goals"] > 0
         season_league = {(s, t): lg for s, leagues in self.run.members.items()
                          for lg, teams in leagues.items() for t in teams}
         rows["league"] = [season_league.get(k) for k in zip(rows["season"], rows["team_id"])]
@@ -346,6 +358,37 @@ class PlayerModel:
             out[f"{column}_season"] = league[column].sum()
         out["minutes_uefa"] = cups["minutes"].sum()
         return out.fillna(0).astype(int).reset_index(drop=True)
+
+    def season_stats(self, players: pd.DataFrame) -> dict[int, dict]:
+        """Bu sezonun lig ve UEFA istatistikleri. `players`, build() çıktısıdır."""
+        r = self.rows[self.rows["season"] == config.CURRENT_SEASON]
+        r = r.assign(matches=1, clean_sheets=(r["conceded"] == 0) & (r["minutes"] >= config.CLEAN_SHEET_MIN_MINUTES))
+        sums = ["matches", "minutes", "goals", "assists"]
+        domestic = r["competition"].isin(config.LEAGUES)
+        league, uefa, total = (
+            r[m].groupby("player_id")[[*sums, "yellow_cards", "red_cards", "clean_sheets"]].sum()
+            .reindex(self.pid, fill_value=0).astype(int) for m in (domestic, ~domestic, domestic | ~domestic))
+        total["ga"] = total["goals"] + total["assists"]
+        nineties = (total["minutes"] / 90).where(total["minutes"] > 0)
+        rates = pd.DataFrame({f"{c}_per_90": total[c] / nineties for c in ("goals", "assists", "ga")})
+        rates["avg_minutes"] = total["minutes"] / total["matches"].where(total["matches"] > 0)
+
+        compared = players.set_index("player_id").assign(ga_per_90=rates["ga_per_90"], minutes=total["minutes"])
+        pool = compared[compared["minutes"] >= config.PERCENTILE_MIN_MINUTES].groupby("primary")
+        percentiles = pd.DataFrame({name: percentile(pool[column]) for name, column in PERCENTILES.items()}).dropna()
+
+        out = {}
+        for pid, primary in zip(self.pid, self.players["primary"]):
+            t = total.loc[pid]
+            out[pid] = {
+                **{k: int(t[k]) for k in (*sums, "ga")},
+                **{k: None if pd.isna(v) else round(float(v), 1 if k == "avg_minutes" else 2)
+                   for k, v in rates.loc[pid].items()},
+                "yellow_cards": int(t["yellow_cards"]), "red_cards": int(t["red_cards"]),
+                "clean_sheets": int(t["clean_sheets"]) if primary in config.CLEAN_SHEET_POSITIONS else None,
+                "by_competition": {k: {c: int(x.at[pid, c]) for c in sums} for k, x in (("league", league), ("uefa", uefa))},
+                "percentiles": {k: int(v) for k, v in percentiles.loc[pid].items()} if pid in percentiles.index else None}
+        return out
 
     # --- Yayımlanan değer ---
 

@@ -211,9 +211,10 @@ def test_red_card_and_stoppage_time_minutes():
     side = lineup(1, 100)
     side["roster"][1]["plays"] = [{"clock": {"displayValue": "45'+2'"}, "redCard": True}]
     side["roster"][2]["stats"] = [{"name": "ownGoals", "value": 1.0}]
+    side["roster"][3]["stats"] = [{"name": "yellowCards", "value": 1.0}]
     rows, _, incidents = espn.parse_lineups({"rosters": [side]}, 5, 90, TeamRegistry())
     assert {r[2]: r[5] for r in rows}[101] == 45
-    assert incidents == [(5, 101, 1, 0), (5, 102, 0, 1)]
+    assert incidents == [(5, 101, 1, 0, 0), (5, 102, 0, 1, 0), (5, 103, 0, 0, 1)]
 
 
 def test_incidents_mark_lineup_rows(tmp_path, monkeypatch):
@@ -222,11 +223,11 @@ def test_incidents_mark_lineup_rows(tmp_path, monkeypatch):
     path = fetch_daily.lineup_path("TUR-1", "2026-09-01")
     path.parent.mkdir(parents=True)
     pd.DataFrame([(5, "a", p, "4-3-3", 1, 90, 0, 0) for p in (1, 2)], columns=espn.LINEUP_COLUMNS).to_csv(path, index=False)
-    assert not fetch_daily.load_lineups()["punished"].any()
-    fetch_daily.save_incidents([(5, 2, 1, 0)])
-    fetch_daily.save_incidents([(5, 2, 1, 0), (6, 1, 0, 1)])
+    assert (fetch_daily.load_lineups()[["red_cards", "own_goals", "yellow_cards"]] == 0).all(axis=None)
+    fetch_daily.save_incidents([(5, 2, 1, 0, 0)])
+    fetch_daily.save_incidents([(5, 2, 1, 0, 1), (6, 1, 0, 1, 0)])
     assert len(fetch_daily.load_incidents()) == 2
-    assert fetch_daily.load_lineups()["punished"].tolist() == [False, True]
+    assert fetch_daily.load_lineups()[["red_cards", "yellow_cards"]].values.tolist() == [[0, 0], [1, 1]]
 
 
 def make_season(n=8):

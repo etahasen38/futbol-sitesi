@@ -58,7 +58,7 @@ def team_totals(players: pd.DataFrame) -> pd.DataFrame:
 
 
 def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFrame, players: pd.DataFrame,
-                team_histories: dict, histories: dict, recent: dict, name_of, stamp: str) -> dict:
+                team_histories: dict, histories: dict, recent: dict, stats: dict, name_of, stamp: str) -> dict:
     return {
         "id": league.contract_code, "name": league.name, "country": league.country,
         "season": config.CURRENT_SEASON, "last_updated": stamp,
@@ -71,6 +71,7 @@ def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFra
                      "primary_position": p["primary"], "secondary_positions": list(p["secondary"]),
                      "position_estimated": bool(p["position_estimated"]),
                      "is_external_uefa": bool(p["is_external_uefa"]), **pick(p, PLAYER_FIELDS),
+                     "season_stats": stats[p["player_id"]],
                      "history": histories.get(p["player_id"], []), "recent_matches": recent.get(p["player_id"], [])}
                     for p in players.sort_values(["market_value_eur", "player_id"],
                                                  ascending=[False, True]).to_dict("records")]}

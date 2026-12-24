@@ -86,19 +86,19 @@ def lineup_path(competition: str, date: str) -> Path:
 
 
 def load_lineups() -> pd.DataFrame:
+    """Maç kadroları; kart ve kendi kalesine gol sayıları da eklenir."""
     frames = [pd.read_csv(p, dtype={"formation": str}) for p in sorted(config.LINEUPS_DIR.glob("*/*.csv"))]
+    counts = espn.INCIDENT_COLUMNS[2:]
     if not frames:
-        return pd.DataFrame(columns=[*espn.LINEUP_COLUMNS, "punished"])
-    rows, bad = pd.concat(frames)[espn.LINEUP_COLUMNS], load_incidents()
-    punished = pd.MultiIndex.from_frame(rows[["event_id", "player_id"]]).isin(
-        pd.MultiIndex.from_frame(bad[["event_id", "player_id"]]))
-    return rows.assign(punished=punished)
+        return pd.DataFrame(columns=[*espn.LINEUP_COLUMNS, *counts])
+    rows = pd.concat(frames)[espn.LINEUP_COLUMNS].merge(load_incidents(), on=["event_id", "player_id"], how="left")
+    return rows.fillna(dict.fromkeys(counts, 0)).astype(dict.fromkeys(counts, int))
 
 
 def load_incidents() -> pd.DataFrame:
     if not config.INCIDENTS_CSV.exists():
-        return pd.DataFrame(columns=espn.INCIDENT_COLUMNS)
-    return pd.read_csv(config.INCIDENTS_CSV)
+        return pd.DataFrame(columns=espn.INCIDENT_COLUMNS, dtype=int)
+    return pd.read_csv(config.INCIDENTS_CSV).reindex(columns=espn.INCIDENT_COLUMNS, fill_value=0)
 
 
 def save_incidents(rows: list[tuple]) -> None:

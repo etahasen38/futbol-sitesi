@@ -6,7 +6,7 @@ import { Pitch } from '../components/Pitch'
 import { SearchBox } from '../components/SearchBox'
 import { Notice, Panel, TableFrame, ValueChange, Change, cell } from '../components/ui'
 import { useLeagues, type Index, type League } from '../data'
-import { compareRows, type CompareRow } from '../compare'
+import { compareRows, seasonRows, type CompareRow } from '../compare'
 import { euroMillions, euroShort, fileSlug, shortDate } from '../format'
 import { leagueName, POSITION_NAMES } from '../leagues'
 import { link, replace } from '../router'
@@ -97,7 +97,13 @@ export function ComparePage({ query, index }: { query: URLSearchParams; index: I
   let details: ReactNode = null
   if (error) details = <Notice error={error}>{null}</Notice>
   else if (a && b) {
-    const rows = compareRows(a.player, b.player)
+    const body = (rows: CompareRow[]) => rows.map((row) => (
+      <tr key={row.label} className="border-b border-line last:border-0">
+        <RowCell row={row} side={0} />
+        <th scope="row" className="px-2 py-2.5 text-center text-xs font-normal text-soft">{row.label}</th>
+        <RowCell row={row} side={1} />
+      </tr>
+    ))
     details = (
       <>
         <TableFrame minWidth="min-w-[340px]">
@@ -109,14 +115,12 @@ export function ComparePage({ query, index }: { query: URLSearchParams; index: I
               <th scope="col" className="px-3 py-2 text-left font-medium">{b.player.name}</th>
             </tr>
           </thead>
+          <tbody>{body(compareRows(a.player, b.player))}</tbody>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.label} className="border-b border-line last:border-0">
-                <RowCell row={row} side={0} />
-                <th scope="row" className="px-2 py-2.5 text-center text-xs font-normal text-soft">{row.label}</th>
-                <RowCell row={row} side={1} />
-              </tr>
-            ))}
+            <tr className="border-y border-line bg-raised">
+              <th scope="colgroup" colSpan={3} className="px-3 py-2 text-center text-xs font-semibold">Bu sezon, lig ve UEFA</th>
+            </tr>
+            {body(seasonRows(a.player, b.player))}
           </tbody>
         </TableFrame>
         <div className="grid gap-6 lg:grid-cols-2">

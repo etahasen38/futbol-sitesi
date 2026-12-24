@@ -1,4 +1,4 @@
-import { compareRows } from '../compare'
+import { compareRows, seasonRows } from '../compare'
 import type { League } from '../data'
 import { decimal, euroMillions, euroShort, percent, signed } from '../format'
 import { leagueName, POSITION_NAMES } from '../leagues'
@@ -72,15 +72,17 @@ export function drawCompareCard({ players, teams, updated }: {
     card.pitch(p, i ? RIGHT - half / 2 - 115 : MARGIN + half / 2 - 115, 232, 230, colors[i]!)
   })
 
-  const rows = compareRows(...players).filter((r) => r.label !== 'Lig dakikası')
+  const season = seasonRows(...players).filter((r) => r.label !== 'Maç' && r.label !== 'Dakika')
+    .map((r) => ({ ...r, label: `Bu sezon ${r.label === 'G+A / 90 dk' ? r.label : r.label.toLocaleLowerCase('tr')}` }))
+  const rows = [...compareRows(...players), ...season]
   rows.forEach((row, i) => {
-    const y = 612 + i * 47
-    if (i) card.line([[MARGIN, y - 33], [RIGHT, y - 33]], color('line'), 1.5)
+    const y = 602 + i * 40
+    if (i) card.line([[MARGIN, y - 28], [RIGHT, y - 28]], color('line'), 1.5)
     card.text(row.label, center, y, { size: 24, color: soft, align: 'center' })
     row.text.forEach((text, side) => {
       const better = row.better === side
       const w = card.text(text, side ? RIGHT : MARGIN, y, {
-        size: 32, weight: better ? 700 : 400, color: better ? color('ink') : soft, align: side ? 'right' : 'left' })
+        size: 28, weight: better ? 700 : 400, color: better ? color('ink') : soft, align: side ? 'right' : 'left' })
       if (better) card.rect(side ? RIGHT - w - 30 : MARGIN + w + 16, y - 18, 14, 14, colors[side]!, 7)
     })
   })

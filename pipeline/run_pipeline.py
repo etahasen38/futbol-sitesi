@@ -44,14 +44,14 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
 
     dates = month_ends(run.games["date"].min(), today)
     team_histories = {t: team_history(run, t, dates) for t in teams["team_id"]}
-    histories, recent = model.history(dates), model.recent_matches(name_of)
+    histories, recent, stats = model.history(dates), model.recent_matches(name_of), model.season_stats(players)
     files = {"meta": outputs.meta_file(teams, players, len(run.games), stamp),
              "search_index": outputs.search_index(teams, players, name_of),
              "uefa_rankings": outputs.uefa_rankings(teams, players, name_of, stamp)}
     for code, lg in config.LEAGUES.items():
         files[f"leagues/{code}"] = outputs.league_file(
             lg, teams[teams["league"] == code], fixtures[fixtures["competition"] == code],
-            players[players["league"] == code], team_histories, histories, recent, name_of, stamp)
+            players[players["league"] == code], team_histories, histories, recent, stats, name_of, stamp)
     return files | outputs.legacy_files(teams, players, fixtures, name_of, stamp)
 
 
