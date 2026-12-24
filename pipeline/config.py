@@ -7,45 +7,74 @@ from datetime import date
 from pathlib import Path
 
 PIPELINE_DIR = Path(__file__).resolve().parent
-DATA_DIR = PIPELINE_DIR / "data"
-SEED_DIR = PIPELINE_DIR / "seed"
-
-HISTORY_CSV = DATA_DIR / "history_matches.csv"
-FIXTURES_CSV = DATA_DIR / "fixtures_current.csv"
-PLAYERS_CSV = DATA_DIR / "players_current.csv"
-STATUS_JSON = DATA_DIR / "daily_status.json"
-PLAYER_HISTORY_CSV = DATA_DIR / "player_history.csv"  # 7 günlük oyuncu değişimleri buradan hesaplanır
+CACHE_DIR = PIPELINE_DIR / "cache"
+MATCHES_DIR = CACHE_DIR / "matches"    # {yarışma}/{sezon}.csv
+LINEUPS_DIR = CACHE_DIR / "lineups"    # {yarışma}/{yıl-ay}.csv
+TEAMS_CSV = CACHE_DIR / "teams.csv"
+PLAYERS_CSV = CACHE_DIR / "players.csv"
+SQUADS_CSV = CACHE_DIR / "squads.csv"
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
-PLAYERS_SEED_CSV = SEED_DIR / "players_seed.csv"
 
 
 @dataclass(frozen=True)
 class League:
-    code: str           # football-data.co.uk kodu
-    contract_code: str  # DATA_CONTRACT.md içindeki lig kodu
+    code: str              # football-data.co.uk kodu
+    contract_code: str     # DATA_CONTRACT.md içindeki lig kodu
     name: str
-    k_league: float     # lig zorluk katsayısı; en güçlü lig 1.0
-    espn_slug: str      # fikstür (ve player_source="espn" ise kadro) kaynağı
-    player_source: str  # "fpl" veya "espn"
-    team_count: int     # güncel sezondaki takım sayısı
-    base_elo: float     # lig ortalaması Elo'su
-    relegation_slots: int
-    tiebreak: str       # puan eşitliği: "goal_difference" ya da "head_to_head"
+    country: str
+    espn_slug: str
+    team_count: int        # güncel sezondaki takım sayısı
+    relegation_slots: int  # doğrudan düşenler; play-off oynayan sıra sayılmaz
+    tiebreak: str          # puan eşitliği: "goal_difference", "head_to_head" ya da "wins"
+    market_target_eur: int # ligin Transfermarkt'taki toplam kadro değeri
+    market_factor: float   # toplamı hedefe getiren çarpan; run_pipeline.py --calibrate-market ile hesaplanır
+    split_after: int = 0   # 0 değilse lig bu haftadan sonra üst ve alt yarı olarak ayrılır
 
     @property
-    def matches_per_season(self) -> int:
-        return self.team_count * (self.team_count - 1)
+    def expected_fixtures(self) -> int:
+        """Sezon başında bilinen maç sayısı (İskoçya'da bölünme öncesi 33 hafta)."""
+        return self.team_count * (self.split_after or 2 * (self.team_count - 1)) // 2
 
 
-# base_elo farkı (250) lig maçlarından hesaplanamaz, çünkü iki lig birbiriyle oynamıyor. Süper Lig'in
-# üst düzey oyuncu değerlerini piyasa seviyesine getirecek şekilde seçildi.
-LEAGUES: dict[str, League] = {
-    "E0": League("E0", "ENG-1", "Premier League", 1.00, "eng.1", "fpl", 20,
-                 1700, 3, "goal_difference"),
-    "T1": League("T1", "TUR-1", "Süper Lig", 0.75, "tur.1", "espn", 18,
-                 1450, 3, "head_to_head"),
-}
+# Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
+LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.942),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.757),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.755),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.86),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.705),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.041),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.471),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.633),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.521),
+    League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
+           386_480_000, 0.753, split_after=33),
+]}
+# Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
+LEGACY_LEAGUES = ("ENG-1", "TUR-1")
+
+
+@dataclass(frozen=True)
+class Cup:
+    code: str
+    name: str
+    espn_slug: str
+    k_factor: float     # Elo K çarpanı
+    value_factor: float # turnuvada düzenli oynayan oyuncunun değer çarpanı
+    qualifier: bool = False
+
+
+CUPS: dict[str, Cup] = {c.code: c for c in [
+    Cup("UCL", "UEFA Champions League", "uefa.champions", 1.25, 1.10),
+    Cup("UEL", "UEFA Europa League", "uefa.europa", 1.10, 1.05),
+    Cup("UECL", "UEFA Conference League", "uefa.europa.conf", 1.05, 1.02),
+    # Elemeler Elo'ya normal K ile girer, oyuncu değerine prim getirmez.
+    Cup("UCL-Q", "UEFA Champions League Qualifying", "uefa.champions_qual", 1.0, 1.0, True),
+    Cup("UEL-Q", "UEFA Europa League Qualifying", "uefa.europa_qual", 1.0, 1.0, True),
+    Cup("UECL-Q", "UEFA Conference League Qualifying", "uefa.europa.conf_qual", 1.0, 1.0, True),
+]}
+COMPETITIONS: dict[str, League | Cup] = {**LEAGUES, **CUPS}
 
 
 def season_start_year(today: date | None = None) -> int:
@@ -62,33 +91,33 @@ def season_code(start_year: int) -> str:
 
 
 HISTORY_SEASON_COUNT = 5
+LINEUP_SEASON_COUNT = 2  # maç kadroları: güncel sezon ve bir önceki
 CURRENT_SEASON = season_start_year()
-# Tamamlanmış son 5 sezon. Güncel sezon fetch_daily.py'nin işidir.
 HISTORY_SEASONS = list(range(CURRENT_SEASON - HISTORY_SEASON_COUNT, CURRENT_SEASON))
+LINEUP_SEASONS = list(range(CURRENT_SEASON - LINEUP_SEASON_COUNT + 1, CURRENT_SEASON + 1))
 
 FOOTBALL_DATA_URL = "https://football-data.co.uk/mmz4281/{season}/{league}.csv"
-FPL_BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}"
 
 HTTP_TIMEOUT = 30
 HTTP_RETRIES = 3
 HTTP_BACKOFF = 2.0      # saniye; her denemede ikiye katlanır
-MAX_RETRY_AFTER = 60    # sunucu daha uzun beklememizi isterse fallback'e geçilir
-REQUEST_PAUSE = 0.3     # art arda kadro istekleri arasında
-
-# Kaynak dakika vermiyorsa (ESPN) ilk 11 ve yedek girişlerinden tahmin edilir.
-# 10 * 80 + 5 * 20 = 900: beş değişiklik yapan takımın saha oyuncusu dakikası.
-MINUTES_PER_START = 80
-MINUTES_PER_SUB = 20
+MAX_RETRY_AFTER = 60    # sunucu daha uzun beklememizi isterse çekim bırakılır, cache kullanılır
+HTTP_WORKERS = 6        # aynı anda en çok bu kadar istek
 
 MIN_PLAYERS_PER_TEAM = 15
 
-# --- Takım Elo'su ---
-# K_BASE ve HOME_ADVANTAGE 2022-2026 maçlarında denendi: K 15-20, avantaj 50-65 en düşük tahmin hatasını verdi.
-K_BASE = 20.0             # maçın K'sı = K_BASE * k_league * (derbi ise DERBY_FACTOR)
+# --- Takım Elo'su: 10 lig ve UEFA maçları tek havuzda ---
+# Delta = K_BASE * yarışma çarpanı * derbi * G * (S - E). K, 2023-2026 maçlarındaki tahmin hatasına göre seçildi.
+K_BASE = 20.0
 DERBY_FACTOR = 1.15
 HOME_ADVANTAGE = 65.0
-SEASON_REGRESSION = 0.20
+SEASON_REGRESSION = 0.20   # sezon başında takım kendi liginin ortalamasına bu oranda yaklaşır
+ANCHOR_LEAGUE, ANCHOR_ELO = "ENG-1", 1700.0  # başlangıçta bu ligin ortalaması; diğerleri buna göre öğrenilir
+# Başlangıç Elo'ları ilk iki sezonun lig + UEFA sonuçlarından tek seferde kestirilir (Bradley-Terry).
+CALIBRATION_SEASONS = 2
+TEAM_PRIOR_SD = 150.0      # takımın lig ortalamasından sapması için beklenen genişlik
+OUTSIDE_PRIOR_SD = 180.0   # kapsam dışı liglerden gelen UEFA rakipleri için
 
 DERBIES = {frozenset(p) for p in [
     ("galatasaray", "fenerbahce"), ("galatasaray", "besiktas"), ("fenerbahce", "besiktas"),
@@ -96,9 +125,22 @@ DERBIES = {frozenset(p) for p in [
     ("arsenal", "tottenham"), ("arsenal", "chelsea"), ("chelsea", "tottenham"),
     ("liverpool", "everton"), ("man-city", "man-united"), ("liverpool", "man-united"),
     ("newcastle", "sunderland"), ("leeds", "man-united"), ("brighton", "crystal-palace"),
+    ("real-madrid", "barcelona"), ("real-madrid", "atletico-madrid"), ("sevilla", "real-betis"),
+    ("athletic-club", "real-sociedad"), ("barcelona", "espanyol"),
+    ("bayern-munich", "borussia-dortmund"), ("borussia-dortmund", "schalke-04"),
+    ("hamburg-sv", "st-pauli"), ("hamburg-sv", "werder-bremen"), ("fc-cologne", "borussia-monchengladbach"),
+    ("ac-milan", "internazionale"), ("internazionale", "juventus"), ("as-roma", "lazio"), ("juventus", "torino"),
+    ("paris-saint-germain", "marseille"), ("lyon", "saint-etienne"), ("nice", "as-monaco"), ("lens", "lille"),
+    ("ajax-amsterdam", "feyenoord-rotterdam"), ("ajax-amsterdam", "psv-eindhoven"),
+    ("feyenoord-rotterdam", "psv-eindhoven"), ("feyenoord-rotterdam", "sparta-rotterdam"),
+    ("benfica", "sporting-cp"), ("benfica", "fc-porto"), ("fc-porto", "sporting-cp"),
+    ("braga", "vitoria-de-guimaraes"),
+    ("club-brugge", "anderlecht"), ("club-brugge", "cercle-brugge-ksv"), ("anderlecht", "standard-liege"),
+    ("anderlecht", "union-st-gilloise"), ("celtic", "rangers"), ("hibernian", "heart-of-midlothian"),
+    ("dundee", "dundee-united"),
 ]}
 
-# --- Hücum / savunma çarpanları ---
+# --- Hücum / savunma çarpanları (lig içi, ortalama 1.0) ---
 RATING_HALF_LIFE_DAYS = 180
 RATING_PRIOR_GOALS = 12.0  # Elo'dan beklenen değer bu kadar gollük veri ağırlığında sayılır
 ELO_TO_LOG_RATING = 0.002  # 100 Elo fark, iki takımın gol oranını yaklaşık 1.5 katına çıkarır
@@ -109,41 +151,86 @@ SIMULATION_SEED = 2026
 # Federasyonun sildiği puanlar elle girilir: {"takim-kimligi": 3}
 POINT_DEDUCTIONS: dict[str, int] = {}
 
+# --- Mevkiler ---
+POSITIONS = ("GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST")
+# ESPN'in dizilişteki 1-11 yer numarası -> mevki. Aynı dizilişte aynı numara hep aynı yerdir.
+FORMATION_SLOTS = {k: v.split() for k, v in {
+    "4-2-3-1": "GK RB LB DM CB CB RW CM ST AM LW",
+    "4-3-3": "GK RB LB DM CB CB CM CM ST RW LW",
+    "4-4-2": "GK RB LB CM CB CB RW CM ST ST LW",
+    "4-1-4-1": "GK RB LB DM CB CB RW CM ST CM LW",
+    "4-4-1-1": "GK RB LB CM CB CB RW CM ST AM LW",
+    "4-5-1": "GK RB LB CM CB CB RW CM ST AM LW",
+    "4-1-3-2": "GK RB LB DM CB CB RW AM ST ST LW",
+    "4-1-2-1-2": "GK RB LB DM CB CB CM AM ST ST CM",
+    "4-3-1-2": "GK RB LB DM CB CB CM AM ST ST CM",
+    "4-3-2-1": "GK RB LB DM CB CB CM CM ST AM AM",
+    "4-2-2-2": "GK RB LB CM CB CB RW CM ST ST LW",
+    "3-4-2-1": "GK RB LB CB CB CB CM CM ST AM AM",
+    "3-4-3": "GK RB LB CB CB CB CM CM ST RW LW",
+    "3-4-1-2": "GK RB LB CB CB CB CM CM AM ST ST",
+    "3-5-2": "GK RB LB CB CB CB CM CM ST ST CM",
+    "3-5-1-1": "GK RB LB CB CB CB CM CM ST AM CM",
+    "3-1-4-2": "GK RB LB CB CB CB CM DM ST ST CM",
+    "3-2-4-1": "GK CM CM CB CB CB AM AM ST RW LW",
+    "3-3-3-1": "GK CM CM CB CB CB AM CM ST RW LW",
+    "3-4-3-d": "GK RB LB CB CB DM AM CM ST RW LW",
+    "5-3-2": "GK RB LB CB CB CB CM CM ST ST CM",
+    "5-4-1": "GK RB LB CB CB CB RW CM ST CM LW",
+}.items()}
+# Hiç ilk 11'de başlamamış oyuncunun mevkisi kadro listesindeki gruptan tahmin edilir.
+GROUP_POSITION = {"GK": "GK", "DEF": "CB", "MID": "CM", "FWD": "ST"}
+POSITION_GROUP = {"GK": "GK", "CB": "DEF", "LB": "DEF", "RB": "DEF", "DM": "MID", "CM": "MID", "AM": "MID",
+                  "LW": "FWD", "RW": "FWD", "ST": "FWD"}
+SECONDARY_MIN_SHARE = 0.12    # yan mevki: ilk 11 dakikalarının en az bu kadarı...
+SECONDARY_MIN_MINUTES = 150   # ...ve en az bu kadar dakika
+
 # --- Oyuncu Elo'su ---
-# player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + bireysel katkı
-# bireysel katkı = süre + skor katkısı + savunma katkısı
+# player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + süre + skor ve savunma katkısı
+# Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_DAYS önceki maç yarım sayılır.
+FORM_HALF_LIFE_DAYS = 180
 TEAM_WEIGHT = 0.50        # 1.0 olsaydı güçlü takımın her oyuncusu şişerdi
-ROLE_WEIGHT = 100.0       # her maç 90 dakika oynayan +50, hiç oynamayan -50
+ROLE_WEIGHT = 100.0       # takımının her dakikasını oynayan +50, hiç oynamayan -50
+ROLE_PRIOR_MATCHES = 3.0  # yeni oyuncunun süre payı bu kadar maçlık RESERVE_SHARE ile harmanlanır
+RESERVE_SHARE = 0.20
 ATTACK_WEIGHT = 400.0     # mevki ortalamasının üstündeki her 1.0 (gol + 0.7 asist)/90 için
-DEFENSE_WEIGHT = 90.0     # takımın savunma çarpanı ortalamadan 1.0 iyi ise tam süre oynayana
-DEFENSE_SHARE = {"GK": 1.0, "DEF": 1.0, "MID": 0.4, "FWD": 0.0}
 ASSIST_WEIGHT = 0.7
-PERFORMANCE_CAP = 220.0   # skor + savunma katkısının yumuşak sınırı
 STATS_PRIOR_MINUTES = 900 # az oynayanın istatistiği mevki ortalamasına bu ağırlıkla çekilir
-RESERVE_SHARE = 0.20      # tipik yedeğin süre payı; yedek seviyesi Elo'yu belirler
-ESTIMATED_SHARE_PULL = 0.10  # tahmini dakikalar kadro ortalamasına bu oranda çekilir
-MAX_ESTIMATED_SHARE = 0.95
+DEFENSE_WEIGHT = 90.0     # sahadayken yenen gol, rakibe göre beklenenin yarısıysa +45
+DEFENSE_PRIOR_GOALS = 10.0
+DEFENSE_SHARE = {"GK": 1.0, "CB": 1.0, "LB": 0.8, "RB": 0.8, "DM": 0.7, "CM": 0.4, "AM": 0.1,
+                 "LW": 0.0, "RW": 0.0, "ST": 0.0}
+PERFORMANCE_CAP = 220.0   # skor + savunma katkısının yumuşak sınırı
 
 # --- impact_elo ---
-# impact = süre payı * (player_elo - yedek seviyesi) * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT,
-# sonra yumuşak sınır
+# impact = süre payı * (player_elo - yedeğin Elo'su) * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT, sonra sınır
+SECONDARY_BACKUP_WEIGHT = 0.85   # yan mevkisi uyan yedeğin, yedek tabanının üstündeki Elo'su bu oranda sayılır
 IMPACT_PRIOR_MINUTES = 600
-IMPACT_WEIGHT = 0.5                # bireysel fark takıma bu oranda yansır; yıldızlar sınıra yığılmaz
-IMPACT_LEVEL_SCALE = 400.0         # seviye = k_league * exp((takım Elo'su - lig ortalaması) / 400)
-IMPACT_LEVEL_RANGE = (0.6, 1.4)    # üstel kısmın sınırları
+IMPACT_WEIGHT = 0.5
+IMPACT_LEVEL_SCALE = 400.0       # seviye = exp((takım Elo'su - 1700) / 400)
+IMPACT_LEVEL_RANGE = (0.4, 1.4)
 IMPACT_MIN, IMPACT_MAX = -15.0, 45.0
+# impact_elo'nun hücuma giden payı; kalanı savunmaya gider.
+ATTACK_SPLIT = {"GK": 0.0, "CB": 0.10, "LB": 0.30, "RB": 0.30, "DM": 0.30, "CM": 0.50, "AM": 0.80,
+                "LW": 0.85, "RW": 0.85, "ST": 0.95}
 
 # --- Piyasa değeri ---
-# değer = VALUE_BASE_EUR * exp((player_elo - VALUE_BASE_ELO) / VALUE_ELO_SCALE)
-#         * yaş * mevki * k_league * süre
-# VALUE_KNEE_EUR üstündeki kısım (değer / eşik) ** 0.75 ile sıkıştırılır; yalnızca süperstarlar 100 milyonu aşar.
-# Hedef bantlar: Premier League süperstarı 140-180, elit ilk 11'i 55-100, Süper Lig yıldızları 20-45 milyon euro.
-VALUE_KNEE_EUR = 70_000_000
-VALUE_KNEE_POWER = 0.75
+# değer = VALUE_BASE_EUR * exp((player_elo - 1700) / VALUE_ELO_SCALE) * yaş * mevki * süre
+#         * çok yönlülük * UEFA * ligin market_factor'ı; eşiğin üstü sıkıştırılır
 VALUE_BASE_ELO = 1700.0
 VALUE_BASE_EUR = 42_000_000
-VALUE_ELO_SCALE = 160.0
-VALUE_POSITION = {"GK": 0.65, "DEF": 0.90, "MID": 1.05, "FWD": 1.15}
-VALUE_MIN_MINUTES_FACTOR = 0.20  # hiç oynamayan oyuncu; tam süre oynayan 1.0
-NEUTRAL_AGE = 25                 # doğum tarihi bilinmeyen oyuncu
-MODEL_VERSION = 2                # formül değişince artır: eski modelin kayıtlarıyla fark alınmaz
+VALUE_ELO_SCALE = 150.0
+VALUE_KNEE_EUR = 70_000_000
+VALUE_KNEE_POWER = 0.75
+VALUE_POSITION = {"GK": 0.65, "CB": 0.95, "LB": 0.85, "RB": 0.85, "DM": 1.0, "CM": 1.05, "AM": 1.1,
+                  "LW": 1.15, "RW": 1.15, "ST": 1.15}
+VALUE_MIN_MINUTES_FACTOR = 0.20
+VERSATILITY_PREMIUM = (0.0, 0.03, 0.05)  # 0, 1 ve 2 yan mevki
+UEFA_FULL_MINUTES = 540                  # son 365 günde bu kadar UEFA dakikası primin tamamını getirir
+NEUTRAL_AGE = 25                         # doğum tarihi bilinmeyen oyuncu
+VALUE_MIN_EUR = 50_000
+
+# --- Çıktılar ---
+RECENT_MATCHES = 6
+PLAYER_HISTORY_WARMUP_DAYS = 45  # ilk maç kadrosundan bu kadar gün sonrasına kadar geçmiş yazılmaz
+UEFA_TOP = 100

@@ -4,8 +4,10 @@ from __future__ import annotations
 import logging
 import os
 import re
+import threading
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -64,8 +66,35 @@ def get_json(url: str, params: dict | None = None) -> dict:
         raise SourceError(f"{url}: geçersiz JSON") from e
 
 
+def get_many(jobs: list, fetch) -> tuple[dict, dict]:
+    """`fetch(iş)` çağrılarını sınırlı sayıda iş parçacığıyla yapar: (sonuçlar, hatalar).
+
+    Kaynak 429 döndürürse kalan işler hiç istenmez; bir sonraki çalıştırma kaldığı yerden sürer.
+    """
+    results, errors = {}, {}
+    limited = threading.Event()
+
+    def run(job):
+        if limited.is_set():
+            raise RateLimitError("rate limit nedeniyle istenmedi")
+        try:
+            return fetch(job)
+        except RateLimitError:
+            limited.set()
+            raise
+
+    with ThreadPoolExecutor(config.HTTP_WORKERS) as pool:
+        futures = {job: pool.submit(run, job) for job in jobs}
+        for job, future in futures.items():
+            try:
+                results[job] = future.result()
+            except SourceError as e:
+                errors[job] = e
+    return results, errors
+
+
 def slugify(text: str) -> str:
-    text = text.replace("ı", "i").replace("ø", "o").replace("Ø", "O")
+    text = text.replace("ı", "i").replace("ø", "o").replace("Ø", "O").replace("ß", "ss").replace("ł", "l").replace("đ", "d")
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", text.replace("'", "")).strip("-")
 

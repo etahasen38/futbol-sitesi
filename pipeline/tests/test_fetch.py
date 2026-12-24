@@ -7,9 +7,12 @@ import requests
 
 import common
 import config
+import espn
 import fetch_daily
 import fetch_history
-from teams import TEAMS, _LOOKUP, team_id
+from teams import TEAMS, _LOOKUP, TeamRegistry, team_id
+
+NAMES = {1: "Galatasaray", 2: "Fenerbahce", 9: "Omonia"}
 
 
 class Response:
@@ -21,35 +24,48 @@ class Response:
         return json.loads(self.content)
 
 
-def event(home, away, score=None, status="STATUS_FULL_TIME", day="2026-08-14"):
+def event(eid, home, away, score=None, status="STATUS_FULL_TIME", day="2026-08-14", season=2026, slug="2026-27-lig"):
     done = score is not None
     h, a = score or (0, 0)
-    return {"season": {"year": 2026}, "date": f"{day}T18:00Z",
+    return {"id": str(eid), "season": {"year": season, "slug": slug}, "date": f"{day}T18:00Z",
             "status": {"type": {"name": status if done else "STATUS_SCHEDULED", "completed": done}},
             "competitions": [{"competitors": [
-                {"homeAway": "home", "score": str(h), "team": {"displayName": home}},
-                {"homeAway": "away", "score": str(a), "team": {"displayName": away}}]}]}
+                {"homeAway": side, "score": str(g), "team": {"id": str(t), "displayName": NAMES[t]}}
+                for side, t, g in (("home", home, h), ("away", away, a))]}]}
 
 
-def roster(first_id, year=2026, apps=2):
-    return {"season": {"year": year}, "athletes": [
-        {"id": str(first_id + i), "displayName": f"Oyuncu {first_id + i}", "position": {"abbreviation": "D"},
-         "dateOfBirth": "2000-01-01T08:00Z",
-         "statistics": {"splits": {"categories": [{"stats": [
-             {"name": "appearances", "value": apps}, {"name": "subIns", "value": min(apps, 1)}]}]}}}
-        for i in range(16)]}
+def lineup(team, first, goals=0):
+    """11 kişilik kadro; ilk oyuncu 60. dakikada çıkar, yerine first+11 girer."""
+    def stat(n):
+        return [{"name": "totalGoals", "value": float(n)}, {"name": "goalAssists", "value": 0.0}]
+
+    sub = [{"clock": {"displayValue": "60'"}, "substitution": True, "redCard": False}]
+    players = [{"starter": True, "subbedIn": False, "subbedOut": i == 0, "formationPlace": str(i + 1),
+                "athlete": {"id": str(first + i), "displayName": f"Oyuncu {first + i}"},
+                "stats": stat(goals if i == 8 else 0), "plays": sub if i == 0 else None} for i in range(11)]
+    bench = [{"starter": False, "subbedIn": i == 11, "subbedOut": False, "formationPlace": "0",
+              "athlete": {"id": str(first + i), "displayName": f"Oyuncu {first + i}"}, "stats": stat(0),
+              "plays": sub if i == 11 else None} for i in (11, 12)]
+    return {"team": {"id": str(team), "displayName": NAMES[team]}, "formation": "4-3-3", "roster": players + bench}
 
 
-CSV = b"Date,HomeTeam,AwayTeam,FTHG,FTAG,HS\n14/08/2026,Galatasaray,Fenerbahce,2,1,10\n"
+def squad(first):
+    return {"athletes": [{"id": str(first + i), "displayName": f"Oyuncu {first + i}",
+                          "position": {"abbreviation": "GDMF"[min(i // 4, 3)]},
+                          "dateOfBirth": "2000-01-01T08:00Z"} for i in range(16)]}
 
 
 class FakeWeb:
-    """İki takımlı sahte lig. `broken` ile seçilen adresler bozulur."""
+    """İki takımlı lig ve bir kupa. `broken` ile seçilen adresler bozulur."""
 
     def __init__(self):
-        self.broken = {}
-        self.events = [event("Galatasaray", "Fenerbahce", (2, 1)), event("Fenerbahce", "Galatasaray")]
-        self.calls = []
+        self.broken, self.calls = {}, []
+        self.events = {
+            ("tur.1", 2025): [event(10, 1, 2, (2, 1), season=2025, day="2025-08-14"),
+                              event(11, 2, 1, (3, 0), season=2025, day="2025-12-02")],
+            ("tur.1", 2026): [event(20, 1, 2, (2, 1)), event(21, 2, 1, day="2026-12-30")],
+            ("uefa.champions", 2025): [event(30, 1, 9, (1, 1), season=2025, day="2025-09-16", slug="league-phase")],
+            ("uefa.champions", 2026): [event(31, 9, 1, (0, 1), day="2026-09-16", slug="league-phase")]}
 
     def get(self, url, params=None, **_):
         self.calls.append(url)
@@ -58,15 +74,17 @@ class FakeWeb:
                 if isinstance(answer, Exception):
                     raise answer
                 return answer
+        slug = url.split("/soccer/")[-1].split("/")[0]
         if "football-data" in url:
-            return Response(CSV)
+            return Response(b"Date,HomeTeam,AwayTeam,FTHG,FTAG,HS\n")
         if "scoreboard" in url:
-            return Response({"events": self.events if params["dates"] == 2026 else []})
-        if url.endswith("/teams"):
-            return Response({"sports": [{"leagues": [{"teams": [
-                {"team": {"id": "1", "displayName": "Galatasaray"}},
-                {"team": {"id": "2", "displayName": "Fenerbahce"}}]}]}]})
-        return Response(roster(100 if "/1/" in url else 200))
+            return Response({"events": self.events.get((slug, params["dates"]), [])})
+        if "summary" in url:
+            return Response({"rosters": [lineup(1, 100, goals=1), lineup(2, 200)]})
+        return Response(squad(100 if "/1/" in url else 200))
+
+    def count(self, part):
+        return sum(part in u for u in self.calls)
 
 
 @pytest.fixture
@@ -76,151 +94,168 @@ def web(monkeypatch):
     return fake
 
 
-def status():
-    return json.loads(config.STATUS_JSON.read_text())
+@pytest.fixture
+def cached(web):
+    assert fetch_history.main([]) == 0
+    assert fetch_daily.main([]) == 0
+    web.calls.clear()
+    return web
 
 
 DOWN = {"": requests.ConnectionError()}
 
 
-# --- Günlük çekim ---
-
-def test_live_run(web):
-    assert fetch_daily.main([]) == 0
-    fx = pd.read_csv(config.FIXTURES_CSV)
-    assert list(fx["status"]).count("FINISHED") == 1
-    assert fx.loc[fx.status == "SCHEDULED", "home_goals"].isna().all()
-    assert len(pd.read_csv(config.PLAYERS_CSV)) == 32
-    assert status()["all_live"]
+def files():
+    return {p: p.read_text() for p in config.CACHE_DIR.rglob("*.csv")}
 
 
-def test_outage_keeps_last_good(web):
+# --- Cache ---
+
+def test_first_run_fills_the_cache(cached):
+    m = fetch_history.load_matches()
+    assert len(m) == 6 and list(m["event_id"]) == [10, 30, 11, 20, 31, 21]
+    lineups = fetch_daily.load_lineups()
+    assert set(lineups["event_id"]) == {10, 11, 20, 30, 31}
+    assert (config.LINEUPS_DIR / "TUR-1" / "2026-08.csv").exists()
+    assert len(pd.read_csv(config.SQUADS_CSV)) == 32
+
+
+def test_second_run_asks_only_for_the_current_season(cached):
+    assert fetch_history.main([]) == 0
+    assert cached.calls == []                       # geçmiş sezon bir daha indirilmez
     fetch_daily.main([])
-    fixtures, players = config.FIXTURES_CSV.read_text(), pd.read_csv(config.PLAYERS_CSV)
-    web.broken = DOWN
+    assert cached.count("/summary") == 0            # cache'teki maçın kadrosu istenmez
+    assert cached.count("/scoreboard") == 4         # yalnızca güncel sezonun iki takvim yılı
+
+
+def test_only_the_new_match_is_fetched(cached):
+    cached.events["tur.1", 2026][1] = event(21, 2, 1, (0, 0), day="2026-12-20")
+    fetch_daily.main([])
+    assert cached.count("/summary") == 1
+    assert 21 in set(fetch_daily.load_lineups()["event_id"])
+
+
+def test_outage_keeps_everything(cached):
+    before = files()
+    cached.broken = DOWN
     assert fetch_daily.main([]) == 0
-    assert config.FIXTURES_CSV.read_text() == fixtures
-    after = pd.read_csv(config.PLAYERS_CSV)
-    assert set(after["source"]) == {"last_good"}
-    pd.testing.assert_frame_equal(after.drop(columns="source"), players.drop(columns="source"))
-    assert not status()["all_live"]
+    assert files() == before
 
 
-def test_rate_limit_falls_back_to_seed_and_says_so(web, caplog):
-    fetch_daily.main(["--write-seed"])
-    config.PLAYERS_CSV.unlink()
-    web.broken = {"/roster": Response({}, 429, {"Retry-After": "3600"})}
+def test_rate_limit_stops_asking_and_next_run_resumes(web):
+    fetch_history.main([])
+    web.broken = {"/summary": Response({}, 429, {"Retry-After": "3600"})}
     web.calls.clear()
     assert fetch_daily.main([]) == 0
-    assert sum("/roster" in u for u in web.calls) == 1  # limit gelince kaynağı zorlamaz
-    assert "SEED (YEDEK) KADRO KULLANILIYOR" in caplog.text
-    assert set(pd.read_csv(config.PLAYERS_CSV)["source"]) == {"seed"}
-    # Sonraki çalıştırmada da seed, "son geçerli veri" gibi gösterilmez.
+    assert web.count("/summary") == 1
+    web.broken = {}
     fetch_daily.main([])
-    assert set(pd.read_csv(config.PLAYERS_CSV)["source"]) == {"seed"}
+    assert fetch_daily.load_lineups()["event_id"].nunique() == 5
 
 
-def test_one_broken_squad_does_not_affect_the_other(web):
-    fetch_daily.main([])
-    web.broken = {"/2/roster": Response({"season": {"year": 2026}, "athletes": []})}
-    assert fetch_daily.main([]) == 0
-    assert status()["leagues"]["TUR-1"]["player_teams_by_source"] == \
-        {"live": 1, "last_good": 1, "seed": 0, "none": 0}
-
-
-def test_squad_with_lost_stats_is_rejected(web):
-    fetch_daily.main([])
-    web.broken = {"/1/roster": Response(roster(100, apps=0))}
-    fetch_daily.main([])
-    assert status()["leagues"]["TUR-1"]["player_teams_by_source"]["last_good"] == 1
-
-
-def test_incomplete_fixture_list_is_rejected(web):
-    fetch_daily.main([])
-    web.events = web.events[:1]
-    fetch_daily.main([])
-    assert len(pd.read_csv(config.FIXTURES_CSV)) == 2
-    assert status()["leagues"]["TUR-1"]["fixtures_source"] == "last_good"
-
-
-def test_malformed_payload_does_not_crash(web):
-    fetch_daily.main([])
-    web.broken = {"scoreboard": Response({"events": [{"bozuk": 1}]}), "/teams": Response({"sports": []})}
-    assert fetch_daily.main([]) == 0
-    web.broken = {"espn": Response(b"<html>bakim</html>")}
-    assert fetch_daily.main([]) == 0
-
-
-def test_no_data_anywhere_exits_1_without_writing(web):
+def test_no_data_anywhere_exits_1(web):
     web.broken = DOWN
-    assert fetch_daily.main([]) == 1
-    assert not config.FIXTURES_CSV.exists() and not config.PLAYERS_CSV.exists()
+    assert fetch_history.main([]) == 1 and fetch_daily.main([]) == 1
+    assert not config.MATCHES_DIR.exists()
 
 
-def test_seed_not_overwritten_when_not_live(web):
-    fetch_daily.main(["--write-seed"])
-    before = config.PLAYERS_SEED_CSV.read_text()
-    web.broken = {"/roster": Response({}, 429, {"Retry-After": "3600"})}
-    fetch_daily.main(["--write-seed"])
-    assert config.PLAYERS_SEED_CSV.read_text() == before
-
-
-def test_second_source_completes_missing_result(web):
-    web.events = [event("Galatasaray", "Fenerbahce"), event("Fenerbahce", "Galatasaray")]
+def test_incomplete_or_malformed_fixtures_are_rejected(cached):
+    path = fetch_history.season_path("TUR-1", 2026)
+    before = path.read_text()
+    cached.events["tur.1", 2026] = cached.events["tur.1", 2026][:1]
     fetch_daily.main([])
-    fx = pd.read_csv(config.FIXTURES_CSV).set_index("home_team_id")
-    assert fx.loc["galatasaray", "status"] == "FINISHED" and fx.loc["galatasaray", "home_goals"] == 2
+    cached.broken = {"scoreboard": Response({"events": [{"bozuk": 1}]})}
+    assert fetch_daily.main([]) == 0
+    assert path.read_text() == before
 
 
-def test_postponed_match_is_scheduled_with_same_id():
-    lg = config.LEAGUES["T1"]
-    a = fetch_daily.parse_espn_events([event("Galatasaray", "Fenerbahce", (0, 0), "STATUS_POSTPONED")], lg)
-    b = fetch_daily.parse_espn_events([event("Galatasaray", "Fenerbahce", (1, 0), day="2026-11-02")], lg)
-    assert a.loc[0, "status"] == "SCHEDULED" and pd.isna(a.loc[0, "home_goals"])
-    assert b.loc[0, "status"] == "FINISHED" and a.loc[0, "id"] == b.loc[0, "id"]
+def test_short_squad_keeps_the_old_one(cached):
+    before = config.SQUADS_CSV.read_text()
+    cached.broken = {"/2/roster": Response({"athletes": []})}
+    assert fetch_daily.main([]) == 0
+    assert config.SQUADS_CSV.read_text() == before
 
 
-def test_age():
-    assert fetch_daily.age_on("2000-12-25", date(2026, 12, 24)) == 25
-    assert fetch_daily.age_on("2000-12-24", date(2026, 12, 24)) == 26
-    assert fetch_daily.age_on(None, date(2026, 12, 24)) is None
-
-
-# --- Geçmiş ---
-
-HISTORY = (b"Date,HomeTeam,AwayTeam,FTHG,FTAG,HS\n"
-           b"14/08/2025,Galatasaray,Fenerbahce,2,1,10\n02/03/2026,Fenerbahce,Galatasaray,3,0,\n")
-
-
-def test_history_downloads_once_unless_forced(web):
-    web.broken = {"football-data": Response(HISTORY)}
+def test_unfinished_past_season_is_downloaded_again(cached):
+    path = fetch_history.season_path("TUR-1", 2025)
+    df = fetch_history.read_matches(path)
+    df.loc[1, "status"] = "SCHEDULED"
+    df.to_csv(path, index=False)
     assert fetch_history.main([]) == 0
-    df = pd.read_csv(config.HISTORY_CSV)
-    assert list(df["date"]) == ["2025-08-14", "2026-03-02"]
-    assert list(df["awarded"]) == [False, True]
-    assert fetch_history.main([]) == 0 and len(web.calls) == 1
-    assert fetch_history.main(["--force"]) == 0 and len(web.calls) == 2
+    assert (fetch_history.read_matches(path)["status"] == "FINISHED").all()
 
 
-def test_history_failure_keeps_old_file(web):
-    web.broken = {"football-data": Response(HISTORY)}
-    fetch_history.main([])
-    before = config.HISTORY_CSV.read_text()
-    web.broken = {"football-data": Response({}, 503)}
-    assert fetch_history.main(["--force"]) == 1
-    assert config.HISTORY_CSV.read_text() == before
+# --- Ayrıştırma ---
+
+def test_match_statuses():
+    registry = TeamRegistry()
+    df = espn.parse_events([
+        event(1, 1, 2, (0, 0), "STATUS_POSTPONED"), event(2, 2, 1, (1, 1), "STATUS_FINAL_PEN"),
+        event(3, 1, 9, (2, 0), slug="final"), event(4, 1, 2, (1, 0), season=2025)], "UCL", 2026, registry)
+    df = df.set_index("event_id")
+    assert list(df.index) == [1, 2, 3]
+    assert df.loc[1, "status"] == "SCHEDULED" and pd.isna(df.loc[1, "home_goals"])
+    assert df.loc[2, "extra_time"] and not df.loc[2, "neutral"]
+    assert df.loc[3, "neutral"]
 
 
-# --- Yardımcılar ---
+def test_lineup_minutes_goals_and_unused_subs():
+    rows, names = espn.parse_lineups({"rosters": [lineup(1, 100, goals=2)]}, 5, 90, TeamRegistry())
+    by_player = {r[2]: r for r in rows}
+    assert by_player[100][5] == 60 and by_player[111][5] == 30 and by_player[101][5] == 90
+    assert by_player[108][6] == 2 and 112 not in by_player
+    assert by_player[111][4] == 0 and names[100] == "Oyuncu 100"
 
-def test_team_names_from_all_sources_agree():
-    for names in (["Man United", "Man Utd", "Manchester United"], ["Buyuksehyr", "Istanbul Basaksehir"],
-                  ["Goztep", "Goztepe", "Göztepe"], ["Nott'm Forest", "Nottingham Forest"],
-                  ["Erzurumspor", "Erzurum BB"]):
+
+def test_red_card_and_stoppage_time_minutes():
+    side = lineup(1, 100)
+    side["roster"][1]["plays"] = [{"clock": {"displayValue": "45'+2'"}, "redCard": True}]
+    rows, _ = espn.parse_lineups({"rosters": [side]}, 5, 90, TeamRegistry())
+    assert {r[2]: r[5] for r in rows}[101] == 45
+
+
+def make_season(n=8):
+    teams = [f"t{i}" for i in range(n)]
+    pairs = [(h, a) for h in teams for a in teams if h != a]
+    return pd.DataFrame([{**dict.fromkeys(espn.MATCH_COLUMNS), "event_id": i + 1, "season": 2025, "competition": "TUR-1",
+                          "stage": "regular", "date": f"2025-{8 + i // 28:02d}-{i % 28 + 1:02d}T18:00:00Z",
+                          "home_team_id": h, "away_team_id": a, "status": "FINISHED", "home_goals": i % 4,
+                          "away_goals": i % 3, "neutral": False, "extra_time": False, "awarded": False}
+                         for i, (h, a) in enumerate(pairs)]).astype({"home_goals": "Int64", "away_goals": "Int64"})
+
+
+def test_cross_check_matches_names_by_results_and_repairs():
+    ours = make_season()
+    theirs = pd.DataFrame({"date": pd.to_datetime(ours["date"].str[:10]), "home": "Klub " + ours["home_team_id"],
+                           "away": "Klub " + ours["away_team_id"], "home_goals": ours["home_goals"].astype(int),
+                           "away_goals": ours["away_goals"].astype(int), "awarded": False})
+    theirs.loc[4, "awarded"] = True
+    out = fetch_history.cross_check(ours.drop(index=9), theirs, config.LEAGUES["TUR-1"], 2025)
+    assert len(out) == len(ours)                                   # eksik maç eklendi
+    assert out.loc[out["event_id"] < 0, "home_team_id"].tolist() == [ours.at[9, "home_team_id"]]
+    assert out.loc[out["awarded"], "event_id"].tolist() == [5]
+
+
+def test_football_data_awarded_flag():
+    df = fetch_history.parse_football_data(
+        b"Date,HomeTeam,AwayTeam,FTHG,FTAG,HS\n14/08/2025,A,B,2,1,10\n02/03/2026,B,A,3,0,\n03/03/2026,B,C,0,5,\n")
+    assert list(df["awarded"]) == [False, True, True]
+
+
+# --- Takım kimlikleri ---
+
+def test_registry_keeps_ids_and_separates_namesakes():
+    r = TeamRegistry()
+    assert r.add(432, "Galatasaray") == "galatasaray"
+    assert r.add(432, "Galatasaray SK") == "galatasaray"
+    assert r.add(77, "Galatasaray") == "galatasaray-77"
+    r.save()
+    assert TeamRegistry().ids == r.ids
+
+
+def test_aliases():
+    for names in (["Man United", "Man Utd", "Manchester United"], ["Buyuksehyr", "Istanbul Basaksehir"]):
         assert len({team_id(n) for n in names}) == 1
-
-
-def test_aliases_do_not_collide():
     for tid, (name, aliases) in TEAMS.items():
         assert all(_LOOKUP[common.slugify(a)] == tid for a in (tid, name, *aliases))
 

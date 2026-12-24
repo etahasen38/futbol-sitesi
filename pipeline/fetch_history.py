@@ -1,6 +1,9 @@
-"""Tamamlanmış son 5 sezonun maç sonuçlarını football-data.co.uk'den indirir.
+"""Tamamlanmış sezonların maçlarını (10 lig + UEFA) cache'e indirir.
 
 Kullanım: python pipeline/fetch_history.py [--force]
+
+Maçlar ESPN'den gelir. Lig maçları football-data.co.uk ile karşılaştırılır: hükmen sonuçlar oradan
+işaretlenir, ESPN'de eksik kalan maçlar eklenir. Cache'te olan sezon bir daha indirilmez.
 """
 from __future__ import annotations
 
@@ -8,105 +11,151 @@ import argparse
 import io
 import logging
 import sys
+from pathlib import Path
 
 import pandas as pd
 
 import config
-from common import SourceError, http_get, setup_logging, write_csv_atomic
-from teams import team_id
+import espn
+from common import SourceError, get_many, http_get, setup_logging, write_csv_atomic
+from teams import TeamRegistry
 
 log = logging.getLogger("pipeline.history")
 
-COLUMNS = ["season", "league", "date", "home_team_id", "away_team_id",
-           "home_team", "away_team", "home_goals", "away_goals", "awarded"]
+
+def season_path(competition: str, season: int) -> Path:
+    return config.MATCHES_DIR / competition / f"{season}.csv"
 
 
-def parse_results(raw: bytes, league: config.League, season: int) -> pd.DataFrame:
-    """football-data CSV'sini ortak biçime çevirir. Skoru olmayan satırları atar."""
+def read_matches(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, dtype={"home_goals": "Int64", "away_goals": "Int64"})[espn.MATCH_COLUMNS]
+
+
+def load_matches() -> pd.DataFrame:
+    """Cache'teki bütün maçlar, tarih sırasında."""
+    first = config.CURRENT_SEASON - config.HISTORY_SEASON_COUNT
+    frames = [read_matches(p) for p in sorted(config.MATCHES_DIR.glob("*/*.csv"))
+              if p.parent.name in config.COMPETITIONS and first <= int(p.stem) <= config.CURRENT_SEASON]
+    if not frames:
+        raise FileNotFoundError(2, "maç cache'i boş", str(config.MATCHES_DIR))
+    return pd.concat(frames).sort_values(["date", "event_id"]).reset_index(drop=True)
+
+
+# --- football-data.co.uk karşılaştırması -------------------------------------
+
+def parse_football_data(raw: bytes) -> pd.DataFrame:
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("latin-1")
     try:
         df = pd.read_csv(io.StringIO(text), on_bad_lines="warn")
-    except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
-        raise SourceError(f"{league.code} {season}: CSV okunamadı ({e})") from e
-    missing = {"Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG"} - set(df.columns)
-    if missing:
-        raise SourceError(f"{league.code} {season}: eksik sütunlar {sorted(missing)}")
-    df = df.dropna(subset=["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG"])
-    # Oynanmadan ya da yarıda kalıp hükmen 3-0 yazılan maçların şut istatistiği olmaz.
-    # Skorları gerçek güç farkını göstermediği için Elo hesabı bunları atlamalı.
-    no_stats = df["HS"].isna() if "HS" in df else pd.Series(False, index=df.index)
-    margin = (df["FTHG"] - df["FTAG"]).abs()
-    awarded = no_stats & (margin == 3) & (df[["FTHG", "FTAG"]].min(axis=1) == 0)
-    return pd.DataFrame({
-        "season": season,
-        "league": league.contract_code,
-        "date": pd.to_datetime(df["Date"], dayfirst=True, format="mixed").dt.strftime("%Y-%m-%d"),
-        "home_team_id": df["HomeTeam"].map(team_id),
-        "away_team_id": df["AwayTeam"].map(team_id),
-        "home_team": df["HomeTeam"],
-        "away_team": df["AwayTeam"],
-        "home_goals": df["FTHG"].astype(int),
-        "away_goals": df["FTAG"].astype(int),
-        "awarded": awarded,
-    }, columns=COLUMNS)
+        df = df.dropna(subset=["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG"])
+        # Oynanmadan ya da yarıda kalıp hükmen 3-0 (Belçika'da 5-0) yazılan maçın şut istatistiği olmaz.
+        no_stats = df["HS"].isna() if "HS" in df else pd.Series(False, index=df.index)
+        margin, low = (df["FTHG"] - df["FTAG"]).abs(), df[["FTHG", "FTAG"]].min(axis=1)
+        return pd.DataFrame({
+            "date": pd.to_datetime(df["Date"], dayfirst=True, format="mixed"),
+            "home": df["HomeTeam"], "away": df["AwayTeam"],
+            "home_goals": df["FTHG"].astype(int), "away_goals": df["FTAG"].astype(int),
+            "awarded": no_stats & (margin >= 3) & (low == 0)}).reset_index(drop=True)
+    except (KeyError, ValueError, pd.errors.ParserError, pd.errors.EmptyDataError) as e:
+        raise SourceError(f"football-data CSV okunamadı ({e!r})") from e
 
 
-def fetch_results(league: config.League, season: int) -> pd.DataFrame:
-    url = config.FOOTBALL_DATA_URL.format(season=config.season_code(season), league=league.code)
-    return parse_results(http_get(url).content, league, season)
+def match_names(ours: pd.DataFrame, theirs: pd.DataFrame) -> dict[str, str]:
+    """football-data takım adı -> kimlik. Ad benzerliğine değil, aynı gün aynı skorlu maç sayısına bakar."""
+    def results(df, home, away):
+        day = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
+        out: dict[str, set] = {}
+        for team, venue in ((home, "H"), (away, "A")):
+            for t, d, hg, ag in zip(df[team], day, df["home_goals"], df["away_goals"]):
+                out.setdefault(t, set()).add((venue, d, hg, ag))
+        return out
+
+    mine, other = results(ours, "home_team_id", "away_team_id"), results(theirs, "home", "away")
+    pairs = sorted(((len(a & b), name, tid) for name, a in other.items() for tid, b in mine.items()), reverse=True)
+    names: dict[str, str] = {}
+    for common, name, tid in pairs:
+        if common >= 5 and name not in names and tid not in names.values():
+            names[name] = tid
+    return names
 
 
-def check_season(df: pd.DataFrame, league: config.League, season: int) -> None:
-    """Tamamlanmış sezonda her takım çifti iki kez oynar: n * (n - 1) maç."""
-    teams = pd.unique(df[["home_team_id", "away_team_id"]].values.ravel())
-    expected = len(teams) * (len(teams) - 1)
-    if df.duplicated(["home_team_id", "away_team_id"]).any():
-        raise SourceError(f"{league.code} {season}: yinelenen maç var")
-    if len(df) < expected * 0.9:
-        raise SourceError(f"{league.code} {season}: {expected} maç beklenirken {len(df)} geldi")
-    if len(df) != expected:
-        log.warning("%s %s: %d maç beklenirken %d geldi", league.name, season, expected, len(df))
+def cross_check(ours: pd.DataFrame, theirs: pd.DataFrame, league: config.League, season: int) -> pd.DataFrame:
+    played = ours[(ours["status"] == "FINISHED") & (ours["stage"] == "regular")]
+    names = match_names(played, theirs)
+    if unknown := set(theirs["home"]) - set(names):
+        raise SourceError(f"football-data adları eşleşmedi: {sorted(unknown)}")
+    theirs = theirs.assign(home=theirs["home"].map(names), away=theirs["away"].map(names))
+    ours, added, differ = ours.copy(), [], 0
+    days = pd.to_datetime(ours["date"]).dt.tz_localize(None)
+    meetings = theirs.groupby(["home", "away"]).size()
+    for n, m in enumerate(theirs.itertuples()):
+        same = ours[(ours["home_team_id"] == m.home) & (ours["away_team_id"] == m.away)]
+        # Tarihe yalnızca çift aynı sahada birden çok kez oynadıysa bakılır (İskoçya, Belçika play-off'u).
+        if len(same) > 1 or meetings[m.home, m.away] > 1:
+            same = same[(days[same.index] - m.date).abs() < pd.Timedelta(days=4)]
+        if same.empty:
+            added.append({"event_id": -(season * 100_000 + n + list(config.LEAGUES).index(league.contract_code) * 1000),
+                          "season": season, "competition": league.contract_code, "stage": "regular",
+                          "date": m.date.strftime("%Y-%m-%dT12:00:00Z"), "home_team_id": m.home,
+                          "away_team_id": m.away, "status": "FINISHED", "home_goals": m.home_goals,
+                          "away_goals": m.away_goals, "neutral": False, "extra_time": False, "awarded": m.awarded})
+            continue
+        i = same.index[0]
+        if m.awarded:
+            ours.loc[i, "awarded"] = True
+        if m.awarded or ours.at[i, "status"] != "FINISHED":
+            ours.loc[i, ["status", "home_goals", "away_goals"]] = ["FINISHED", m.home_goals, m.away_goals]
+        elif (ours.at[i, "home_goals"], ours.at[i, "away_goals"]) != (m.home_goals, m.away_goals):
+            differ += 1
+            log.warning("%s %d %s-%s: ESPN %s-%s, football-data %d-%d", league.name, season, m.home, m.away,
+                        ours.at[i, "home_goals"], ours.at[i, "away_goals"], m.home_goals, m.away_goals)
+    if added:
+        ours = pd.concat([ours, pd.DataFrame(added)]).astype({"home_goals": "Int64", "away_goals": "Int64"})
+    log.info("%s %d: %d maç, football-data ile %d skor farkı, %d eksik maç eklendi, %d hükmen",
+             league.name, season, len(ours), differ, len(added), ours["awarded"].sum())
+    return ours.sort_values(["date", "event_id"]).reset_index(drop=True)
 
 
-def missing_seasons(df: pd.DataFrame) -> list[str]:
-    have = set(zip(df["league"], df["season"]))
-    return [f"{lg.code} {s}" for lg in config.LEAGUES.values() for s in config.HISTORY_SEASONS
-            if (lg.contract_code, s) not in have]
+def fetch_season(competition: str, season: int, registry: TeamRegistry) -> pd.DataFrame:
+    df = espn.fetch_matches(competition, season, registry)
+    if competition in config.LEAGUES:
+        league = config.LEAGUES[competition]
+        url = config.FOOTBALL_DATA_URL.format(season=config.season_code(season), league=league.code)
+        df = cross_check(df, parse_football_data(http_get(url).content), league, season)
+    if df.empty:
+        raise SourceError(f"{competition} {season}: maç gelmedi")
+    return df
+
+
+def needs_download(competition: str, season: int) -> bool:
+    """Dosya yoksa ya da sezon bitmeden kalmış (oynanmamış maç içeren) bir dosyaysa indirilir."""
+    path = season_path(competition, season)
+    return not path.exists() or (read_matches(path)["status"] != "FINISHED").any()
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--force", action="store_true", help="dosya varsa da yeniden indir")
+    parser.add_argument("--force", action="store_true", help="cache'teki sezonları da yeniden indir")
     args = parser.parse_args(argv)
 
-    if config.HISTORY_CSV.exists() and not args.force:
-        old = pd.read_csv(config.HISTORY_CSV)
-        log.info("%s zaten var (%d satır), indirme atlandı.", config.HISTORY_CSV.name, len(old))
-        if gaps := missing_seasons(old):
-            log.warning("Dosyada eksik sezonlar var: %s. --force ile yeniden indir.", ", ".join(gaps))
+    jobs = [(c, s) for c in config.COMPETITIONS for s in config.HISTORY_SEASONS
+            if args.force or needs_download(c, s)]
+    if not jobs:
+        log.info("Geçmiş sezonların hepsi cache'te, indirme yok.")
         return 0
-
-    frames = []
-    try:
-        for league in config.LEAGUES.values():
-            for season in config.HISTORY_SEASONS:
-                df = fetch_results(league, season)
-                check_season(df, league, season)
-                log.info("%s %d/%02d: %d maç (%d hükmen)", league.name, season,
-                         (season + 1) % 100, len(df), df["awarded"].sum())
-                frames.append(df)
-    except SourceError as e:
-        # Eksik geçmişle Elo hesaplanmasın: ya hepsi yazılır ya hiçbiri.
-        log.error("Geçmiş indirilemedi, dosya yazılmadı: %s", e)
-        return 1
-
-    out = pd.concat(frames).sort_values(["date", "league", "home_team_id"])
-    write_csv_atomic(out, config.HISTORY_CSV)
-    log.info("%s yazıldı: %d satır", config.HISTORY_CSV.name, len(out))
-    return 0
+    registry = TeamRegistry()
+    results, errors = get_many(jobs, lambda job: fetch_season(*job, registry))
+    registry.save()
+    for (competition, season), df in results.items():
+        write_csv_atomic(df, season_path(competition, season))
+    log.info("%d sezon dosyası yazıldı, %d maç.", len(results), sum(map(len, results.values())))
+    for job, e in errors.items():
+        log.error("%s %d indirilemedi: %s", *job, e)
+    # Eksik geçmişle Elo hesaplanmasın.
+    return 1 if any(not season_path(*job).exists() for job in errors) else 0
 
 
 if __name__ == "__main__":

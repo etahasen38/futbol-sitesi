@@ -1,0 +1,166 @@
+"""Hesaplanan tabloları web'in okuduğu JSON yapısına çevirir ve yazar.
+
+Yeni dosyalar: meta.json, search_index.json, uefa_rankings.json, leagues/{lig}.json
+Eski dosyalar: teams.json, players.json, fixtures.json (bugünkü web arayüzü için, LEGACY_LEAGUES)
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+
+import pandas as pd
+
+import config
+
+log = logging.getLogger("pipeline.outputs")
+
+STANDING_FIELDS = {"position": None, "team_id": "text", "played": None, "won": None, "drawn": None, "lost": None,
+                   "goals_for": None, "goals_against": None, "goal_difference": None, "points": None,
+                   "expected_points": 1, "title_prob": 4, "top4_prob": 4, "relegation_prob": 4}
+TEAM_FIELDS = {"elo": 1, "elo_delta_7d": 1, "attack_rating": 3, "defense_rating": 3,
+               "total_market_value_eur": None, "avg_age": 1, "squad_size": None}
+PLAYER_FIELDS = {"age": None, "minutes_season": None, "goals_season": None, "assists_season": None,
+                 "minutes_uefa": None, "player_elo": 1, "elo_delta_7d": 1, "impact_elo": 1, "attack_impact_elo": 1,
+                 "defense_impact_elo": 1, "market_value_eur": None, "value_delta_7d": None}
+FIXTURE_FIELDS = {"id": "text", "date": "text", "home_team_id": "text", "away_team_id": "text", "status": "text",
+                  "home_goals": None, "away_goals": None}
+
+
+def number(value, digits: int | None = None):
+    """JSON sayısı: eksik değer null, digits=None ise tam sayı."""
+    if pd.isna(value):
+        return None
+    return int(value) if digits is None else round(float(value), digits)
+
+
+def pick(row: dict, fields: dict) -> dict:
+    return {k: row[k] if d == "text" else number(row[k], d) for k, d in fields.items()}
+
+
+def player_id(pid: int) -> str:
+    return f"espn-{pid}"
+
+
+def fixture_ids(matches: pd.DataFrame) -> pd.Series:
+    """Tarih içermez, böylece ertelenen maçın kimliği değişmez. Aynı sahadaki ikinci maç "-2" alır."""
+    order = matches.sort_values("event_id", key=abs)
+    nth = order.groupby(["competition", "home_team_id", "away_team_id"]).cumcount()
+    base = (order["competition"].str.lower() + "-" + order["season"].astype(str) + "-"
+            + order["home_team_id"] + "-" + order["away_team_id"])
+    return base.where(nth == 0, base + "-" + (nth + 1).astype(str)).reindex(matches.index)
+
+
+def team_totals(players: pd.DataFrame) -> pd.DataFrame:
+    g = players.groupby("team_id")
+    return pd.DataFrame({"total_market_value_eur": g["market_value_eur"].sum(), "avg_age": g["age"].mean(),
+                         "squad_size": g.size()})
+
+
+def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFrame, players: pd.DataFrame,
+                team_histories: dict, histories: dict, recent: dict, name_of, stamp: str) -> dict:
+    return {
+        "id": league.contract_code, "name": league.name, "country": league.country,
+        "season": config.CURRENT_SEASON, "last_updated": stamp,
+        "standings": [pick(t, STANDING_FIELDS) for t in teams.sort_values("position").to_dict("records")],
+        "teams": [{"id": t["team_id"], "name": name_of(t["team_id"]), **pick(t, TEAM_FIELDS),
+                   "elo_history": team_histories[t["team_id"]]}
+                  for t in teams.sort_values("elo", ascending=False).to_dict("records")],
+        "fixtures": [pick(f, FIXTURE_FIELDS) for f in fixtures.sort_values(["date", "id"]).to_dict("records")],
+        "players": [{"id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
+                     "primary_position": p["primary"], "secondary_positions": list(p["secondary"]),
+                     "position_estimated": bool(p["position_estimated"]), **pick(p, PLAYER_FIELDS),
+                     "history": histories.get(p["player_id"], []), "recent_matches": recent.get(p["player_id"], [])}
+                    for p in players.sort_values(["market_value_eur", "player_id"],
+                                                 ascending=[False, True]).to_dict("records")]}
+
+
+def search_index(teams: pd.DataFrame, players: pd.DataFrame, name_of) -> list[dict]:
+    rows = [{"id": t["team_id"], "name": name_of(t["team_id"]), "type": "team", "team": None, "league": t["league"],
+             "position": None, "elo": round(t["elo"]), "market_value_eur": int(t["total_market_value_eur"])}
+            for t in teams.sort_values("elo", ascending=False).to_dict("records")]
+    rows += [{"id": player_id(p["player_id"]), "name": p["name"], "type": "player", "team": p["team_id"],
+              "league": p["league"], "position": p["primary"], "elo": round(p["player_elo"]),
+              "market_value_eur": int(p["market_value_eur"])}
+             for p in players.sort_values(["market_value_eur", "player_id"],
+                                          ascending=[False, True]).to_dict("records")]
+    return rows
+
+
+def uefa_rankings(teams: pd.DataFrame, players: pd.DataFrame, name_of, stamp: str) -> dict:
+    top_teams = teams.nlargest(config.UEFA_TOP, "elo").to_dict("records")
+    top_players = players.nlargest(config.UEFA_TOP, "player_elo").to_dict("records")
+    return {
+        "last_updated": stamp,
+        "teams": [{"rank": i, "id": t["team_id"], "name": name_of(t["team_id"]), "league": t["league"],
+                   **pick(t, TEAM_FIELDS)} for i, t in enumerate(top_teams, 1)],
+        "players": [{"rank": i, "id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
+                     "team": name_of(p["team_id"]), "league": p["league"], "primary_position": p["primary"],
+                     **pick(p, {k: PLAYER_FIELDS[k] for k in ("age", "player_elo", "elo_delta_7d", "impact_elo",
+                                                              "market_value_eur")})}
+                    for i, p in enumerate(top_players, 1)]}
+
+
+def meta_file(teams: pd.DataFrame, players: pd.DataFrame, matches: int, stamp: str) -> dict:
+    leagues = []
+    for code, lg in config.LEAGUES.items():
+        t, p = teams[teams["league"] == code], players[players["league"] == code]
+        leagues.append({"id": code, "name": lg.name, "country": lg.country, "file": f"leagues/{code}.json",
+                        "team_count": len(t), "player_count": len(p), "avg_elo": round(float(t["elo"].mean()), 1),
+                        "total_market_value_eur": int(p["market_value_eur"].sum())})
+    leagues.sort(key=lambda x: -x["avg_elo"])
+    return {"schema_version": "2.0", "last_updated": stamp, "season": config.CURRENT_SEASON,
+            "first_season": config.HISTORY_SEASONS[0], "leagues": leagues,
+            "uefa_competitions": [{"id": c.code, "name": c.name, "k_factor": c.k_factor}
+                                  for c in config.CUPS.values() if not c.qualifier],
+            "total_teams": len(teams), "total_players": len(players), "total_matches": matches}
+
+
+def legacy_files(teams: pd.DataFrame, players: pd.DataFrame, fixtures: pd.DataFrame, name_of,
+                 stamp: str) -> dict[str, list]:
+    """Bugünkü arayüzün üç dosyası: 1.3 sürümü şema, yalnızca LEGACY_LEAGUES, dört mevki grubu."""
+    t, p = (x[x["league"].isin(config.LEGACY_LEAGUES)] for x in (teams, players))
+    f = fixtures[fixtures["competition"].isin(config.LEGACY_LEAGUES)].rename(columns={"competition": "league"})
+    team_fields = {**{k: TEAM_FIELDS[k] for k in ("elo", "elo_delta_7d", "attack_rating", "defense_rating")},
+                   **{k: STANDING_FIELDS[k] for k in ("played", "points", "expected_points", "title_prob",
+                                                      "top4_prob", "relegation_prob")}}
+    player_fields = {k: PLAYER_FIELDS[k] for k in ("age", "minutes_season", "player_elo", "elo_delta_7d", "impact_elo",
+                                                   "market_value_eur", "value_delta_7d")}
+    return {
+        "teams": [{"id": r["team_id"], "name": name_of(r["team_id"]), "league": r["league"], **pick(r, team_fields),
+                   "last_updated": stamp}
+                  for r in t.sort_values(["league", "elo"], ascending=[True, False]).to_dict("records")],
+        "players": [{"id": player_id(r["player_id"]), "name": r["name"], "team_id": r["team_id"],
+                     "position": config.POSITION_GROUP[r["primary"]], **pick(r, player_fields)}
+                    for r in p.sort_values(["market_value_eur", "player_id"],
+                                           ascending=[False, True]).to_dict("records")],
+        "fixtures": [{"id": r["id"], "league": r["league"], **pick(r, FIXTURE_FIELDS)}
+                     for r in f.sort_values(["date", "id"]).to_dict("records")]}
+
+
+def to_text(data) -> str:
+    """Boşluksuz ama satırlı: dizilerin her kaydı ayrı satırdadır, git yalnızca değişen kayıtları saklar."""
+    def compact(x) -> str:
+        return json.dumps(x, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+    def rows(x: list) -> str:
+        return "[\n" + ",\n".join(map(compact, x)) + "\n]" if x else "[]"
+
+    if isinstance(data, list):
+        return rows(data) + "\n"
+    return "{\n" + ",\n".join(f"{compact(k)}:{rows(v) if isinstance(v, list) else compact(v)}"
+                              for k, v in data.items()) + "\n}\n"
+
+
+def write_files(files: dict[str, list | dict]) -> None:
+    """Önce hepsini geçici dosyaya yazar, sonra yerlerine koyar: yarım güncelleme kalmaz."""
+    paths = {}
+    for name, data in files.items():
+        path = config.OUTPUT_DIR / f"{name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(to_text(data), encoding="utf-8")
+        paths[path] = tmp
+    for path, tmp in paths.items():
+        os.replace(tmp, path)
+    log.info("%d JSON dosyası yazıldı, toplam %.1f MB.", len(paths), sum(p.stat().st_size for p in paths) / 1e6)

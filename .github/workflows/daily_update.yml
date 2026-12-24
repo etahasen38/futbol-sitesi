@@ -36,7 +36,7 @@ jobs:
         run: |
           # pipeline/data da saklanır: player_history.csv 7 günlük değişimler için,
           # diğerleri kaynak bozulursa son geçerli veri olarak gerekli.
-          git add web/public/data pipeline/data
+          git add web/public/data pipeline/cache
           if git diff --cached --quiet; then
             echo "Veri değişmedi."
             exit 0

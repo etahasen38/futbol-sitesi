@@ -1,14 +1,17 @@
-"""Takım kimlikleri. Kaynakların farklı yazdığı adları tek kimlikte toplar.
+"""Takım kimlikleri.
 
-Yeni lig eklerken takımları buraya yaz. Listede olmayan ad kendi slug'ını alır ve
-uyarı loglanır; kaynaklar o takımı farklı yazıyorsa maçları eşleşmez.
+Bütün maç ve kadro verisi ESPN'in değişmeyen takım numarasıyla gelir. Kimlik, takım adının sade
+halidir ("real-madrid"). TEAMS yalnızca kimliği ya da görünen adı ESPN'inkinden farklı olması
+istenen takımlar içindir; yeni bir lig için buraya bir şey yazmak gerekmez.
 """
 from __future__ import annotations
 
 import logging
-from functools import lru_cache
 
-from common import slugify
+import pandas as pd
+
+import config
+from common import slugify, write_csv_atomic
 
 log = logging.getLogger("pipeline.teams")
 
@@ -83,15 +86,35 @@ _LOOKUP = {slugify(alias): tid
            for tid, (name, aliases) in TEAMS.items()
            for alias in (tid, name, *aliases)}
 
+REGISTRY_COLUMNS = ["espn_id", "team_id", "name"]
 
-@lru_cache(maxsize=None)
+
 def team_id(source_name: str) -> str:
     slug = slugify(source_name)
-    if slug not in _LOOKUP:
-        log.warning("Tanınmayan takım adı: %r, kimlik olarak %r kullanılıyor (teams.py'ye ekle)",
-                    source_name, slug)
     return _LOOKUP.get(slug, slug)
 
 
-def team_name(tid: str) -> str:
-    return TEAMS[tid][0] if tid in TEAMS else tid
+class TeamRegistry:
+    """ESPN takım numarası -> kimlik ve ad. Kimlik bir kez verilir, ad sonradan değişse de aynı kalır."""
+
+    def __init__(self) -> None:
+        try:
+            rows = pd.read_csv(config.TEAMS_CSV)[REGISTRY_COLUMNS]
+        except FileNotFoundError:
+            rows = pd.DataFrame(columns=REGISTRY_COLUMNS)
+        self.ids = {int(e): t for e, t in zip(rows["espn_id"], rows["team_id"])}
+        self.names = dict(zip(rows["team_id"], rows["name"]))
+
+    def add(self, espn_id: int, source_name: str) -> str:
+        if espn_id not in self.ids:
+            tid = team_id(source_name)
+            if tid in self.names:  # aynı adı taşıyan başka bir kulüp
+                log.warning("%r adı iki ayrı kulüpte geçiyor; ikincinin kimliği %s-%d", source_name, tid, espn_id)
+                tid = f"{tid}-{espn_id}"
+            self.ids[espn_id] = tid
+            self.names[tid] = TEAMS[tid][0] if tid in TEAMS else source_name
+        return self.ids[espn_id]
+
+    def save(self) -> None:
+        rows = [(e, t, self.names[t]) for e, t in sorted(self.ids.items())]
+        write_csv_atomic(pd.DataFrame(rows, columns=REGISTRY_COLUMNS), config.TEAMS_CSV)

@@ -1,0 +1,26 @@
+{
+"schema_version":"2.0",
+"last_updated":"2026-12-24T21:14:32Z",
+"season":2026,
+"first_season":2021,
+"leagues":[
+{"id":"ENG-1","name":"Premier League","country":"England","file":"leagues/ENG-1.json","team_count":20,"player_count":618,"avg_elo":1723.7,"total_market_value_eur":13158300000},
+{"id":"GER-1","name":"Bundesliga","country":"Germany","file":"leagues/GER-1.json","team_count":18,"player_count":549,"avg_elo":1627.9,"total_market_value_eur":4929440000},
+{"id":"ESP-1","name":"La Liga","country":"Spain","file":"leagues/ESP-1.json","team_count":20,"player_count":666,"avg_elo":1622.1,"total_market_value_eur":5881510000},
+{"id":"ITA-1","name":"Serie A","country":"Italy","file":"leagues/ITA-1.json","team_count":20,"player_count":667,"avg_elo":1609.2,"total_market_value_eur":5861000000},
+{"id":"FRA-1","name":"Ligue 1","country":"France","file":"leagues/FRA-1.json","team_count":18,"player_count":559,"avg_elo":1603.5,"total_market_value_eur":3940000000},
+{"id":"NED-1","name":"Eredivisie","country":"Netherlands","file":"leagues/NED-1.json","team_count":18,"player_count":566,"avg_elo":1494.4,"total_market_value_eur":1299710000},
+{"id":"POR-1","name":"Liga Portugal","country":"Portugal","file":"leagues/POR-1.json","team_count":18,"player_count":568,"avg_elo":1485.9,"total_market_value_eur":1829890000},
+{"id":"BEL-1","name":"Belgian Pro League","country":"Belgium","file":"leagues/BEL-1.json","team_count":18,"player_count":558,"avg_elo":1434.8,"total_market_value_eur":980380000},
+{"id":"TUR-1","name":"Süper Lig","country":"Türkiye","file":"leagues/TUR-1.json","team_count":18,"player_count":625,"avg_elo":1418.8,"total_market_value_eur":1699770000},
+{"id":"SCO-1","name":"Scottish Premiership","country":"Scotland","file":"leagues/SCO-1.json","team_count":12,"player_count":365,"avg_elo":1304.0,"total_market_value_eur":387080000}
+],
+"uefa_competitions":[
+{"id":"UCL","name":"UEFA Champions League","k_factor":1.25},
+{"id":"UEL","name":"UEFA Europa League","k_factor":1.1},
+{"id":"UECL","name":"UEFA Conference League","k_factor":1.05}
+],
+"total_teams":180,
+"total_players":5741,
+"total_matches":22958
+}

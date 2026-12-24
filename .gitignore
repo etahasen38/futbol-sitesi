@@ -17,5 +17,5 @@ venv/
 .env.*
 .DS_Store
 
-# web/public/data/*.json ve pipeline/data/ bilerek hariç tutulmadı:
-# site JSON'ları okur, pipeline önceki günün verisine ihtiyaç duyar.
+# web/public/data/*.json ve pipeline/cache/ bilerek hariç tutulmadı:
+# site JSON'ları okur, pipeline yalnızca yeni maçları çekmek için cache'e ihtiyaç duyar.

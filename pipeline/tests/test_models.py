@@ -1,186 +1,375 @@
-import logging
-from datetime import date
+import dataclasses
+import importlib.util
+import json
+import sys
 
 import numpy as np
 import pandas as pd
 import pytest
 
 import config
+import elo_engine as ee
+import fetch_daily
+import fetch_history
+import outputs
 import player_engine as pe
 import run_pipeline
 import simulate
-import team_elo
 from contract import load_schemas
+from test_fetch import web  # noqa: F401
 
-LEAGUE = config.LEAGUES["T1"]
+TODAY = pd.Timestamp("2026-12-24")
 TEAMS = ["galatasaray", "goztepe", "konyaspor", "rizespor"]
 
 
-def history(rows):
-    return pd.DataFrame(rows, columns=["season", "league", "date", "home_team_id", "away_team_id",
-                                       "home_goals", "away_goals", "awarded"])
+def match(eid, competition, day, home, away, hg=None, ag=None, season=2026, **extra):
+    return {"event_id": eid, "season": season, "competition": competition, "stage": "regular",
+            "date": f"{day}T18:00:00Z", "home_team_id": home, "away_team_id": away,
+            "status": "FINISHED" if hg is not None else "SCHEDULED", "home_goals": hg, "away_goals": ag,
+            "neutral": False, "extra_time": False, "awarded": False, **extra}
 
 
-def season_fixtures(finished=0, teams=TEAMS):
-    pairs = [(h, a) for h in teams for a in teams if h != a]
-    return pd.DataFrame([{
-        "id": f"m-{h}-{a}", "season": 2026, "league": "TUR-1", "date": f"2026-12-{i + 1:02d}T17:00:00Z",
-        "home_team_id": h, "away_team_id": a, "status": "FINISHED" if i < finished else "SCHEDULED",
-        "home_goals": 2 if i < finished else None, "away_goals": 1 if i < finished else None,
-    } for i, (h, a) in enumerate(pairs)])
+def table(rows):
+    return pd.DataFrame(rows).astype({"home_goals": "Int64", "away_goals": "Int64"})
 
 
-def squad(**changes):
-    row = {"id": "p1", "name": "Oyuncu", "season": 2026, "league": "TUR-1", "team_id": "goztepe",
-           "position": "FWD", "birth_date": None, "age": 25, "minutes_season": 900, "minutes_estimated": False,
-           "goals": 0, "assists": 0, "source": "live", "fetched_at": ""}
-    return {**row, **changes}
-
-
-def rated(rows):
-    teams = pd.DataFrame({"team_id": ["goztepe"], "elo": [1500.0], "defense_rating": [1.0], "played": [10]})
-    return pe.build_players(pd.DataFrame(rows), teams, pd.DataFrame(columns=pe.HISTORY_COLUMNS),
-                            date(2026, 12, 24)).set_index("id")
+def season(first_id, year, score=(1, 1)):
+    return [match(first_id + i, "TUR-1", f"{year}-09-{i + 1:02d}", h, a, *score, season=year)
+            for i, (h, a) in enumerate((h, a) for h in TEAMS for a in TEAMS if h != a)]
 
 
 # --- Takım Elo'su ---
 
 def test_single_match_matches_formula():
-    m = history([[2025, "TUR-1", "2025-08-10", "goztepe", "konyaspor", 3, 0, False]])
-    elo = team_elo.play_elo(m, LEAGUE, {2025: {"goztepe", "konyaspor"}})
-    expected = 1 / (1 + 10 ** (-65 / 400))
-    gain = 20 * LEAGUE.k_league * 1.75 * (1 - expected)
-    assert elo["goztepe"] == pytest.approx(LEAGUE.base_elo + gain)
-    assert elo["konyaspor"] == pytest.approx(LEAGUE.base_elo - gain)
+    run = ee.run_pool(table([*season(1, 2026), match(50, "TUR-1", "2026-10-10", "goztepe", "konyaspor", 3, 0)]))
+    g = run.games.iloc[-1]
+    expected = 1 / (1 + 10 ** ((g.away_elo - g.home_elo - 65) / 400))
+    assert g.elo_change == pytest.approx(20 * 1.75 * (1 - expected))
+    assert run.final["goztepe"] == pytest.approx(g.home_elo + g.elo_change)
+    assert run.final["konyaspor"] == pytest.approx(g.away_elo - g.elo_change)
 
 
-def test_derby_raises_k():
-    assert team_elo.match_k(LEAGUE, "fenerbahce", "galatasaray") == pytest.approx(
-        team_elo.match_k(LEAGUE, "goztepe", "galatasaray") * config.DERBY_FACTOR)
+def test_uefa_weights_and_derby():
+    k = ee.match_k("TUR-1", "a", "b")
+    assert ee.match_k("UCL", "a", "b") == pytest.approx(1.25 * k)
+    assert ee.match_k("TUR-1", "fenerbahce", "galatasaray") == pytest.approx(1.15 * k)
+
+
+def test_configured_cup_factors():
+    spec = importlib.util.spec_from_file_location("real_config", config.__file__)
+    real = importlib.util.module_from_spec(spec)
+    sys.modules["real_config"] = real
+    spec.loader.exec_module(real)
+    assert {c: real.CUPS[c].k_factor for c in ("UCL", "UEL", "UECL")} == {"UCL": 1.25, "UEL": 1.10, "UECL": 1.05}
+    assert len(real.LEAGUES) == 10
+
+
+def test_neutral_venue_has_no_home_advantage():
+    assert ee.expected_score(1500, 1500, neutral=True) == 0.5
+    assert ee.expected_score(1500, 1500) > 0.5
+
+
+def test_only_uefa_matches_move_the_league_average():
+    domestic = season(1, 2026, (3, 0))
+    run = ee.run_pool(table(domestic))
+    assert np.mean([run.final[t] for t in TEAMS]) == pytest.approx(config.ANCHOR_ELO)
+    cup = match(60, "UCL", "2026-10-01", "galatasaray", "yabanci", 4, 0)
+    run = ee.run_pool(table([*domestic, cup]))
+    before = np.mean([run.at(t, "2026-09-30T00:00:00Z") for t in TEAMS])
+    assert np.mean([run.final[t] for t in TEAMS]) > before
+
+
+def test_starting_elo_learns_league_gap_from_uefa_matches():
+    other = [f"x{i}" for i in range(4)]
+    rows = season(1, 2026) + [
+        {**m, "event_id": m["event_id"] + 100, "competition": "ESP-1",
+         "home_team_id": other[TEAMS.index(m["home_team_id"])], "away_team_id": other[TEAMS.index(m["away_team_id"])]}
+        for m in season(1, 2026)]
+    rows += [match(200 + i, "UCL", f"2026-10-{i + 1:02d}", x, t, 2, 0) for i, (x, t) in enumerate(zip(other, TEAMS))]
+    members = {"TUR-1": set(TEAMS), "ESP-1": set(other)}
+    elo, _ = ee.starting_elo(table(rows), members)
+    assert np.mean([elo[t] for t in other]) - np.mean([elo[t] for t in TEAMS]) > 100
+    assert np.mean([elo[t] for t in TEAMS]) == pytest.approx(config.ANCHOR_ELO)
 
 
 def test_season_regression_and_promotion():
-    out = team_elo.start_season({"a": 1600, "b": 1400, "c": 1200}, {"a", "b", "d"}, 1400)
+    out = ee.start_season({"a": 1600, "b": 1400, "c": 1200}, {"L": {"a", "b", "c"}}, {"L": {"a", "b", "d"}})
     assert out["a"] - out["b"] == pytest.approx(160)   # 200 farkın %20'si silindi
-    assert out["d"] == min(out.values())               # yükselen, düşenin yerini alır
-    assert np.mean(list(out.values())) == pytest.approx(1400)
+    assert out["d"] == min(out[t] for t in "abd")      # yükselen, düşenin yerini alır
+    assert np.mean([out[t] for t in "abd"]) == pytest.approx(1400)
 
 
-def test_awarded_matches_skipped_and_logged(caplog):
-    caplog.set_level(logging.INFO)
-    h = history([[2025, "TUR-1", "2025-08-10", "goztepe", "konyaspor", 3, 0, True],
-                 [2025, "TUR-1", "2025-08-17", "konyaspor", "goztepe", 1, 0, False]])
-    assert len(team_elo.load_matches(h, season_fixtures())) == 1
-    assert "1 hükmen maç atlandı" in caplog.text
+def test_awarded_matches_are_skipped():
+    rows = [*season(1, 2026), match(50, "TUR-1", "2026-10-10", "goztepe", "konyaspor", 3, 0, awarded=True)]
+    assert 50 not in set(ee.run_pool(table(rows)).games["event_id"])
 
 
-def test_weekly_delta_counts_only_last_seven_days():
-    h = history([[2025, "TUR-1", "2025-08-10", t, u, 1, 1, False] for t, u in (TEAMS[:2], TEAMS[2:])])
-    fx = season_fixtures(finished=1)  # tek maç 1 Aralık'ta
-    late = team_elo.build_team_ratings(h, fx, date(2026, 12, 20))
-    assert (late["elo_delta_7d"] == 0).all()
-    fresh = team_elo.build_team_ratings(h, fx, date(2026, 12, 5)).set_index("team_id")["elo_delta_7d"]
-    assert fresh["galatasaray"] > 0 and fresh["goztepe"] == pytest.approx(-fresh["galatasaray"])
+def test_weekly_delta_and_history():
+    rows = [*season(1, 2026), match(50, "TUR-1", "2026-12-20", "goztepe", "konyaspor", 2, 0)]
+    run = ee.run_pool(table(rows))
+    teams = ee.build_teams(run, TODAY).set_index("team_id")
+    assert teams.at["goztepe", "elo_delta_7d"] == pytest.approx(-teams.at["konyaspor", "elo_delta_7d"])
+    assert teams.at["goztepe", "elo_delta_7d"] > 0 and teams.at["rizespor", "elo_delta_7d"] == 0
+    history = ee.team_history(run, "goztepe", ee.month_ends("2026-09-01", TODAY))
+    assert [h["date"] for h in history] == ["2026-09-30", "2026-10-31", "2026-11-30", "2026-12-24"]
+    assert history[-1]["elo"] > history[-2]["elo"]
 
 
 # --- Simülasyon ---
 
-def ratings(teams=TEAMS, att=(1.0,) * 4):
-    return pd.DataFrame({"team_id": teams, "attack_rating": att[:len(teams)], "defense_rating": [1.0] * len(teams)})
+def fixtures(teams=TEAMS, finished=0):
+    pairs = [(h, a) for h in teams for a in teams if h != a]
+    rows = [match(i, "TUR-1", f"2026-12-{i + 1:02d}", h, a, *((2, 1) if i < finished else (None, None)))
+            for i, (h, a) in enumerate(pairs)]
+    return table(rows).assign(id=[f"m{i}" for i in range(len(rows))])
 
 
-def test_finished_season_is_deterministic_and_head_to_head_decides():
-    # goztepe ve konyaspor eşit puanda; averaj konyaspor'un, ikili averaj goztepe'nin lehine.
+def ratings(teams=TEAMS, att=None):
+    return pd.DataFrame({"team_id": teams, "attack_rating": att or [1.0] * len(teams), "defense_rating": 1.0})
+
+
+def league(**changes):
+    return dataclasses.replace(config.LEAGUES["TUR-1"], team_count=4, **changes)
+
+
+@pytest.mark.parametrize("rule, champion", [("head_to_head", "goztepe"), ("goal_difference", "konyaspor")])
+def test_tiebreak_rules(rule, champion):
     teams = ["goztepe", "konyaspor", "rizespor"]
     scores = {("goztepe", "konyaspor"): (1, 0), ("konyaspor", "goztepe"): (0, 0), ("goztepe", "rizespor"): (0, 1),
               ("rizespor", "goztepe"): (0, 1), ("konyaspor", "rizespor"): (9, 0), ("rizespor", "konyaspor"): (0, 1)}
-    fx = season_fixtures(finished=6, teams=teams)
+    fx = fixtures(teams, finished=6)
     fx[["home_goals", "away_goals"]] = [scores[k] for k in zip(fx["home_team_id"], fx["away_team_id"])]
-    out = simulate.simulate_league(LEAGUE, fx, ratings(teams), 50).set_index("team_id")
-    assert out.loc["goztepe", "points"] == out.loc["konyaspor", "points"] == 7
-    assert out.loc["goztepe", "title_prob"] == 1
+    out = simulate.simulate_league(league(tiebreak=rule), fx, ratings(teams), 50).set_index("team_id")
+    assert out.at["goztepe", "points"] == out.at["konyaspor", "points"] == 7
+    assert out.at[champion, "title_prob"] == 1 and out.at[champion, "position"] == 1
+
+
+def test_wins_decide_in_belgium():
+    # a: 1 galibiyet 2 mağlubiyet, b: 3 beraberlik; averaj b'nin lehine
+    fx = table([match(1, "TUR-1", "2026-12-01", "a", "c", 1, 0), match(2, "TUR-1", "2026-12-02", "c", "a", 4, 0),
+                match(3, "TUR-1", "2026-12-03", "d", "a", 4, 0), match(4, "TUR-1", "2026-12-04", "b", "c", 0, 0),
+                match(5, "TUR-1", "2026-12-05", "b", "d", 0, 0), match(6, "TUR-1", "2026-12-06", "d", "b", 0, 0)])
+    out = simulate.simulate_league(league(tiebreak="wins"), fx.assign(id="x"), ratings(list("abcd")), 20)
+    place = out.set_index("team_id")["position"]
+    assert place["a"] < place["b"]
 
 
 def test_stronger_attack_wins_more():
-    out = simulate.simulate_league(LEAGUE, season_fixtures(), ratings(att=(1.8, 0.9, 0.9, 0.9)), 2000)
-    assert out["title_prob"].idxmax() == 0
-    assert out["title_prob"].sum() == pytest.approx(1)
+    out = simulate.simulate_league(league(), fixtures(), ratings(att=[1.8, 0.9, 0.9, 0.9]), 2000)
+    assert out["title_prob"].idxmax() == 0 and out["title_prob"].sum() == pytest.approx(1)
+
+
+def test_split_keeps_the_bottom_half_below():
+    """4 takım, 3 hafta sonra bölünme: 3. sıradaki takım kalan maçını kazansa da ilk 2'ye giremez."""
+    split = league(split_after=3, tiebreak="goal_difference")
+    pairs = [("a", "b"), ("c", "d"), ("a", "c"), ("b", "d"), ("a", "d"), ("b", "c")]
+    fx = table([match(i, "TUR-1", f"2026-12-{i + 1:02d}", h, a, 2 if i != 1 else 1, 0 if i != 1 else 1)
+                for i, (h, a) in enumerate(pairs)]).assign(id="x")
+    assert split.expected_fixtures == 6
+    out = simulate.simulate_league(split, fx, ratings(list("abcd")), 500).set_index("team_id")
+    assert out.loc[["a", "b"], "title_prob"].sum() == pytest.approx(1)
+    assert out["expected_points"].sum() > out["points"].sum() + 4   # bölünme sonrası maçlar da oynandı
 
 
 # --- Oyuncular ---
 
-def test_impact_stays_in_range_and_is_monotonic():
+FORMATION = "4-3-3"
+
+
+def lineup_rows(run, scorers=(), rest=()):
+    """Her maçta iki takımın 11'i; oyuncu numarası = takım*100 + yer. `rest`: (oyuncu, yerine oynayan)."""
+    swap, rows = dict(rest), []
+    for g in run.games.itertuples():
+        for team in (g.home_team_id, g.away_team_id):
+            if team not in TEAMS:
+                continue
+            for place in range(1, 12):
+                pid = (TEAMS.index(team) + 1) * 100 + place
+                if pid in swap and g.event_id % 4 == 0:
+                    pid = swap[pid]
+                rows.append((g.event_id, team, pid, FORMATION, place, 90, int(pid in scorers), 0))
+    return pd.DataFrame(rows, columns=["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals",
+                                       "assists"])
+
+
+def make_model(lineups=None, births=None, extra_squad=(), cups=(), **options):
+    rows = [*season(1, 2025), *season(31, 2026), *cups]
+    run = ee.run_pool(table(sorted(rows, key=lambda m: m["date"])))
+    lineups = lineup_rows(run, **options) if lineups is None else lineups
+    ids = sorted(set(lineups["player_id"]) | {p for p, _ in extra_squad})
+    squads = pd.DataFrame([(TEAMS[p // 100 - 1], p) for p in ids], columns=["team_id", "player_id"])
+    groups = dict(extra_squad)
+    registry = pd.DataFrame({"player_id": ids, "name": [f"P{i}" for i in ids],
+                             "birth_date": [(births or {}).get(i, "2001-01-01") for i in ids],
+                             "group": [groups.get(i, "MID") for i in ids]})
+    return pe.PlayerModel(run, lineups, squads, registry, TODAY)
+
+
+def built(**kwargs):
+    return make_model(**kwargs).build().set_index("player_id")
+
+
+def test_every_formation_has_eleven_valid_slots():
+    for name, slots in config.FORMATION_SLOTS.items():
+        assert len(slots) == 11 and slots.count("GK") == 1 and set(slots) <= set(config.POSITIONS), name
+    assert pe.slot_position("4-3-3", 9) == "ST" and pe.slot_position("4-3-3", 0) is None
+
+
+def test_primary_and_secondary_positions():
+    rows = pd.DataFrame([(1, "CB", 900), (1, "RB", 300), (1, "LB", 200), (1, "DM", 180), (2, "ST", 900), (2, "LW", 90),
+                         (3, None, 500)], columns=["player_id", "position", "minutes"])
+    out = pe.positions_of(rows.assign(weighted=rows["minutes"]))
+    assert out.at[1, "primary"] == "CB" and out.at[1, "secondary"] == ("RB", "LB")
+    assert out.at[2, "primary"] == "ST" and not isinstance(out.at[2, "secondary"], tuple)
+    assert 3 not in out.index
+
+
+def test_unused_player_gets_group_position_and_no_impact():
+    p = built(extra_squad=[(150, "FWD")]).loc[150]
+    assert p["primary"] == "ST" and p["position_estimated"] and p["impact_elo"] == 0
+    assert p["market_value_eur"] > 0 and pd.isna(p["elo_delta_7d"])
+
+
+def test_replacement_is_the_best_reserve_in_the_same_position():
+    # 109 santrfor, 150 onun yedeği (maçların dörtte biri)
+    model = make_model(rest=[(109, 150)])
+    s = model.snapshot(model.today)
+    elo = pd.Series(s["player_elo"].to_numpy(), index=model.pid)
+    replacement = pd.Series(model.replacement_elo(s).to_numpy(), index=model.pid)
+    assert replacement[109] == pytest.approx(elo[150])
+    assert replacement[111] < elo[150]                       # sol kanadın kendi yedeği yok: taban
+
+
+def test_secondary_position_counts_at_85_percent():
+    model = make_model(rest=[(109, 150)])
+    i, j = (list(model.pid).index(x) for x in (150, 111))
+    model.players.at[i, "secondary"] = ("LW",)
+    s = model.snapshot(model.today)
+    floor = s["level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
+    expected = floor[i] + 0.85 * (s.at[i, "player_elo"] - floor[i])
+    assert model.replacement_elo(s)[j] == pytest.approx(max(floor[j], expected))
+
+
+def test_better_reserve_lowers_impact():
+    weak, strong = built(rest=[(109, 150)]), built(rest=[(109, 150)], scorers=(150,))
+    assert strong.at[109, "impact_elo"] < weak.at[109, "impact_elo"]
+
+
+def test_impact_is_split_by_position():
+    p = built()
+    assert (p["attack_impact_elo"] + p["defense_impact_elo"]).to_numpy() == pytest.approx(p["impact_elo"].to_numpy())
+    striker, keeper = p.loc[109], p.loc[101]
+    assert abs(striker["attack_impact_elo"]) > abs(striker["defense_impact_elo"])
+    assert keeper["attack_impact_elo"] == 0
+    split = config.ATTACK_SPLIT
+    assert split["ST"] > split["AM"] > split["CM"] == 0.5 > split["CB"] > split["GK"]
+
+
+def test_scorer_is_rated_higher_and_ages_matter():
+    p = built(scorers=(109,), births={110: None, 210: "2001-12-24", 310: "1990-01-01"})
+    assert p.at[109, "player_elo"] > p.at[209, "player_elo"]
+    assert pd.isna(p.at[110, "age"]) and p.at[310, "age"] == 36
+    assert p.at[310, "market_value_eur"] < p.at[210, "market_value_eur"]
+
+
+def test_versatility_and_uefa_premiums():
+    model = make_model()
+    base = model.snapshot(model.today)["raw_value"].to_numpy()
+    model.players.at[0, "secondary"], model.players.at[1, "secondary"] = ("CB",), ("CB", "RB")
+    ratio = model.snapshot(model.today)["raw_value"].to_numpy() / base
+    assert ratio[:3] == pytest.approx([1.03, 1.05, 1.0])
+
+    cups = [match(80 + i, "UCL", f"2026-10-{i + 1:02d}", "galatasaray", "yabanci", 1, 1) for i in range(8)]
+    model = make_model(cups=cups)
+    factor = pd.Series(model.snapshot(model.today)["uefa_factor"].to_numpy(), index=model.pid)
+    assert factor[109] == pytest.approx(1.10) and factor[209] == 1
+
+
+def test_snapshot_uses_only_the_past():
+    """Sonradan oynanan maçlar geçmiş bir günün Elo'sunu değiştirmez (mevki dışında)."""
+    model = make_model(scorers=(109,))
+    day = int(pe.day_number(["2026-09-05"])[0])
+    before = model.snapshot(day)["player_elo"].to_numpy()
+    cut = model.rows[model.rows["day"] <= day]
+    model.rows, rate = cut.reset_index(drop=True), model.position_rate
+    model._index()
+    model.position_rate = rate
+    assert model.snapshot(day)["player_elo"].to_numpy() == pytest.approx(before)
+
+
+def test_recent_matches_and_history():
+    model = make_model(scorers=(109,))
+    recent = model.recent_matches(str.upper)[109]
+    assert len(recent) == config.RECENT_MATCHES
+    assert [m["date"] for m in recent] == sorted((m["date"] for m in recent), reverse=True)
+    assert recent[0]["goals"] == 1 and recent[0]["opponent"].isupper()
+    history = model.history(["2025-09-10", "2026-10-31", "2026-12-24"])[109]
+    assert [h["date"] for h in history] == ["2026-10-31", "2026-12-24"]   # ısınma dönemi yazılmaz
+    now = model.build().set_index("player_id").loc[109]
+    assert history[-1]["market_value_eur"] == now["market_value_eur"]
+
+
+def test_transferred_player_takes_the_new_team():
+    run_lineups = make_model().rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals",
+                                     "assists"]].copy()
+    late = run_lineups[(run_lineups["player_id"] == 209) & (run_lineups["event_id"] > 36)].index
+    run_lineups.loc[late, "team_id"] = "goztepe"
+    model = make_model(lineups=run_lineups)
+    assert model.players.set_index("player_id").at[209, "team_id"] == "goztepe"
+    share = pd.Series(model.snapshot(model.today)["share"].to_numpy(), index=model.pid)
+    assert 0 < share[209] <= 1
+
+
+def test_impact_limits_and_age_curve():
     x = pe.soft_limit(np.linspace(-500, 500, 201), -15, 45)
     assert x.min() >= -15 and x.max() <= 45 and (np.diff(x) >= 0).all()
-    assert pe.soft_limit(1.0, -15, 45) == pytest.approx(1.0, abs=0.01)
+    f = pe.age_factor(np.arange(24, 40, dtype=float))
+    assert list(f[:4]) == [1.0] * 4 and (np.diff(f[3:]) < 0).all()
+    assert pe.age_factor(np.array([np.nan]))[0] == 1
 
 
-def test_unknown_age_is_valued_as_25():
-    p = rated([squad(id="a", age=None), squad(id="b", age=25), squad(id="c", age=33)])
-    assert p.loc["a", "market_value_eur"] == p.loc["b", "market_value_eur"] > p.loc["c", "market_value_eur"]
+# --- Çıktılar ---
+
+def test_fixture_id_survives_postponement_and_repeats():
+    a = table([match(5, "SCO-1", "2026-08-01", "celtic", "rangers"), match(9, "SCO-1", "2027-01-02", "celtic", "rangers")])
+    b = a.assign(date=["2027-05-01T18:00:00Z", "2027-01-02T18:00:00Z"])
+    assert list(outputs.fixture_ids(a)) == ["sco-1-2026-celtic-rangers", "sco-1-2026-celtic-rangers-2"]
+    assert list(outputs.fixture_ids(b)) == list(outputs.fixture_ids(a))
 
 
-def test_age_curve():
-    f = [pe.age_factor(a) for a in range(24, 40)]
-    assert f[:4] == [1.0] * 4 and all(a > b for a, b in zip(f[3:], f[4:]))
-    assert pe.age_factor(29.0001) == pytest.approx(pe.age_factor(29), abs=1e-3)
+def test_json_text_is_valid_and_one_record_per_line():
+    data = {"a": 1, "rows": [{"x": "ş"}, {"x": None}], "empty": []}
+    assert json.loads(outputs.to_text(data)) == data
+    assert '\n{"x":"ş"},\n' in outputs.to_text(data)
 
 
-def test_scorer_beats_teammate_and_small_sample_is_damped():
-    p = rated([squad(id="star", goals=10), squad(id="avg"), squad(id="cameo", minutes_season=20, goals=1)])
-    assert p.loc["star", "player_elo"] > p.loc["avg", "player_elo"]
-    assert p.loc["star", "impact_elo"] > p.loc["cameo", "impact_elo"]
-    assert p.loc["cameo", "player_elo"] < p.loc["star", "player_elo"]
-
-
-def test_estimated_minutes_are_smoothed():
-    df = pd.DataFrame([squad(id="a", minutes_season=900, minutes_estimated=True),
-                       squad(id="b", minutes_season=90, minutes_estimated=True),
-                       squad(id="c", minutes_season=0, minutes_estimated=True)])
-    share = pe.minutes_share(df, pd.Series({"goztepe": 10}))
-    assert share[0] <= config.MAX_ESTIMATED_SHARE and share[1] > 0.1 and share[2] == 0
-
-
-def test_season_start_without_matches():
-    p = rated([squad(minutes_season=0)])
-    assert p["impact_elo"].iloc[0] == 0 and p["market_value_eur"].iloc[0] > 0
-
-
-def test_weekly_player_delta():
-    today = date(2026, 12, 24)
-    p = pd.DataFrame({"id": ["a", "b"], "player_elo": [1510.0, 1500.0], "market_value_eur": [11, 10]})
-    old = pd.DataFrame([["2026-12-17", config.MODEL_VERSION, "a", 1500.0, 9],
-                        ["2026-12-17", config.MODEL_VERSION - 1, "b", 1.0, 1]], columns=pe.HISTORY_COLUMNS)
-    out = pe.add_weekly_deltas(p, old, today).set_index("id")
-    assert out.loc["a", "elo_delta_7d"] == 10 and out.loc["a", "value_delta_7d"] == 2
-    assert pd.isna(out.loc["b", "elo_delta_7d"])  # eski formülün kaydı karşılaştırılmaz
-    again = pe.updated_history(pe.updated_history(old, p, today), p, today)
-    assert (again["date"] == today.isoformat()).sum() == 2
-
-
-# --- Uçtan uca ---
-
-def write_inputs():
-    history([[2025, "TUR-1", "2025-08-10", t, u, 1, 0, False] for t, u in (TEAMS[:2], TEAMS[2:])]
-            ).to_csv(config.HISTORY_CSV, index=False)
-    season_fixtures(finished=5).to_csv(config.FIXTURES_CSV, index=False)
-    pd.DataFrame([squad(id=f"p-{t}", team_id=t, age=None) for t in TEAMS]).to_csv(config.PLAYERS_CSV, index=False)
-
-
-def test_pipeline_writes_contract_compliant_files():
-    write_inputs()
+def test_pipeline_end_to_end(web, monkeypatch):  # noqa: F811
+    fetch_history.main([])
+    fetch_daily.main([])
+    monkeypatch.setattr(config, "SIMULATIONS", 200)
     assert run_pipeline.main(["--skip-fetch"]) == 0
-    assert sorted(p.name for p in config.OUTPUT_DIR.iterdir()) == ["fixtures.json", "players.json", "teams.json"]
+    written = {str(p.relative_to(config.OUTPUT_DIR)) for p in config.OUTPUT_DIR.rglob("*") if p.is_file()}
+    assert written == {"meta.json", "search_index.json", "uefa_rankings.json", "leagues/TUR-1.json",
+                       "teams.json", "players.json", "fixtures.json"}
+    data = json.loads((config.OUTPUT_DIR / "leagues/TUR-1.json").read_text())
+    assert len(data["teams"]) == 2 and len(data["players"]) == 32 and len(data["fixtures"]) == 2
 
 
-def test_contract_violation_writes_nothing(monkeypatch):
-    write_inputs()
-    monkeypatch.setattr(config, "IMPACT_MAX", 500.0)
-    monkeypatch.setattr(config, "ROLE_WEIGHT", 5000.0)
+def test_contract_violation_writes_nothing(web, monkeypatch):  # noqa: F811
+    fetch_history.main([])
+    fetch_daily.main([])
+    monkeypatch.setattr(config, "SIMULATIONS", 200)
+    monkeypatch.setattr(outputs, "player_id", lambda pid: f"Bozuk Kimlik {pid}")
     assert run_pipeline.main(["--skip-fetch"]) == 1
-    assert not config.OUTPUT_DIR.exists() and not config.PLAYER_HISTORY_CSV.exists()
+    assert not config.OUTPUT_DIR.exists()
 
 
-def test_contract_age_is_nullable():
-    age = load_schemas()["players"]["items"]["properties"]["age"]
-    assert age["type"] == ["integer", "null"]
+def test_missing_cache_is_reported():
+    assert run_pipeline.main(["--skip-fetch"]) == 1
+
+
+def test_contract_positions_match_config():
+    schemas = load_schemas()
+    player = schemas["league"]["properties"]["players"]["items"]["properties"]
+    assert player["primary_position"]["enum"] == list(config.POSITIONS)
+    assert schemas["players"]["items"]["properties"]["age"]["type"] == ["integer", "null"]
