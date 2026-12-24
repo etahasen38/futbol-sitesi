@@ -1,5 +1,6 @@
 import type { Index, League } from './data'
-import { squadChanges, type Change, type Modifications } from './sim/engine'
+import { signed } from './format'
+import { squadChanges, type Change, type Modifications, type SimResult, type TeamResult } from './sim/engine'
 import type { Player } from './types'
 
 export const NO_CHANGES: Modifications = { removedPlayerIds: [], transferredPlayers: [] }
@@ -52,7 +53,23 @@ export function summarize(mods: Modifications, players: Player[], index: Index):
 export function scenarioTitle(mods: Modifications, index: Index): string {
   const { removedPlayerIds: out, transferredPlayers: moved } = mods
   const name = (id: string) => index.byId.get(id)!.name
-  if (out.length === 1 && moved.length === 0) return `${name(out[0]!)} olmasaydı`
-  if (out.length === 0 && moved.length === 1) return `${name(moved[0]!.playerId)}, ${name(moved[0]!.toTeamId)} kadrosunda olsaydı`
+  if (out.length > 0 && out.length <= 3 && moved.length === 0) return `${listOf(out.map(name))} olmasaydı`
+  const target = moved[0]?.toTeamId
+  if (out.length === 0 && target && moved.every((m) => m.toTeamId === target)) {
+    return moved.length === 1
+      ? `${name(moved[0]!.playerId)}, ${name(target)} kadrosunda olsaydı`
+      : `${name(target)} kadrosuna ${moved.length} transfer`
+  }
   return 'Kadrolar değişseydi'
 }
+
+const listOf = (names: string[]) =>
+  names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`
+
+/** Takımın en büyük farkı: beklenen puanda puan, olasılıklarda yüzde puanı olarak. */
+const biggestChange = ({ delta }: TeamResult) => Math.max(Math.abs(delta.expected_points),
+  100 * Math.max(Math.abs(delta.title_prob), Math.abs(delta.top4_prob), Math.abs(delta.relegation_prob)))
+
+/** Sonucu en çok değişen takımlar; farkları yuvarlanınca sıfır kalanlar alınmaz. */
+export const mostAffected = (result: SimResult, count = 5): TeamResult[] =>
+  result.teams.filter((t) => signed(biggestChange(t))).sort((a, b) => biggestChange(b) - biggestChange(a)).slice(0, count)

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { LeagueTable } from '../components/LeagueTable'
+import { StandingsTable } from '../components/StandingsTable'
 import { Change, Notice, Panel, Toggle, ValueChange } from '../components/ui'
 import { useLeagues, type League } from '../data'
 import { leagueName } from '../leagues'
@@ -50,11 +51,17 @@ function MoversPanel({ league }: { league: League }) {
 export function LeaguePage({ code }: { code: string }) {
   const { leagues, error } = useLeagues([code])
   const league = leagues.get(code)
+  const [view, setView] = useState<'standings' | 'power'>('standings')
   if (!league) return <Notice error={error}>{leagueName(code)} yükleniyor…</Notice>
   return (
     <div className="space-y-6">
       <h1 className="sr-only">{leagueName(code)} puan durumu ve güç tablosu</h1>
-      <LeagueTable teams={league.teams} />
+      <section aria-label={view === 'standings' ? 'Puan durumu' : 'Güç tablosu'}>
+        <div className="mb-3 flex">
+          <Toggle label="Tablo" options={{ standings: 'Puan durumu', power: 'Güç tablosu' }} value={view} onChange={setView} />
+        </div>
+        {view === 'standings' ? <StandingsTable league={league} /> : <LeagueTable teams={league.teams} />}
+      </section>
       <MoversPanel league={league} />
     </div>
   )

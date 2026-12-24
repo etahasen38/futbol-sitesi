@@ -9,7 +9,7 @@ export const nameCell = 'sticky left-0 bg-panel px-3 py-2.5 text-left font-mediu
 
 export function TableFrame({ minWidth, children }: { minWidth: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-panel">
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-panel">
       <table className={`w-full text-sm ${minWidth}`}>{children}</table>
     </div>
   )

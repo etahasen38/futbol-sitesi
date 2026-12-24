@@ -4,9 +4,10 @@ import { compareRows } from './compare'
 import type { Index } from './data'
 import { LEAGUES } from './leagues'
 import { link, parseHash, readScenario } from './router'
-import { knownScenario } from './scenario'
+import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
-import { movers, playerRanks, upcomingMatches } from './stats'
+import type { SimResult } from './sim/engine'
+import { movers, playerRanks, recentForm, upcomingMatches } from './stats'
 import { readIndex, readLeague } from './testData'
 
 const entries = readIndex()
@@ -70,6 +71,18 @@ describe.each(Object.keys(LEAGUES))('%s', (code) => {
       }
     }
   })
+  it('puan durumu oynanmış maçlarla aynıdır', () => {
+    const all = recentForm(league, 99)
+    for (const t of league.teams) {
+      const matches = all.get(t.id)!
+      const count = (result: string) => matches.filter((m) => m.result === result).length
+      const goals = (side: number) => matches.reduce((sum, m) => sum + Number(m.score.split('-')[side]), 0)
+      expect({ played: matches.length, won: count('G'), drawn: count('B'), lost: count('M'), goals_for: goals(0), goals_against: goals(1) })
+        .toEqual({ played: t.played, won: t.won, drawn: t.drawn, lost: t.lost, goals_for: t.goals_for, goals_against: t.goals_against })
+      expect(t.goal_difference).toBe(t.goals_for - t.goals_against)
+      expect(recentForm(league).get(t.id)).toEqual(matches.slice(-5))
+    }
+  })
   it('yükselenler artı, düşenler eksi; en yüksek Elo ligde birinci', () => {
     for (const by of ['elo', 'value'] as const) {
       const key = by === 'elo' ? 'elo_delta_7d' : 'value_delta_7d'
@@ -98,4 +111,23 @@ it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {
   expect(compareRows(b!, a!).find((r) => r.label === 'Oyuncu Elo')!.better).toBe(1)
   expect(rows.find((r) => r.label === 'Yaş')!.better).toBeNull()
   expect(compareRows(a!, a!).every((r) => r.better === null)).toBe(true)
+})
+
+it('senaryo başlığı oyuncuları ve takımı söyler', () => {
+  const [a, b, c, d] = entries.filter((e) => e.type === 'player')
+  const out = (...list: typeof entries) => ({ removedPlayerIds: list.map((e) => e.id), transferredPlayers: [] })
+  expect(scenarioTitle(out(a!), index)).toBe(`${a!.name} olmasaydı`)
+  expect(scenarioTitle(out(a!, b!, c!), index)).toBe(`${a!.name}, ${b!.name} ve ${c!.name} olmasaydı`)
+  expect(scenarioTitle(out(a!, b!, c!, d!), index)).toBe('Kadrolar değişseydi')
+  const transferredPlayers = [a!, b!].map((e) => ({ playerId: e.id, toTeamId: 'galatasaray' }))
+  expect(scenarioTitle({ removedPlayerIds: [], transferredPlayers }, index)).toBe('Galatasaray kadrosuna 2 transfer')
+  expect(scenarioTitle({ removedPlayerIds: [c!.id], transferredPlayers }, index)).toBe('Kadrolar değişseydi')
+})
+
+it('en çok etkilenen takımlar en büyük farklarına göre sıralanır, değişmeyen girmez', () => {
+  const none = { expected_points: 0, title_prob: 0, top4_prob: 0, relegation_prob: 0 }
+  const deltas = [{ expected_points: 0.5 }, { expected_points: -3 }, { expected_points: 0.01 }, { title_prob: 0.07 },
+    {}, { relegation_prob: -0.02 }, { top4_prob: 0.01 }, { expected_points: 0.3 }]
+  const teams = deltas.map((delta, i) => ({ teamId: String(i), delta: { ...none, ...delta } }))
+  expect(mostAffected({ teams } as SimResult).map((t) => t.teamId)).toEqual(['3', '1', '5', '6', '0'])
 })

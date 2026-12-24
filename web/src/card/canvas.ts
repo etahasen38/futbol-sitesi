@@ -70,6 +70,20 @@ export class Card {
     return ctx.measureText(shown).width
   }
 
+  /** Sığmayan yazıyı ikinci satıra böler. Son satırın taban çizgisini döndürür. */
+  twoLines(value: string, x: number, y: number, options: TextOptions & { max: number }): number {
+    const { ctx } = this
+    ctx.font = `${options.weight ?? 400} ${options.size}px ${this.family}`
+    const words = value.split(' ')
+    let count = words.length
+    while (count > 1 && ctx.measureText(words.slice(0, count).join(' ')).width > options.max) count--
+    this.text(words.slice(0, count).join(' '), x, y, options)
+    if (count === words.length) return y
+    const next = y + options.size * 1.15
+    this.text(words.slice(count).join(' '), x, next, options)
+    return next
+  }
+
   private signature(updated: string) {
     const y = HEIGHT - 56
     const w = this.text('TransferLab', WIDTH - MARGIN, y, { size: 36, weight: 700, align: 'right' })
