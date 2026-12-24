@@ -1,0 +1,21 @@
+# Bağımlılıklar ve derleme çıktısı
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Yarım kalan yazmalar
+*.tmp
+
+# Gizli bilgiler ve işletim sistemi
+.env
+.env.*
+.DS_Store
+
+# web/public/data/*.json ve pipeline/data/ bilerek hariç tutulmadı:
+# site JSON'ları okur, pipeline önceki günün verisine ihtiyaç duyar.

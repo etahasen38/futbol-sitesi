@@ -1,0 +1,31 @@
+{
+  "run_at": "2026-12-24T18:56:41Z",
+  "season": 2026,
+  "all_live": true,
+  "leagues": {
+    "ENG-1": {
+      "fixtures_source": "live",
+      "fixtures": 380,
+      "finished": 160,
+      "players": 580,
+      "player_teams_by_source": {
+        "live": 20,
+        "last_good": 0,
+        "seed": 0,
+        "none": 0
+      }
+    },
+    "TUR-1": {
+      "fixtures_source": "live",
+      "fixtures": 306,
+      "finished": 144,
+      "players": 625,
+      "player_teams_by_source": {
+        "live": 18,
+        "last_good": 0,
+        "seed": 0,
+        "none": 0
+      }
+    }
+  }
+}

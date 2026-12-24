@@ -1,0 +1,6862 @@
+[
+ {
+  "id": "tur-1-2026-galatasaray-corum",
+  "league": "TUR-1",
+  "date": "2026-08-14T18:30:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-08-15T16:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-konyaspor-rizespor",
+  "league": "TUR-1",
+  "date": "2026-08-15T16:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-gaziantep-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-08-15T18:30:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-08-15T18:30:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-08-16T16:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-amedspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-08-16T18:30:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-besiktas-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-08-16T18:30:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-samsunspor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-08-17T18:30:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-08-21T18:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-arsenal-coventry",
+  "league": "ENG-1",
+  "date": "2026-08-21T19:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-hull-man-united",
+  "league": "ENG-1",
+  "date": "2026-08-22T11:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-everton-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-08-22T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-ipswich-sunderland",
+  "league": "ENG-1",
+  "date": "2026-08-22T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-leeds",
+  "league": "ENG-1",
+  "date": "2026-08-22T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-corum-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-08-22T16:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-rizespor-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-08-22T16:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-brentford-tottenham",
+  "league": "ENG-1",
+  "date": "2026-08-22T16:30:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-08-22T18:30:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-brighton-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-08-23T13:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-city-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-08-23T13:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-newcastle-liverpool",
+  "league": "ENG-1",
+  "date": "2026-08-23T15:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-eyupspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-08-23T16:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-08-23T16:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-besiktas",
+  "league": "TUR-1",
+  "date": "2026-08-23T18:30:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-goztepe-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-08-23T18:30:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-amedspor",
+  "league": "TUR-1",
+  "date": "2026-08-24T18:30:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-fulham-chelsea",
+  "league": "ENG-1",
+  "date": "2026-08-24T19:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-08-28T18:30:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-man-city",
+  "league": "ENG-1",
+  "date": "2026-08-28T19:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-liverpool-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-08-29T11:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-bournemouth-everton",
+  "league": "ENG-1",
+  "date": "2026-08-29T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-coventry-hull",
+  "league": "ENG-1",
+  "date": "2026-08-29T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-konyaspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-08-29T16:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-tottenham-newcastle",
+  "league": "ENG-1",
+  "date": "2026-08-29T16:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-galatasaray-goztepe",
+  "league": "TUR-1",
+  "date": "2026-08-29T18:30:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-gaziantep-rizespor",
+  "league": "TUR-1",
+  "date": "2026-08-29T18:30:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-chelsea-brighton",
+  "league": "ENG-1",
+  "date": "2026-08-30T13:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-leeds-brentford",
+  "league": "ENG-1",
+  "date": "2026-08-30T13:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-sunderland-fulham",
+  "league": "ENG-1",
+  "date": "2026-08-30T13:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-united-ipswich",
+  "league": "ENG-1",
+  "date": "2026-08-30T15:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-eyupspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-08-30T16:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-08-30T18:30:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-samsunspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-08-30T18:30:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-amedspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-08-31T18:30:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-besiktas-corum",
+  "league": "TUR-1",
+  "date": "2026-08-31T18:30:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 6,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-aston-villa-arsenal",
+  "league": "ENG-1",
+  "date": "2026-08-31T19:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-09-04T17:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-ipswich-liverpool",
+  "league": "ENG-1",
+  "date": "2026-09-04T19:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-newcastle-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-09-05T11:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-brentford-sunderland",
+  "league": "ENG-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-brighton-leeds",
+  "league": "ENG-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-fulham-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-man-city-coventry",
+  "league": "ENG-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-tottenham",
+  "league": "ENG-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-09-05T14:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-hull-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-09-05T16:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-besiktas",
+  "league": "TUR-1",
+  "date": "2026-09-05T17:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-everton-man-united",
+  "league": "ENG-1",
+  "date": "2026-09-06T13:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-corum-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-09-06T14:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-amedspor",
+  "league": "TUR-1",
+  "date": "2026-09-06T14:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-arsenal-chelsea",
+  "league": "ENG-1",
+  "date": "2026-09-06T15:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-09-06T17:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-09-06T17:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-goztepe-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-09-07T17:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-rizespor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-09-07T17:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-besiktas-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-09-11T17:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-aston-villa-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-bournemouth-brentford",
+  "league": "ENG-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-chelsea-hull",
+  "league": "ENG-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-ipswich",
+  "league": "ENG-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-liverpool-fulham",
+  "league": "ENG-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-eyupspor-rizespor",
+  "league": "TUR-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-samsunspor-corum",
+  "league": "TUR-1",
+  "date": "2026-09-12T14:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 5
+ },
+ {
+  "id": "eng-1-2026-tottenham-everton",
+  "league": "ENG-1",
+  "date": "2026-09-12T16:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-09-12T17:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-konyaspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-09-12T17:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-sunderland-arsenal",
+  "league": "ENG-1",
+  "date": "2026-09-12T19:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-coventry-brighton",
+  "league": "ENG-1",
+  "date": "2026-09-13T13:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 5
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-09-13T14:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-man-united-man-city",
+  "league": "ENG-1",
+  "date": "2026-09-13T15:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-amedspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-09-13T17:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-galatasaray-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-09-13T17:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-gaziantep-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-09-14T17:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-leeds-newcastle",
+  "league": "ENG-1",
+  "date": "2026-09-14T19:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-09-18T17:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brentford-chelsea",
+  "league": "ENG-1",
+  "date": "2026-09-18T19:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-tottenham-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-09-19T11:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-brighton-arsenal",
+  "league": "ENG-1",
+  "date": "2026-09-19T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-everton-ipswich",
+  "league": "ENG-1",
+  "date": "2026-09-19T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-newcastle-hull",
+  "league": "ENG-1",
+  "date": "2026-09-19T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-corum-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-09-19T14:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-09-19T14:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-coventry",
+  "league": "ENG-1",
+  "date": "2026-09-19T16:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-09-19T17:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-09-19T17:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-bournemouth-liverpool",
+  "league": "ENG-1",
+  "date": "2026-09-20T13:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-leeds-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-09-20T13:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-city-sunderland",
+  "league": "ENG-1",
+  "date": "2026-09-20T13:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-09-20T14:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-09-20T14:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 8,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-fulham-man-united",
+  "league": "ENG-1",
+  "date": "2026-09-20T15:30:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-amedspor-besiktas",
+  "league": "TUR-1",
+  "date": "2026-09-20T17:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-goztepe-rizespor",
+  "league": "TUR-1",
+  "date": "2026-09-20T17:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-galatasaray-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-10-09T17:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-amedspor",
+  "league": "TUR-1",
+  "date": "2026-10-10T10:30:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-arsenal-leeds",
+  "league": "ENG-1",
+  "date": "2026-10-10T11:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-10-10T13:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-samsunspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-10-10T13:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-aston-villa-brentford",
+  "league": "ENG-1",
+  "date": "2026-10-10T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-chelsea-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-10-10T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-ipswich-fulham",
+  "league": "ENG-1",
+  "date": "2026-10-10T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-sunderland-brighton",
+  "league": "ENG-1",
+  "date": "2026-10-10T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-rizespor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-10-10T16:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-man-united-tottenham",
+  "league": "ENG-1",
+  "date": "2026-10-10T16:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-konyaspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-10-11T10:30:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-10-11T13:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-hull-everton",
+  "league": "ENG-1",
+  "date": "2026-10-11T13:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-gaziantep-corum",
+  "league": "TUR-1",
+  "date": "2026-10-11T13:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-liverpool-man-city",
+  "league": "ENG-1",
+  "date": "2026-10-11T15:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-besiktas-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-10-11T16:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-eyupspor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-10-12T17:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-coventry-newcastle",
+  "league": "ENG-1",
+  "date": "2026-10-12T19:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-corum-rizespor",
+  "league": "TUR-1",
+  "date": "2026-10-16T17:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-10-17T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-everton-chelsea",
+  "league": "ENG-1",
+  "date": "2026-10-17T11:30:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-amedspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-10-17T13:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-10-17T13:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-brentford-liverpool",
+  "league": "ENG-1",
+  "date": "2026-10-17T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-fulham-hull",
+  "league": "ENG-1",
+  "date": "2026-10-17T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-city-ipswich",
+  "league": "ENG-1",
+  "date": "2026-10-17T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-10-17T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-newcastle-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-10-17T16:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-10-18T10:30:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-bournemouth-sunderland",
+  "league": "ENG-1",
+  "date": "2026-10-18T13:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brighton-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-10-18T13:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-leeds-man-united",
+  "league": "ENG-1",
+  "date": "2026-10-18T13:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-10-18T13:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-arsenal",
+  "league": "ENG-1",
+  "date": "2026-10-18T15:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-10-18T16:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-besiktas",
+  "league": "TUR-1",
+  "date": "2026-10-19T17:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-tottenham-coventry",
+  "league": "ENG-1",
+  "date": "2026-10-19T19:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-10-23T17:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-ipswich-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-10-23T19:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-eyupspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-10-24T10:30:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-aston-villa-man-city",
+  "league": "ENG-1",
+  "date": "2026-10-24T11:30:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-gaziantep-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-10-24T13:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-arsenal-everton",
+  "league": "ENG-1",
+  "date": "2026-10-24T14:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-coventry-fulham",
+  "league": "ENG-1",
+  "date": "2026-10-24T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-samsunspor-amedspor",
+  "league": "TUR-1",
+  "date": "2026-10-24T16:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-chelsea-tottenham",
+  "league": "ENG-1",
+  "date": "2026-10-24T16:30:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-konyaspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-10-25T13:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-newcastle",
+  "league": "ENG-1",
+  "date": "2026-10-25T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-hull-brentford",
+  "league": "ENG-1",
+  "date": "2026-10-25T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-liverpool-brighton",
+  "league": "ENG-1",
+  "date": "2026-10-25T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-united-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-10-25T14:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-goztepe-corum",
+  "league": "TUR-1",
+  "date": "2026-10-25T16:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-sunderland-leeds",
+  "league": "ENG-1",
+  "date": "2026-10-25T16:30:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-besiktas-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-10-26T16:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-rizespor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-10-26T16:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-galatasaray-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-10-26T18:30:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-konyaspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-10-30T17:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-corum",
+  "league": "TUR-1",
+  "date": "2026-10-31T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-chelsea-man-united",
+  "league": "ENG-1",
+  "date": "2026-10-31T12:30:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-rizespor",
+  "league": "TUR-1",
+  "date": "2026-10-31T13:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-bournemouth-leeds",
+  "league": "ENG-1",
+  "date": "2026-10-31T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brentford-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-10-31T15:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-coventry-sunderland",
+  "league": "ENG-1",
+  "date": "2026-10-31T15:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-hull-ipswich",
+  "league": "ENG-1",
+  "date": "2026-10-31T15:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-man-city-brighton",
+  "league": "ENG-1",
+  "date": "2026-10-31T15:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-goztepe",
+  "league": "TUR-1",
+  "date": "2026-10-31T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-tottenham-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-10-31T17:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-aston-villa-fulham",
+  "league": "ENG-1",
+  "date": "2026-10-31T20:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-amedspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-11-01T10:30:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-11-01T13:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-11-01T13:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-besiktas",
+  "league": "TUR-1",
+  "date": "2026-11-01T16:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-liverpool-arsenal",
+  "league": "ENG-1",
+  "date": "2026-11-01T16:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-11-02T17:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 5,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-newcastle-everton",
+  "league": "ENG-1",
+  "date": "2026-11-02T20:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-gaziantep-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-11-06T17:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-everton-coventry",
+  "league": "ENG-1",
+  "date": "2026-11-06T20:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-eyupspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-11-07T10:30:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-leeds-tottenham",
+  "league": "ENG-1",
+  "date": "2026-11-07T12:30:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-samsunspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-11-07T13:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-arsenal-hull",
+  "league": "ENG-1",
+  "date": "2026-11-07T15:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-fulham-newcastle",
+  "league": "ENG-1",
+  "date": "2026-11-07T15:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-galatasaray-amedspor",
+  "league": "TUR-1",
+  "date": "2026-11-07T16:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-goztepe-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-11-07T16:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-man-city",
+  "league": "ENG-1",
+  "date": "2026-11-07T17:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-rizespor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-11-08T10:30:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-corum-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-11-08T13:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 5
+ },
+ {
+  "id": "eng-1-2026-brighton-brentford",
+  "league": "ENG-1",
+  "date": "2026-11-08T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-liverpool",
+  "league": "ENG-1",
+  "date": "2026-11-08T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-ipswich-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-11-08T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-sunderland-chelsea",
+  "league": "ENG-1",
+  "date": "2026-11-08T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-11-08T15:30:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-man-united-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-11-08T16:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-besiktas-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-11-08T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-11-21T10:30:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-city-fulham",
+  "league": "ENG-1",
+  "date": "2026-11-21T12:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-amedspor-rizespor",
+  "league": "TUR-1",
+  "date": "2026-11-21T13:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-galatasaray-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-11-21T13:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-aston-villa-sunderland",
+  "league": "ENG-1",
+  "date": "2026-11-21T15:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-bournemouth-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-11-21T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-chelsea-leeds",
+  "league": "ENG-1",
+  "date": "2026-11-21T15:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-coventry-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-11-21T15:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-tottenham-ipswich",
+  "league": "ENG-1",
+  "date": "2026-11-21T15:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-11-21T16:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-newcastle-arsenal",
+  "league": "ENG-1",
+  "date": "2026-11-21T17:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-11-22T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-11-22T13:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-konyaspor-besiktas",
+  "league": "TUR-1",
+  "date": "2026-11-22T13:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-hull-brighton",
+  "league": "ENG-1",
+  "date": "2026-11-22T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-11-22T16:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-liverpool-man-united",
+  "league": "ENG-1",
+  "date": "2026-11-22T16:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-basaksehir-corum",
+  "league": "TUR-1",
+  "date": "2026-11-23T17:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-brentford-everton",
+  "league": "ENG-1",
+  "date": "2026-11-23T20:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-11-27T17:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-rizespor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-11-27T17:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-chelsea",
+  "league": "ENG-1",
+  "date": "2026-11-27T20:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-samsunspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-11-28T13:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-leeds-coventry",
+  "league": "ENG-1",
+  "date": "2026-11-28T15:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-united-brentford",
+  "league": "ENG-1",
+  "date": "2026-11-28T15:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-gaziantep-amedspor",
+  "league": "TUR-1",
+  "date": "2026-11-28T16:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-ipswich-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-11-28T17:30:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-corum-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-11-29T10:30:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-everton-liverpool",
+  "league": "ENG-1",
+  "date": "2026-11-29T12:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-eyupspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-11-29T13:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 5
+ },
+ {
+  "id": "eng-1-2026-brighton-newcastle",
+  "league": "ENG-1",
+  "date": "2026-11-29T14:05:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-hull",
+  "league": "ENG-1",
+  "date": "2026-11-29T14:05:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-fulham-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-11-29T14:05:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-sunderland-tottenham",
+  "league": "ENG-1",
+  "date": "2026-11-29T14:05:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-11-29T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-arsenal-man-city",
+  "league": "ENG-1",
+  "date": "2026-11-29T16:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-goztepe-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-11-30T16:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-besiktas-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-11-30T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-coventry-ipswich",
+  "league": "ENG-1",
+  "date": "2026-12-01T20:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-chelsea-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-12-02T19:30:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-hull-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-12-02T19:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-liverpool-sunderland",
+  "league": "ENG-1",
+  "date": "2026-12-02T19:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-man-city-leeds",
+  "league": "ENG-1",
+  "date": "2026-12-02T19:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-aston-villa-everton",
+  "league": "ENG-1",
+  "date": "2026-12-02T20:15:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-bournemouth-brighton",
+  "league": "ENG-1",
+  "date": "2026-12-02T20:15:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brentford-arsenal",
+  "league": "ENG-1",
+  "date": "2026-12-02T20:15:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-newcastle-man-united",
+  "league": "ENG-1",
+  "date": "2026-12-02T20:15:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-tottenham-fulham",
+  "league": "ENG-1",
+  "date": "2026-12-03T20:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-galatasaray-rizespor",
+  "league": "TUR-1",
+  "date": "2026-12-04T17:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-konyaspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-12-05T10:30:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-chelsea-liverpool",
+  "league": "ENG-1",
+  "date": "2026-12-05T12:30:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "liverpool",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-amedspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-12-05T13:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-aston-villa-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-12-05T15:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-bournemouth-hull",
+  "league": "ENG-1",
+  "date": "2026-12-05T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-leeds-ipswich",
+  "league": "ENG-1",
+  "date": "2026-12-05T15:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-basaksehir-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-12-05T16:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-man-united-coventry",
+  "league": "ENG-1",
+  "date": "2026-12-05T16:35:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-brighton",
+  "league": "ENG-1",
+  "date": "2026-12-05T17:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "brighton",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brentford-man-city",
+  "league": "ENG-1",
+  "date": "2026-12-05T20:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "man-city",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-12-06T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-besiktas-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-12-06T13:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 6,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-12-06T13:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-everton-fulham",
+  "league": "ENG-1",
+  "date": "2026-12-06T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-newcastle-sunderland",
+  "league": "ENG-1",
+  "date": "2026-12-06T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "sunderland",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-corum",
+  "league": "TUR-1",
+  "date": "2026-12-06T16:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-tottenham-arsenal",
+  "league": "ENG-1",
+  "date": "2026-12-06T16:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "arsenal",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-goztepe",
+  "league": "TUR-1",
+  "date": "2026-12-07T17:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-corum-amedspor",
+  "league": "TUR-1",
+  "date": "2026-12-11T17:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "amedspor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2026-12-12T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "kasimpasa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2026-12-12T13:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "samsunspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-fulham-brentford",
+  "league": "ENG-1",
+  "date": "2026-12-12T15:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "brentford",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-ipswich-newcastle",
+  "league": "ENG-1",
+  "date": "2026-12-12T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-liverpool-leeds",
+  "league": "ENG-1",
+  "date": "2026-12-12T15:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "leeds",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-eyupspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2026-12-12T16:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "galatasaray",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 4
+ },
+ {
+  "id": "eng-1-2026-man-city-chelsea",
+  "league": "ENG-1",
+  "date": "2026-12-12T17:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "chelsea",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 3
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2026-12-13T10:30:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "genclerbirligi",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-goztepe-konyaspor",
+  "league": "TUR-1",
+  "date": "2026-12-13T13:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "konyaspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-rizespor-basaksehir",
+  "league": "TUR-1",
+  "date": "2026-12-13T13:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "basaksehir",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-arsenal-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-12-13T14:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "bournemouth",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-brighton-everton",
+  "league": "ENG-1",
+  "date": "2026-12-13T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-sunderland-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-12-13T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "nottingham-forest",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-trabzonspor",
+  "league": "TUR-1",
+  "date": "2026-12-13T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "trabzonspor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-coventry-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-12-13T16:30:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 6
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-man-united",
+  "league": "ENG-1",
+  "date": "2026-12-13T19:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-gaziantep-besiktas",
+  "league": "TUR-1",
+  "date": "2026-12-14T17:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "besiktas",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 3
+ },
+ {
+  "id": "eng-1-2026-hull-tottenham",
+  "league": "ENG-1",
+  "date": "2026-12-14T20:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-amedspor-goztepe",
+  "league": "TUR-1",
+  "date": "2026-12-18T17:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "goztepe",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-fenerbahce",
+  "league": "TUR-1",
+  "date": "2026-12-18T17:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "fenerbahce",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 0
+ },
+ {
+  "id": "tur-1-2026-konyaspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2026-12-19T10:30:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "eyupspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-brentford-newcastle",
+  "league": "ENG-1",
+  "date": "2026-12-19T12:30:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "newcastle",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 4
+ },
+ {
+  "id": "tur-1-2026-basaksehir-erzurumspor",
+  "league": "TUR-1",
+  "date": "2026-12-19T13:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "erzurumspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-bournemouth-coventry",
+  "league": "ENG-1",
+  "date": "2026-12-19T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "coventry",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-leeds-fulham",
+  "league": "ENG-1",
+  "date": "2026-12-19T15:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "fulham",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-man-city-hull",
+  "league": "ENG-1",
+  "date": "2026-12-19T15:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "hull",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-galatasaray-alanyaspor",
+  "league": "TUR-1",
+  "date": "2026-12-19T16:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "alanyaspor",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-liverpool-tottenham",
+  "league": "ENG-1",
+  "date": "2026-12-19T17:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "tottenham",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-corum",
+  "league": "TUR-1",
+  "date": "2026-12-20T10:30:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "corum",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "tur-1-2026-samsunspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2026-12-20T13:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "gaziantep",
+  "status": "FINISHED",
+  "home_goals": 1,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-brighton-ipswich",
+  "league": "ENG-1",
+  "date": "2026-12-20T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "ipswich",
+  "status": "FINISHED",
+  "home_goals": 4,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-everton",
+  "league": "ENG-1",
+  "date": "2026-12-20T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "everton",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-sunderland-crystal-palace",
+  "league": "ENG-1",
+  "date": "2026-12-20T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "crystal-palace",
+  "status": "FINISHED",
+  "home_goals": 2,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-besiktas-rizespor",
+  "league": "TUR-1",
+  "date": "2026-12-20T16:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "rizespor",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 0
+ },
+ {
+  "id": "eng-1-2026-arsenal-man-united",
+  "league": "ENG-1",
+  "date": "2026-12-20T16:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "man-united",
+  "status": "FINISHED",
+  "home_goals": 3,
+  "away_goals": 2
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2026-12-21T17:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "kocaelispor",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 1
+ },
+ {
+  "id": "eng-1-2026-chelsea-aston-villa",
+  "league": "ENG-1",
+  "date": "2026-12-21T20:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "aston-villa",
+  "status": "FINISHED",
+  "home_goals": 0,
+  "away_goals": 2
+ },
+ {
+  "id": "eng-1-2026-aston-villa-leeds",
+  "league": "ENG-1",
+  "date": "2026-12-26T12:30:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-sunderland",
+  "league": "ENG-1",
+  "date": "2026-12-26T15:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-brighton",
+  "league": "ENG-1",
+  "date": "2026-12-26T15:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-brentford",
+  "league": "ENG-1",
+  "date": "2026-12-26T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-12-26T15:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-liverpool",
+  "league": "ENG-1",
+  "date": "2026-12-26T17:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-man-city",
+  "league": "ENG-1",
+  "date": "2026-12-26T20:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-chelsea",
+  "league": "ENG-1",
+  "date": "2026-12-27T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-12-27T16:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-arsenal",
+  "league": "ENG-1",
+  "date": "2026-12-27T19:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-leeds",
+  "league": "ENG-1",
+  "date": "2026-12-29T19:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-brighton",
+  "league": "ENG-1",
+  "date": "2026-12-29T19:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-man-city",
+  "league": "ENG-1",
+  "date": "2026-12-29T20:15:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-brentford",
+  "league": "ENG-1",
+  "date": "2026-12-30T19:30:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-bournemouth",
+  "league": "ENG-1",
+  "date": "2026-12-30T19:30:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-arsenal",
+  "league": "ENG-1",
+  "date": "2026-12-30T19:30:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-sunderland",
+  "league": "ENG-1",
+  "date": "2026-12-30T19:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2026-12-30T19:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-liverpool",
+  "league": "ENG-1",
+  "date": "2026-12-30T20:15:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-chelsea",
+  "league": "ENG-1",
+  "date": "2026-12-30T20:15:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-everton",
+  "league": "ENG-1",
+  "date": "2027-01-01T20:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-man-united",
+  "league": "ENG-1",
+  "date": "2027-01-02T12:30:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-ipswich",
+  "league": "ENG-1",
+  "date": "2027-01-02T15:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-01-02T15:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-coventry",
+  "league": "ENG-1",
+  "date": "2027-01-02T15:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-fulham",
+  "league": "ENG-1",
+  "date": "2027-01-02T15:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-hull",
+  "league": "ENG-1",
+  "date": "2027-01-02T15:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-01-02T17:30:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-newcastle",
+  "league": "ENG-1",
+  "date": "2027-01-03T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-tottenham",
+  "league": "ENG-1",
+  "date": "2027-01-03T16:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-brentford",
+  "league": "ENG-1",
+  "date": "2027-01-05T19:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-01-05T19:30:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-01-05T19:30:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-hull",
+  "league": "ENG-1",
+  "date": "2027-01-05T19:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-liverpool",
+  "league": "ENG-1",
+  "date": "2027-01-05T20:15:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-chelsea",
+  "league": "ENG-1",
+  "date": "2027-01-06T19:30:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-tottenham",
+  "league": "ENG-1",
+  "date": "2027-01-06T19:30:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-coventry",
+  "league": "ENG-1",
+  "date": "2027-01-06T19:30:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-man-city",
+  "league": "ENG-1",
+  "date": "2027-01-06T20:15:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-newcastle",
+  "league": "ENG-1",
+  "date": "2027-01-07T20:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-01-15T17:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-01-16T10:30:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-everton",
+  "league": "ENG-1",
+  "date": "2027-01-16T12:30:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-01-16T13:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-sunderland",
+  "league": "ENG-1",
+  "date": "2027-01-16T15:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-arsenal",
+  "league": "ENG-1",
+  "date": "2027-01-16T15:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-01-16T15:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-01-16T15:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-fulham",
+  "league": "ENG-1",
+  "date": "2027-01-16T15:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-amedspor",
+  "league": "TUR-1",
+  "date": "2027-01-16T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-man-united",
+  "league": "ENG-1",
+  "date": "2027-01-16T17:30:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-01-17T10:30:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-01-17T13:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-01-17T13:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-ipswich",
+  "league": "ENG-1",
+  "date": "2027-01-17T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-besiktas",
+  "league": "TUR-1",
+  "date": "2027-01-17T16:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-leeds",
+  "league": "ENG-1",
+  "date": "2027-01-17T16:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-01-18T17:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-brighton",
+  "league": "ENG-1",
+  "date": "2027-01-18T20:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-01-22T17:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-01-23T10:30:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-01-23T13:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-01-23T15:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-hull",
+  "league": "ENG-1",
+  "date": "2027-01-23T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-01-23T16:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-newcastle",
+  "league": "ENG-1",
+  "date": "2027-01-23T17:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-man-city",
+  "league": "ENG-1",
+  "date": "2027-01-23T20:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-01-24T10:30:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-01-24T13:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-01-24T13:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-tottenham",
+  "league": "ENG-1",
+  "date": "2027-01-24T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-brentford",
+  "league": "ENG-1",
+  "date": "2027-01-24T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-01-24T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-coventry",
+  "league": "ENG-1",
+  "date": "2027-01-24T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-besiktas",
+  "league": "TUR-1",
+  "date": "2027-01-24T16:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-liverpool",
+  "league": "ENG-1",
+  "date": "2027-01-24T16:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-01-25T17:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-chelsea",
+  "league": "ENG-1",
+  "date": "2027-01-25T20:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-01-29T17:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-corum",
+  "league": "TUR-1",
+  "date": "2027-01-30T10:30:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-everton",
+  "league": "ENG-1",
+  "date": "2027-01-30T12:30:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-goztepe",
+  "league": "TUR-1",
+  "date": "2027-01-30T13:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-ipswich",
+  "league": "ENG-1",
+  "date": "2027-01-30T15:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-brighton",
+  "league": "ENG-1",
+  "date": "2027-01-30T15:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-01-30T16:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-01-30T17:30:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-01-31T10:30:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-01-31T13:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-rizespor",
+  "league": "TUR-1",
+  "date": "2027-01-31T13:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-fulham",
+  "league": "ENG-1",
+  "date": "2027-01-31T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-leeds",
+  "league": "ENG-1",
+  "date": "2027-01-31T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-01-31T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-sunderland",
+  "league": "ENG-1",
+  "date": "2027-01-31T14:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-01-31T16:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-arsenal",
+  "league": "ENG-1",
+  "date": "2027-01-31T16:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-02-01T17:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-man-united",
+  "league": "ENG-1",
+  "date": "2027-02-01T20:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-02-05T20:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-tottenham",
+  "league": "ENG-1",
+  "date": "2027-02-06T12:30:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-hull",
+  "league": "ENG-1",
+  "date": "2027-02-06T15:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-coventry",
+  "league": "ENG-1",
+  "date": "2027-02-06T15:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-brentford",
+  "league": "ENG-1",
+  "date": "2027-02-06T15:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-02-06T15:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-chelsea",
+  "league": "ENG-1",
+  "date": "2027-02-06T17:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-newcastle",
+  "league": "ENG-1",
+  "date": "2027-02-07T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-man-city",
+  "league": "ENG-1",
+  "date": "2027-02-07T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-liverpool",
+  "league": "ENG-1",
+  "date": "2027-02-07T16:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-besiktas",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-02-07T20:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-02-09T19:30:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-brentford",
+  "league": "ENG-1",
+  "date": "2027-02-09T19:30:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-sunderland",
+  "league": "ENG-1",
+  "date": "2027-02-09T19:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-brighton",
+  "league": "ENG-1",
+  "date": "2027-02-09T20:15:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-liverpool",
+  "league": "ENG-1",
+  "date": "2027-02-10T19:30:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-leeds",
+  "league": "ENG-1",
+  "date": "2027-02-10T19:30:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-02-10T19:30:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-chelsea",
+  "league": "ENG-1",
+  "date": "2027-02-10T19:30:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-man-city",
+  "league": "ENG-1",
+  "date": "2027-02-10T20:15:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-arsenal",
+  "league": "ENG-1",
+  "date": "2027-02-11T20:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-rizespor",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-corum",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-goztepe",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-02-14T20:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-fulham",
+  "league": "ENG-1",
+  "date": "2027-02-20T12:30:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-02-20T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-coventry",
+  "league": "ENG-1",
+  "date": "2027-02-20T15:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-ipswich",
+  "league": "ENG-1",
+  "date": "2027-02-20T15:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-02-20T15:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-everton",
+  "league": "ENG-1",
+  "date": "2027-02-20T15:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-newcastle",
+  "league": "ENG-1",
+  "date": "2027-02-20T17:30:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-hull",
+  "league": "ENG-1",
+  "date": "2027-02-21T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-man-united",
+  "league": "ENG-1",
+  "date": "2027-02-21T16:30:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-amedspor",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-besiktas",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-02-21T20:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-tottenham",
+  "league": "ENG-1",
+  "date": "2027-02-22T20:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-leeds",
+  "league": "ENG-1",
+  "date": "2027-02-26T20:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-man-city",
+  "league": "ENG-1",
+  "date": "2027-02-27T12:30:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-02-27T15:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-sunderland",
+  "league": "ENG-1",
+  "date": "2027-02-27T15:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-02-27T15:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-brighton",
+  "league": "ENG-1",
+  "date": "2027-02-27T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-brentford",
+  "league": "ENG-1",
+  "date": "2027-02-27T15:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-liverpool",
+  "league": "ENG-1",
+  "date": "2027-02-27T17:30:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-chelsea",
+  "league": "ENG-1",
+  "date": "2027-02-28T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-arsenal",
+  "league": "ENG-1",
+  "date": "2027-02-28T16:30:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-corum",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-amedspor",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-goztepe",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-02-28T20:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-tottenham",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-ipswich",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-fulham",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-coventry",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-hull",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-everton",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-newcastle",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-man-united",
+  "league": "ENG-1",
+  "date": "2027-03-03T20:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-rizespor",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-besiktas",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-03-07T20:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-hull",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-newcastle",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-arsenal",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-man-city",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-fulham",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-brighton",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-ipswich",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-everton",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-brentford",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-03-13T15:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-corum",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-03-14T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-sunderland",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-coventry",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-tottenham",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-liverpool",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-chelsea",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-man-united",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-leeds",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-03-20T15:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-besiktas",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-goztepe",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-rizespor",
+  "league": "TUR-1",
+  "date": "2027-03-21T18:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-04-04T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-brighton",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-man-city",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-fulham",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-arsenal",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-everton",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-newcastle",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-hull",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-ipswich",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-brentford",
+  "league": "ENG-1",
+  "date": "2027-04-10T14:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-goztepe",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-rizespor",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-corum",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-besiktas",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-04-11T18:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-leeds",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-chelsea",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-sunderland",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-coventry",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-man-united",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-tottenham",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-liverpool",
+  "league": "ENG-1",
+  "date": "2027-04-17T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-04-18T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-coventry",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-arsenal",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-fulham",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-man-city",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-brighton",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-liverpool",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-ipswich",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-sunderland",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-hull",
+  "league": "ENG-1",
+  "date": "2027-04-24T14:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-besiktas",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-rizespor",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-corum",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-goztepe",
+  "league": "TUR-1",
+  "date": "2027-04-25T18:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-tottenham",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-man-united",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-everton",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-leeds",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-chelsea",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-brentford",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-newcastle",
+  "league": "ENG-1",
+  "date": "2027-05-01T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-amedspor",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-besiktas",
+  "league": "TUR-1",
+  "date": "2027-05-02T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-man-united",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-sunderland",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-hull",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-ipswich",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-arsenal",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-liverpool",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-coventry",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-chelsea",
+  "league": "ENG-1",
+  "date": "2027-05-08T14:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-corum",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-rizespor",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-goztepe",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-05-09T18:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-newcastle",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-everton",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-tottenham",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-brighton",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-fulham",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-man-city",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-brentford",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-leeds",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-05-15T14:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-alanyaspor-galatasaray",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "alanyaspor",
+  "away_team_id": "galatasaray",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-corum-genclerbirligi",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "corum",
+  "away_team_id": "genclerbirligi",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-erzurumspor-basaksehir",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "erzurumspor",
+  "away_team_id": "basaksehir",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-eyupspor-konyaspor",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "eyupspor",
+  "away_team_id": "konyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-fenerbahce-kasimpasa",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "fenerbahce",
+  "away_team_id": "kasimpasa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-gaziantep-samsunspor",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "gaziantep",
+  "away_team_id": "samsunspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-goztepe-amedspor",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "goztepe",
+  "away_team_id": "amedspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kocaelispor-trabzonspor",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "kocaelispor",
+  "away_team_id": "trabzonspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-rizespor-besiktas",
+  "league": "TUR-1",
+  "date": "2027-05-16T18:00:00Z",
+  "home_team_id": "rizespor",
+  "away_team_id": "besiktas",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-bournemouth-chelsea",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "bournemouth",
+  "away_team_id": "chelsea",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brentford-hull",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "brentford",
+  "away_team_id": "hull",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-brighton-liverpool",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "brighton",
+  "away_team_id": "liverpool",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-everton-arsenal",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "everton",
+  "away_team_id": "arsenal",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-fulham-coventry",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "fulham",
+  "away_team_id": "coventry",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-leeds-sunderland",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "leeds",
+  "away_team_id": "sunderland",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-city-aston-villa",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "man-city",
+  "away_team_id": "aston-villa",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-newcastle-crystal-palace",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "newcastle",
+  "away_team_id": "crystal-palace",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-nottingham-forest-ipswich",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "nottingham-forest",
+  "away_team_id": "ipswich",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-tottenham-man-united",
+  "league": "ENG-1",
+  "date": "2027-05-23T14:00:00Z",
+  "home_team_id": "tottenham",
+  "away_team_id": "man-united",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-amedspor-fenerbahce",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "amedspor",
+  "away_team_id": "fenerbahce",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-basaksehir-alanyaspor",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "basaksehir",
+  "away_team_id": "alanyaspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-besiktas-goztepe",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "besiktas",
+  "away_team_id": "goztepe",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-galatasaray-gaziantep",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "galatasaray",
+  "away_team_id": "gaziantep",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-genclerbirligi-rizespor",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "genclerbirligi",
+  "away_team_id": "rizespor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-kasimpasa-kocaelispor",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "kasimpasa",
+  "away_team_id": "kocaelispor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-konyaspor-corum",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "konyaspor",
+  "away_team_id": "corum",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-samsunspor-eyupspor",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "samsunspor",
+  "away_team_id": "eyupspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "tur-1-2026-trabzonspor-erzurumspor",
+  "league": "TUR-1",
+  "date": "2027-05-23T18:00:00Z",
+  "home_team_id": "trabzonspor",
+  "away_team_id": "erzurumspor",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-arsenal-brighton",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "arsenal",
+  "away_team_id": "brighton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-aston-villa-tottenham",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "aston-villa",
+  "away_team_id": "tottenham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-chelsea-brentford",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "chelsea",
+  "away_team_id": "brentford",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-coventry-nottingham-forest",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "coventry",
+  "away_team_id": "nottingham-forest",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-crystal-palace-leeds",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "crystal-palace",
+  "away_team_id": "leeds",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-hull-newcastle",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "hull",
+  "away_team_id": "newcastle",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-ipswich-everton",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "ipswich",
+  "away_team_id": "everton",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-liverpool-bournemouth",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "liverpool",
+  "away_team_id": "bournemouth",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-man-united-fulham",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "man-united",
+  "away_team_id": "fulham",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ },
+ {
+  "id": "eng-1-2026-sunderland-man-city",
+  "league": "ENG-1",
+  "date": "2027-05-30T15:00:00Z",
+  "home_team_id": "sunderland",
+  "away_team_id": "man-city",
+  "status": "SCHEDULED",
+  "home_goals": null,
+  "away_goals": null
+ }
+]

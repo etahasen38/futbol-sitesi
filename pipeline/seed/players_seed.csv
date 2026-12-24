@@ -1,0 +1,1206 @@
+id,name,season,league,team_id,position,birth_date,age,minutes_season,minutes_estimated,goals,assists,source,fetched_at
+fpl-109745,Kepa Arrizabalaga Revuelta,2026,ENG-1,arsenal,GK,1994-10-03,32,20,False,0,0,live,2026-12-24T18:53:49Z
+fpl-154561,David Raya Martín,2026,ENG-1,arsenal,GK,1995-09-15,31,1419,False,0,0,live,2026-12-24T18:53:49Z
+fpl-184029,Martin Ødegaard,2026,ENG-1,arsenal,MID,1998-12-17,28,1293,False,5,1,live,2026-12-24T18:53:49Z
+fpl-195384,Mikel Merino Zazón,2026,ENG-1,arsenal,MID,1996-06-22,30,373,False,0,1,live,2026-12-24T18:53:49Z
+fpl-198869,Benjamin White,2026,ENG-1,arsenal,DEF,1997-10-08,29,756,False,0,5,live,2026-12-24T18:53:49Z
+fpl-199798,Ezri Konsa Ngoyo,2026,ENG-1,arsenal,DEF,1997-10-23,29,1091,False,1,0,live,2026-12-24T18:53:49Z
+fpl-204480,Declan Rice,2026,ENG-1,arsenal,MID,1999-01-14,27,1211,False,0,6,live,2026-12-24T18:53:49Z
+fpl-208706,Bruno Guimarães,2026,ENG-1,arsenal,MID,1997-11-16,29,856,False,3,0,live,2026-12-24T18:53:49Z
+fpl-219847,Kai Havertz,2026,ENG-1,arsenal,FWD,1999-06-11,27,1147,False,6,1,live,2026-12-24T18:53:49Z
+fpl-223340,Bukayo Saka,2026,ENG-1,arsenal,MID,2001-09-05,25,596,False,3,0,live,2026-12-24T18:53:49Z
+fpl-224117,Viktor Gyökeres,2026,ENG-1,arsenal,FWD,1998-06-04,28,334,False,0,1,live,2026-12-24T18:53:49Z
+fpl-226597,Gabriel Magalhães,2026,ENG-1,arsenal,DEF,1997-12-19,29,1440,False,2,1,live,2026-12-24T18:53:49Z
+fpl-232413,Eberechi Eze,2026,ENG-1,arsenal,MID,1998-06-29,28,534,False,2,1,live,2026-12-24T18:53:49Z
+fpl-248857,Noni Madueke,2026,ENG-1,arsenal,MID,2002-03-10,24,889,False,2,1,live,2026-12-24T18:53:49Z
+fpl-437495,Illan Meslier,2026,ENG-1,arsenal,GK,2000-03-02,26,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-439509,Christos Tzolis,2026,ENG-1,arsenal,MID,2002-01-30,24,772,False,1,4,live,2026-12-24T18:53:49Z
+fpl-445122,Jurriën Timber,2026,ENG-1,arsenal,DEF,2001-06-17,25,649,False,1,0,live,2026-12-24T18:53:49Z
+fpl-448104,Piero Hincapié,2026,ENG-1,arsenal,DEF,2002-01-09,24,340,False,1,0,live,2026-12-24T18:53:49Z
+fpl-462424,William Saliba,2026,ENG-1,arsenal,DEF,2001-03-24,25,180,False,0,0,live,2026-12-24T18:53:49Z
+fpl-466075,Riccardo Calafiori,2026,ENG-1,arsenal,DEF,2002-05-19,24,1032,False,1,3,live,2026-12-24T18:53:49Z
+fpl-481655,Martín Zubimendi Ibáñez,2026,ENG-1,arsenal,MID,1999-02-02,27,107,False,0,0,live,2026-12-24T18:53:49Z
+fpl-499169,Myles Lewis-Skelly,2026,ENG-1,arsenal,MID,2006-09-26,20,501,False,0,0,live,2026-12-24T18:53:49Z
+fpl-500040,Cristhian Mosquera,2026,ENG-1,arsenal,DEF,2004-06-27,22,168,False,0,0,live,2026-12-24T18:53:49Z
+fpl-616077,Max Dowman,2026,ENG-1,arsenal,MID,2009-12-31,16,67,False,0,0,live,2026-12-24T18:53:49Z
+fpl-119090,Leon Goretzka,2026,ENG-1,aston-villa,MID,1995-02-06,31,304,False,1,0,live,2026-12-24T18:53:49Z
+fpl-122806,John McGinn,2026,ENG-1,aston-villa,MID,1994-10-18,32,1241,False,2,5,live,2026-12-24T18:53:49Z
+fpl-149484,Tyrone Mings,2026,ENG-1,aston-villa,DEF,1993-03-13,33,527,False,0,0,live,2026-12-24T18:53:49Z
+fpl-173879,Tammy Abraham,2026,ENG-1,aston-villa,FWD,1997-10-02,29,71,False,0,0,live,2026-12-24T18:53:49Z
+fpl-184667,Victor Lindelöf,2026,ENG-1,aston-villa,DEF,1994-07-17,32,1226,False,0,0,live,2026-12-24T18:53:49Z
+fpl-195546,Emiliano Buendía Stati,2026,ENG-1,aston-villa,MID,1996-12-25,29,823,False,1,4,live,2026-12-24T18:53:49Z
+fpl-199796,Matty Cash,2026,ENG-1,aston-villa,DEF,1997-08-07,29,923,False,0,1,live,2026-12-24T18:53:49Z
+fpl-214590,Aaron Wan-Bissaka,2026,ENG-1,aston-villa,DEF,1997-11-26,29,365,False,0,0,live,2026-12-24T18:53:49Z
+fpl-226944,Boubacar Kamara,2026,ENG-1,aston-villa,MID,1999-11-23,27,1286,False,0,1,live,2026-12-24T18:53:49Z
+fpl-244954,Pau Torres,2026,ENG-1,aston-villa,DEF,1997-01-16,29,935,False,0,1,live,2026-12-24T18:53:49Z
+fpl-245719,Taylor Harwood-Bellis,2026,ENG-1,aston-villa,DEF,2002-01-30,24,562,False,0,0,live,2026-12-24T18:53:49Z
+fpl-433969,Zion Suzuki,2026,ENG-1,aston-villa,GK,2002-08-21,24,1350,False,0,0,live,2026-12-24T18:53:49Z
+fpl-441302,Ian Maatsen,2026,ENG-1,aston-villa,DEF,2002-03-10,24,1145,False,0,0,live,2026-12-24T18:53:49Z
+fpl-448089,João Gomes,2026,ENG-1,aston-villa,MID,2001-02-12,25,748,False,2,2,live,2026-12-24T18:53:49Z
+fpl-449871,Amadou Onana,2026,ENG-1,aston-villa,MID,2001-08-16,25,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-481283,James Wright,2026,ENG-1,aston-villa,GK,2004-12-02,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-487992,Matteo Ruggeri,2026,ENG-1,aston-villa,DEF,2002-07-11,24,158,False,0,0,live,2026-12-24T18:53:49Z
+fpl-493105,Alejandro Garnacho Ferreyra,2026,ENG-1,aston-villa,MID,2004-07-01,22,34,False,0,0,live,2026-12-24T18:53:49Z
+fpl-515597,Lamare Bogarde,2026,ENG-1,aston-villa,MID,2004-01-05,22,16,False,0,0,live,2026-12-24T18:53:49Z
+fpl-517052,Nicolas Jackson,2026,ENG-1,aston-villa,FWD,2001-06-20,25,1185,False,9,2,live,2026-12-24T18:53:49Z
+fpl-569577,Triston Rowe,2026,ENG-1,aston-villa,DEF,2006-10-02,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-577285,George Hemmings,2026,ENG-1,aston-villa,MID,2007-03-04,19,316,False,0,0,live,2026-12-24T18:53:49Z
+fpl-614071,Johan Manzambi,2026,ENG-1,aston-villa,MID,2005-10-14,21,871,False,3,7,live,2026-12-24T18:53:49Z
+fpl-638987,Ibrahim Mbaye,2026,ENG-1,aston-villa,MID,2008-01-24,18,337,False,1,2,live,2026-12-24T18:53:49Z
+fpl-645618,Bradley Burrowes,2026,ENG-1,aston-villa,MID,2008-03-04,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-653481,Alysson,2026,ENG-1,aston-villa,MID,2006-05-05,20,663,False,8,2,live,2026-12-24T18:53:49Z
+fpl-671103,Modou Kéba Cissé,2026,ENG-1,aston-villa,DEF,2005-08-04,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-690838,Brian Madjo,2026,ENG-1,aston-villa,FWD,2009-01-12,17,82,False,2,0,live,2026-12-24T18:53:49Z
+fpl-72147,Marco Bizot,2026,ENG-1,aston-villa,GK,1991-03-10,35,90,False,0,0,live,2026-12-24T18:53:49Z
+fpl-88894,Ross Barkley,2026,ENG-1,aston-villa,MID,1993-12-05,33,427,False,0,0,live,2026-12-24T18:53:49Z
+fpl-111317,David Brooks,2026,ENG-1,bournemouth,MID,1997-07-08,29,171,False,0,0,live,2026-12-24T18:53:49Z
+fpl-155408,Lewis Cook,2026,ENG-1,bournemouth,MID,1997-02-03,29,458,False,0,1,live,2026-12-24T18:53:49Z
+fpl-158499,Ryan Christie,2026,ENG-1,bournemouth,MID,1995-02-22,31,614,False,0,1,live,2026-12-24T18:53:49Z
+fpl-200785,Tyler Adams,2026,ENG-1,bournemouth,MID,1999-02-14,27,1217,False,0,0,live,2026-12-24T18:53:49Z
+fpl-201658,Marcus Tavernier,2026,ENG-1,bournemouth,MID,1999-03-22,27,1274,False,6,1,live,2026-12-24T18:53:49Z
+fpl-222683,Justin Kluivert,2026,ENG-1,bournemouth,MID,1999-05-05,27,859,False,3,3,live,2026-12-24T18:53:49Z
+fpl-230650,Michele Di Gregorio,2026,ENG-1,bournemouth,GK,1997-07-27,29,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-242882,Bafodé Diakité,2026,ENG-1,bournemouth,DEF,2001-01-06,25,57,False,0,0,live,2026-12-24T18:53:49Z
+fpl-40383,Fraser Forster,2026,ENG-1,bournemouth,GK,1988-03-17,38,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-436893,Julián Araujo Zúñiga,2026,ENG-1,bournemouth,DEF,2001-08-13,25,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-444102,Evanilson,2026,ENG-1,bournemouth,FWD,1999-10-06,27,1314,False,6,5,live,2026-12-24T18:53:49Z
+fpl-457569,Đorđe Petrović,2026,ENG-1,bournemouth,GK,1999-10-08,27,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-463981,James Hill,2026,ENG-1,bournemouth,DEF,2002-01-10,24,1440,False,1,2,live,2026-12-24T18:53:49Z
+fpl-483067,António Silva,2026,ENG-1,bournemouth,DEF,2003-10-30,23,1440,False,1,0,live,2026-12-24T18:53:49Z
+fpl-489888,Amine Adli,2026,ENG-1,bournemouth,MID,2000-05-10,26,184,False,1,0,live,2026-12-24T18:53:49Z
+fpl-494521,Adrien Truffert,2026,ENG-1,bournemouth,DEF,2001-11-20,25,1433,False,0,1,live,2026-12-24T18:53:49Z
+fpl-494928,Juanlu Sánchez,2026,ENG-1,bournemouth,DEF,2003-08-15,23,18,False,0,0,live,2026-12-24T18:53:49Z
+fpl-496208,Ben Gannon-Doak,2026,ENG-1,bournemouth,MID,2005-11-11,21,105,False,0,0,live,2026-12-24T18:53:49Z
+fpl-499604,Rayan,2026,ENG-1,bournemouth,MID,2006-08-03,20,1285,False,1,0,live,2026-12-24T18:53:49Z
+fpl-503139,Alex Scott,2026,ENG-1,bournemouth,MID,2003-08-21,23,772,False,1,3,live,2026-12-24T18:53:49Z
+fpl-523700,Daniel Jebbison,2026,ENG-1,bournemouth,FWD,2003-08-13,23,31,False,0,0,live,2026-12-24T18:53:49Z
+fpl-54469,Adam Smith,2026,ENG-1,bournemouth,DEF,1991-04-29,35,1297,False,0,0,live,2026-12-24T18:53:49Z
+fpl-560262,Junior Kroupi,2026,ENG-1,bournemouth,MID,2006-06-23,20,266,False,0,1,live,2026-12-24T18:53:49Z
+fpl-561245,Álvaro Rodríguez,2026,ENG-1,bournemouth,FWD,2004-07-14,22,74,False,0,0,live,2026-12-24T18:53:49Z
+fpl-575901,Julio Soler Barreto,2026,ENG-1,bournemouth,DEF,2005-02-16,21,6,False,0,0,live,2026-12-24T18:53:49Z
+fpl-614574,Alex Tóth,2026,ENG-1,bournemouth,MID,2005-10-23,21,17,False,0,0,live,2026-12-24T18:53:49Z
+fpl-620487,Veljko Milosavljevic,2026,ENG-1,bournemouth,DEF,2007-06-28,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-183656,Josh Dasilva,2026,ENG-1,brentford,MID,1998-10-23,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-191866,Kristoffer Ajer,2026,ENG-1,brentford,DEF,1998-04-17,28,1350,False,2,0,live,2026-12-24T18:53:49Z
+fpl-194010,Rico Henry,2026,ENG-1,brentford,DEF,1997-07-08,29,2,False,0,0,live,2026-12-24T18:53:49Z
+fpl-200720,Caoimhín Kelleher,2026,ENG-1,brentford,GK,1998-11-23,28,1380,False,0,0,live,2026-12-24T18:53:49Z
+fpl-204580,Vitaly Janelt,2026,ENG-1,brentford,MID,1998-05-10,28,1330,False,3,0,live,2026-12-24T18:53:49Z
+fpl-207283,Mathias Jensen,2026,ENG-1,brentford,MID,1996-01-01,30,427,False,0,2,live,2026-12-24T18:53:49Z
+fpl-235448,Ellery Balcombe,2026,ENG-1,brentford,GK,1999-10-15,27,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-244858,Fábio Carvalho,2026,ENG-1,brentford,MID,2002-08-30,24,25,False,2,1,live,2026-12-24T18:53:49Z
+fpl-249231,Keane Lewis-Potter,2026,ENG-1,brentford,MID,2001-02-22,25,1217,False,5,1,live,2026-12-24T18:53:49Z
+fpl-432830,Nathan Collins,2026,ENG-1,brentford,DEF,2001-04-30,25,241,False,0,0,live,2026-12-24T18:53:49Z
+fpl-440089,Mikkel Damsgaard,2026,ENG-1,brentford,MID,2000-07-03,26,803,False,0,1,live,2026-12-24T18:53:49Z
+fpl-444180,Jaidon Anthony,2026,ENG-1,brentford,MID,1999-12-01,27,963,False,2,4,live,2026-12-24T18:53:49Z
+fpl-444765,Sepp van den Berg,2026,ENG-1,brentford,DEF,2001-12-20,25,858,False,0,0,live,2026-12-24T18:53:49Z
+fpl-472713,Aaron Hickey,2026,ENG-1,brentford,DEF,2002-06-10,24,350,False,0,0,live,2026-12-24T18:53:49Z
+fpl-502500,Igor Thiago,2026,ENG-1,brentford,FWD,2001-06-26,25,1084,False,3,4,live,2026-12-24T18:53:49Z
+fpl-507433,Hákon Rafn Valdimarsson,2026,ENG-1,brentford,GK,2001-10-13,25,57,False,0,0,live,2026-12-24T18:53:49Z
+fpl-508395,Yehor Yarmoliuk,2026,ENG-1,brentford,MID,2004-03-01,22,572,False,1,2,live,2026-12-24T18:53:49Z
+fpl-513086,Jannik Schuster,2026,ENG-1,brentford,DEF,2006-05-16,20,298,False,0,1,live,2026-12-24T18:53:49Z
+fpl-513418,Kevin Schade,2026,ENG-1,brentford,MID,2001-11-27,25,1007,False,4,2,live,2026-12-24T18:53:49Z
+fpl-513545,Mamadou Sangaré,2026,ENG-1,brentford,MID,2002-06-26,24,993,False,0,2,live,2026-12-24T18:53:49Z
+fpl-533463,Dango Ouattara,2026,ENG-1,brentford,MID,2002-02-11,24,893,False,3,5,live,2026-12-24T18:53:49Z
+fpl-543295,Antoni Milambo,2026,ENG-1,brentford,MID,2005-04-03,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-570241,Kim Ji-Soo,2026,ENG-1,brentford,DEF,2004-12-24,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-593174,Kaye Furo,2026,ENG-1,brentford,FWD,2007-02-06,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-607464,Michael Kayode,2026,ENG-1,brentford,DEF,2004-07-10,22,1281,False,1,1,live,2026-12-24T18:53:49Z
+fpl-612534,Benjamin Fredrick,2026,ENG-1,brentford,DEF,2005-05-28,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-613804,El Hadji Malick Diouf,2026,ENG-1,brentford,DEF,2004-12-29,21,279,False,0,0,live,2026-12-24T18:53:49Z
+fpl-626464,Gustavo Nunes,2026,ENG-1,brentford,MID,2005-11-20,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-75115,Callum Wilson,2026,ENG-1,brentford,FWD,1992-02-27,34,199,False,2,0,live,2026-12-24T18:53:49Z
+fpl-204120,Olivier Boscagli,2026,ENG-1,brighton,DEF,1997-11-18,29,1063,False,0,2,live,2026-12-24T18:53:49Z
+fpl-219249,Matt O'Riley,2026,ENG-1,brighton,MID,2000-11-21,26,10,False,0,0,live,2026-12-24T18:53:49Z
+fpl-222694,Pascal Struijk,2026,ENG-1,brighton,DEF,1999-08-11,27,560,False,0,0,live,2026-12-24T18:53:49Z
+fpl-231416,Ferdi Kadıoğlu,2026,ENG-1,brighton,DEF,1999-10-07,27,915,False,0,0,live,2026-12-24T18:53:49Z
+fpl-451340,Mitoma Kaoru,2026,ENG-1,brighton,MID,1997-05-20,29,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-451490,Costinha,2026,ENG-1,brighton,DEF,2000-03-26,26,635,False,0,0,live,2026-12-24T18:53:49Z
+fpl-454490,Michael Svoboda,2026,ENG-1,brighton,DEF,1998-10-15,28,96,False,0,0,live,2026-12-24T18:53:49Z
+fpl-463067,Georginio Rutter,2026,ENG-1,brighton,FWD,2002-04-20,24,442,False,0,2,live,2026-12-24T18:53:49Z
+fpl-465730,Maxim De Cuyper,2026,ENG-1,brighton,DEF,2000-12-22,26,1314,False,2,6,live,2026-12-24T18:53:49Z
+fpl-467779,Mats Wieffer,2026,ENG-1,brighton,DEF,1999-11-16,27,349,False,0,0,live,2026-12-24T18:53:49Z
+fpl-471551,Femi Azeez,2026,ENG-1,brighton,MID,2001-06-05,25,11,False,0,0,live,2026-12-24T18:53:49Z
+fpl-487117,Evan Ferguson,2026,ENG-1,brighton,FWD,2004-10-19,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-489639,Bart Verbruggen,2026,ENG-1,brighton,GK,2002-08-18,24,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-49262,Jason Steele,2026,ENG-1,brighton,GK,1990-08-18,36,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-509416,Yasin Ayari,2026,ENG-1,brighton,MID,2003-10-06,23,1030,False,3,1,live,2026-12-24T18:53:49Z
+fpl-512123,Jaouen Hadjam,2026,ENG-1,brighton,DEF,2003-03-26,23,88,False,1,0,live,2026-12-24T18:53:49Z
+fpl-514254,Diego Gómez,2026,ENG-1,brighton,MID,2003-03-27,23,1344,False,4,5,live,2026-12-24T18:53:49Z
+fpl-532529,Jack Hinshelwood,2026,ENG-1,brighton,MID,2005-04-11,21,415,False,3,0,live,2026-12-24T18:53:49Z
+fpl-538007,Promise David,2026,ENG-1,brighton,FWD,2001-07-03,25,23,False,0,0,live,2026-12-24T18:53:49Z
+fpl-550090,Diego Coppola,2026,ENG-1,brighton,DEF,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-556637,Nehemiah Oriola,2026,ENG-1,brighton,MID,2007-06-11,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-592031,Yankuba Minteh,2026,ENG-1,brighton,MID,2004-07-22,22,86,False,1,0,live,2026-12-24T18:53:49Z
+fpl-592984,Chema Andrés,2026,ENG-1,brighton,MID,2005-04-25,21,900,False,1,2,live,2026-12-24T18:53:49Z
+fpl-60307,Pascal Groß,2026,ENG-1,brighton,MID,1991-06-15,35,1420,False,6,6,live,2026-12-24T18:53:49Z
+fpl-608181,Stefanos Tzimas,2026,ENG-1,brighton,FWD,2006-01-06,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-610799,Luka Vušković,2026,ENG-1,brighton,DEF,2007-02-24,19,1380,False,1,2,live,2026-12-24T18:53:49Z
+fpl-611695,Malick Yalcouyé,2026,ENG-1,brighton,MID,2005-11-18,21,322,False,2,0,live,2026-12-24T18:53:49Z
+fpl-612855,Ibrahim Osman,2026,ENG-1,brighton,MID,2004-11-29,22,56,False,0,0,live,2026-12-24T18:53:49Z
+fpl-647850,Charalampos Kostoulas,2026,ENG-1,brighton,FWD,2007-05-30,19,994,False,4,4,live,2026-12-24T18:53:49Z
+fpl-661016,Younes Ibrahim,2026,ENG-1,brighton,MID,2008-02-16,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-700308,Zadok Yohanna,2026,ENG-1,brighton,MID,2007-06-29,19,12,False,0,0,live,2026-12-24T18:53:49Z
+fpl-83299,Lewis Dunk,2026,ENG-1,brighton,DEF,1991-11-21,35,839,False,1,0,live,2026-12-24T18:53:49Z
+fpl-225796,Reece James,2026,ENG-1,chelsea,DEF,1999-12-08,27,292,False,0,0,live,2026-12-24T18:53:49Z
+fpl-244850,Morgan Rogers,2026,ENG-1,chelsea,MID,2002-07-26,24,1420,False,6,2,live,2026-12-24T18:53:49Z
+fpl-244851,Cole Palmer,2026,ENG-1,chelsea,MID,2002-05-06,24,1348,False,4,5,live,2026-12-24T18:53:49Z
+fpl-247632,Pedro Neto,2026,ENG-1,chelsea,MID,2000-03-09,26,1206,False,3,6,live,2026-12-24T18:53:49Z
+fpl-437499,Maxence Lacroix,2026,ENG-1,chelsea,DEF,2000-04-06,26,634,False,0,1,live,2026-12-24T18:53:49Z
+fpl-444463,Wesley Fofana,2026,ENG-1,chelsea,DEF,2000-12-17,26,637,False,0,1,live,2026-12-24T18:53:49Z
+fpl-460028,Levi Samuels Colwill,2026,ENG-1,chelsea,DEF,2003-02-26,23,1230,False,2,0,live,2026-12-24T18:53:49Z
+fpl-463936,Jamie Bynoe-Gittens,2026,ENG-1,chelsea,MID,2004-08-08,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-475168,João Pedro,2026,ENG-1,chelsea,FWD,2001-09-26,25,549,False,5,3,live,2026-12-24T18:53:49Z
+fpl-482609,Malo Gusto,2026,ENG-1,chelsea,DEF,2003-05-19,23,475,False,0,0,live,2026-12-24T18:53:49Z
+fpl-486672,Moisés Caicedo,2026,ENG-1,chelsea,MID,2001-11-02,25,896,False,1,1,live,2026-12-24T18:53:49Z
+fpl-498444,Pep Chavarría,2026,ENG-1,chelsea,DEF,1998-04-10,28,896,False,0,1,live,2026-12-24T18:53:49Z
+fpl-499857,Teddy Sharman-Lowe,2026,ENG-1,chelsea,GK,2003-03-30,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-50175,Danny Welbeck,2026,ENG-1,chelsea,FWD,1990-11-26,36,400,False,0,0,live,2026-12-24T18:53:49Z
+fpl-503037,Emmanuel Emegha,2026,ENG-1,chelsea,FWD,2003-02-03,23,255,False,4,0,live,2026-12-24T18:53:49Z
+fpl-514356,Roméo Lavia,2026,ENG-1,chelsea,MID,2004-01-06,22,953,False,1,1,live,2026-12-24T18:53:49Z
+fpl-543158,Valentín Barco,2026,ENG-1,chelsea,MID,2004-07-23,22,141,False,0,1,live,2026-12-24T18:53:49Z
+fpl-549939,Mike Penders,2026,ENG-1,chelsea,GK,2005-07-31,21,285,False,0,0,live,2026-12-24T18:53:49Z
+fpl-551210,Jorrel Hato,2026,ENG-1,chelsea,DEF,2006-03-07,20,412,False,0,3,live,2026-12-24T18:53:49Z
+fpl-567119,Shumaira Mheuka,2026,ENG-1,chelsea,FWD,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-56979,Jordan Henderson,2026,ENG-1,chelsea,MID,1990-06-17,36,683,False,2,1,live,2026-12-24T18:53:49Z
+fpl-577016,Josh Acheampong,2026,ENG-1,chelsea,DEF,2006-05-05,20,1035,False,0,1,live,2026-12-24T18:53:49Z
+fpl-593117,Geovany Quenda,2026,ENG-1,chelsea,MID,2007-04-30,19,133,False,0,0,live,2026-12-24T18:53:49Z
+fpl-616109,Olutayo Subuloye,2026,ENG-1,chelsea,DEF,2007-12-18,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-620109,Marco Palestra,2026,ENG-1,chelsea,DEF,2005-03-03,21,330,False,0,0,live,2026-12-24T18:53:49Z
+fpl-622758,Aaron Anselmino,2026,ENG-1,chelsea,DEF,2005-04-29,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-624773,Estêvão,2026,ENG-1,chelsea,MID,2007-04-24,19,380,False,2,0,live,2026-12-24T18:53:49Z
+fpl-636846,Mahdi Nicoll-Jazuli,2026,ENG-1,chelsea,MID,2010-01-06,16,3,False,0,0,live,2026-12-24T18:53:49Z
+fpl-98980,Emiliano Martínez,2026,ENG-1,chelsea,GK,1992-09-02,34,1064,False,0,0,live,2026-12-24T18:53:49Z
+fpl-110690,Ben Wilson,2026,ENG-1,coventry,GK,1992-08-09,34,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-168144,Matt Grimes,2026,ENG-1,coventry,MID,1995-07-15,31,958,False,0,0,live,2026-12-24T18:53:49Z
+fpl-173878,Jay Dasilva,2026,ENG-1,coventry,DEF,1998-04-22,28,1093,False,1,1,live,2026-12-24T18:53:49Z
+fpl-176412,Haji Wright,2026,ENG-1,coventry,FWD,1998-03-27,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-196100,Gustavo Hamer,2026,ENG-1,coventry,MID,1997-06-24,29,360,False,0,1,live,2026-12-24T18:53:49Z
+fpl-204813,Joel Latibeaudiere,2026,ENG-1,coventry,DEF,2000-01-06,26,1,False,0,0,live,2026-12-24T18:53:49Z
+fpl-210156,Taiwo Awoniyi,2026,ENG-1,coventry,FWD,1997-08-12,29,487,False,2,0,live,2026-12-24T18:53:49Z
+fpl-218997,Ellis Simms,2026,ENG-1,coventry,FWD,2001-01-05,25,143,False,1,0,live,2026-12-24T18:53:49Z
+fpl-220583,Luke Woolfenden,2026,ENG-1,coventry,DEF,1998-10-21,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-226965,Victor Torp,2026,ENG-1,coventry,MID,1999-07-30,27,628,False,0,1,live,2026-12-24T18:53:49Z
+fpl-230730,Brandon Thomas-Asante,2026,ENG-1,coventry,FWD,1998-12-29,27,871,False,2,3,live,2026-12-24T18:53:49Z
+fpl-231065,Ethan Pinnock,2026,ENG-1,coventry,DEF,1993-05-29,33,1272,False,0,0,live,2026-12-24T18:53:49Z
+fpl-241293,Ephron Mason-Clark,2026,ENG-1,coventry,MID,1999-08-25,27,392,False,0,0,live,2026-12-24T18:53:49Z
+fpl-242893,Yann Gboho,2026,ENG-1,coventry,MID,2001-01-14,25,386,False,1,0,live,2026-12-24T18:53:49Z
+fpl-428580,Frank Onyeka,2026,ENG-1,coventry,MID,1998-01-01,28,518,False,0,0,live,2026-12-24T18:53:49Z
+fpl-439668,Josh Eccles,2026,ENG-1,coventry,MID,2000-04-06,26,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-451284,Milan van Ewijk,2026,ENG-1,coventry,DEF,2000-09-08,26,1322,False,0,1,live,2026-12-24T18:53:49Z
+fpl-461102,Bobby Thomas,2026,ENG-1,coventry,DEF,2001-01-30,25,1216,False,0,0,live,2026-12-24T18:53:49Z
+fpl-465390,Kaine Kesler-Hayden,2026,ENG-1,coventry,DEF,2002-10-23,24,3,False,0,0,live,2026-12-24T18:53:49Z
+fpl-469272,Loum Tchaouna,2026,ENG-1,coventry,MID,2003-09-08,23,215,False,0,0,live,2026-12-24T18:53:49Z
+fpl-472739,Carl Rushworth,2026,ENG-1,coventry,GK,2001-07-02,25,1440,False,0,1,live,2026-12-24T18:53:49Z
+fpl-480457,Jack Rudoni,2026,ENG-1,coventry,MID,2001-06-14,25,1215,False,4,3,live,2026-12-24T18:53:49Z
+fpl-501459,Tatsuhiro Sakamoto,2026,ENG-1,coventry,MID,1996-10-22,30,829,False,3,0,live,2026-12-24T18:53:49Z
+fpl-539142,Aurèle Amenda,2026,ENG-1,coventry,DEF,2003-07-31,23,424,False,0,0,live,2026-12-24T18:53:49Z
+fpl-566213,Stephen Mfuni,2026,ENG-1,coventry,DEF,2008-02-12,18,847,False,1,0,live,2026-12-24T18:53:49Z
+fpl-627221,Sidiki Cherif,2026,ENG-1,coventry,FWD,2006-12-15,20,415,False,1,1,live,2026-12-24T18:53:49Z
+fpl-661888,Caleb Yirenkyi,2026,ENG-1,coventry,MID,2006-01-15,20,709,False,0,0,live,2026-12-24T18:53:49Z
+fpl-684268,George Shepherd,2026,ENG-1,coventry,MID,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-79602,Dan Bentley,2026,ENG-1,coventry,GK,1993-07-13,33,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-80178,Jake Bidwell,2026,ENG-1,coventry,DEF,1993-03-21,33,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-108413,Will Hughes,2026,ENG-1,crystal-palace,MID,1995-04-17,31,44,False,0,0,live,2026-12-24T18:53:49Z
+fpl-121709,Walter Benítez,2026,ENG-1,crystal-palace,GK,1993-01-19,33,450,False,0,0,live,2026-12-24T18:53:49Z
+fpl-152551,Jefferson Lerma Solís,2026,ENG-1,crystal-palace,MID,1994-10-25,32,508,False,1,1,live,2026-12-24T18:53:49Z
+fpl-169593,Remi Matthews,2026,ENG-1,crystal-palace,GK,1994-02-10,32,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-172649,Dean Henderson,2026,ENG-1,crystal-palace,GK,1997-03-12,29,990,False,0,0,live,2026-12-24T18:53:49Z
+fpl-172850,Ben Chilwell,2026,ENG-1,crystal-palace,DEF,1996-12-21,30,314,False,1,0,live,2026-12-24T18:53:49Z
+fpl-205533,Eddie Nketiah,2026,ENG-1,crystal-palace,FWD,1999-05-30,27,317,False,1,1,live,2026-12-24T18:53:49Z
+fpl-209400,Daichi Kamada,2026,ENG-1,crystal-palace,MID,1996-08-05,30,1398,False,1,3,live,2026-12-24T18:53:49Z
+fpl-220362,Axel Disasi,2026,ENG-1,crystal-palace,DEF,1998-03-11,28,859,False,0,1,live,2026-12-24T18:53:49Z
+fpl-223723,Takehiro Tomiyasu,2026,ENG-1,crystal-palace,DEF,1998-11-05,28,189,False,0,0,live,2026-12-24T18:53:49Z
+fpl-231747,Jean-Philippe Mateta,2026,ENG-1,crystal-palace,FWD,1997-06-28,29,489,False,5,0,live,2026-12-24T18:53:49Z
+fpl-232185,Ismaïla Sarr,2026,ENG-1,crystal-palace,MID,1998-02-25,28,15,False,0,0,live,2026-12-24T18:53:49Z
+fpl-242313,Oscar Mingueza,2026,ENG-1,crystal-palace,DEF,1999-05-13,27,482,False,0,0,live,2026-12-24T18:53:49Z
+fpl-244723,Tyrick Mitchell,2026,ENG-1,crystal-palace,DEF,1999-09-01,27,1098,False,2,0,live,2026-12-24T18:53:49Z
+fpl-247412,Jørgen Strand Larsen,2026,ENG-1,crystal-palace,FWD,2000-02-06,26,712,False,3,2,live,2026-12-24T18:53:49Z
+fpl-427623,Chris Richards,2026,ENG-1,crystal-palace,DEF,2000-03-28,26,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-433154,Dwight McNeil,2026,ENG-1,crystal-palace,MID,1999-11-22,27,585,False,0,0,live,2026-12-24T18:53:49Z
+fpl-438464,Cheick Doucouré,2026,ENG-1,crystal-palace,MID,2000-01-08,26,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-450063,Quinten Timber,2026,ENG-1,crystal-palace,MID,2001-06-17,25,598,False,0,2,live,2026-12-24T18:53:49Z
+fpl-485337,Evann Guessand,2026,ENG-1,crystal-palace,MID,2001-07-01,25,156,False,0,0,live,2026-12-24T18:53:49Z
+fpl-488024,Yéremy Pino Santos,2026,ENG-1,crystal-palace,MID,2002-10-20,24,1070,False,3,5,live,2026-12-24T18:53:49Z
+fpl-496221,Adam Wharton,2026,ENG-1,crystal-palace,MID,2004-02-06,22,1420,False,1,1,live,2026-12-24T18:53:49Z
+fpl-515621,Chadi Riad Dnanou,2026,ENG-1,crystal-palace,DEF,2003-06-17,23,72,False,0,0,live,2026-12-24T18:53:49Z
+fpl-533646,Darío Osorio,2026,ENG-1,crystal-palace,MID,2004-01-24,22,279,False,2,5,live,2026-12-24T18:53:49Z
+fpl-559152,Zavier Gozo,2026,ENG-1,crystal-palace,MID,2007-03-22,19,36,False,0,0,live,2026-12-24T18:53:49Z
+fpl-570794,Anan Khalaili,2026,ENG-1,crystal-palace,DEF,2004-09-03,22,904,False,1,0,live,2026-12-24T18:53:49Z
+fpl-605972,Honest Ahanor,2026,ENG-1,crystal-palace,DEF,2008-02-23,18,160,False,0,0,live,2026-12-24T18:53:49Z
+fpl-651426,Jaydee Canvot,2026,ENG-1,crystal-palace,DEF,2006-07-29,20,1007,False,0,0,live,2026-12-24T18:53:49Z
+fpl-672492,Joél Drakes-Thomas,2026,ENG-1,crystal-palace,MID,2009-06-09,17,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-697694,Lucca Benetton,2026,ENG-1,crystal-palace,GK,2010-08-08,16,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-106611,Michael Keane,2026,ENG-1,everton,DEF,1993-01-11,33,323,False,0,0,live,2026-12-24T18:53:49Z
+fpl-111234,Jordan Pickford,2026,ENG-1,everton,GK,1994-03-07,32,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-114283,Jack Grealish,2026,ENG-1,everton,MID,1995-09-10,31,724,False,0,0,live,2026-12-24T18:53:49Z
+fpl-128295,Christian Nørgaard,2026,ENG-1,everton,MID,1994-03-10,32,10,False,0,0,live,2026-12-24T18:53:49Z
+fpl-138001,Tom King,2026,ENG-1,everton,GK,1995-03-09,31,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-154043,Ainsley Maitland-Niles,2026,ENG-1,everton,DEF,1997-08-29,29,374,False,1,1,live,2026-12-24T18:53:49Z
+fpl-17761,James Tarkowski,2026,ENG-1,everton,DEF,1992-11-19,34,1119,False,1,1,live,2026-12-24T18:53:49Z
+fpl-215413,Kiernan Dewsbury-Hall,2026,ENG-1,everton,MID,1998-09-06,28,1411,False,4,2,live,2026-12-24T18:53:49Z
+fpl-224967,Vitalii Mykolenko,2026,ENG-1,everton,DEF,1999-05-29,27,1326,False,0,1,live,2026-12-24T18:53:49Z
+fpl-229600,Mark Travers,2026,ENG-1,everton,GK,1999-05-18,27,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232928,James Garner,2026,ENG-1,everton,MID,2001-03-13,25,1312,False,0,1,live,2026-12-24T18:53:49Z
+fpl-242898,Brennan Johnson,2026,ENG-1,everton,MID,2001-05-23,25,444,False,0,0,live,2026-12-24T18:53:49Z
+fpl-244860,Hayden Hackney,2026,ENG-1,everton,MID,2002-06-26,24,534,False,0,1,live,2026-12-24T18:53:49Z
+fpl-480455,Jarrad Branthwaite,2026,ENG-1,everton,DEF,2002-06-27,24,1339,False,0,1,live,2026-12-24T18:53:49Z
+fpl-496661,Tyler Dibling,2026,ENG-1,everton,MID,2006-02-17,20,411,False,1,1,live,2026-12-24T18:53:49Z
+fpl-502697,Carlos Alcaraz Durán,2026,ENG-1,everton,MID,2002-11-30,24,50,False,0,0,live,2026-12-24T18:53:49Z
+fpl-512462,Jake O'Brien,2026,ENG-1,everton,DEF,2001-05-15,25,531,False,1,0,live,2026-12-24T18:53:49Z
+fpl-513466,Merlin Röhl,2026,ENG-1,everton,MID,2002-07-05,24,968,False,0,1,live,2026-12-24T18:53:49Z
+fpl-550615,Tyrique George,2026,ENG-1,everton,MID,2006-02-04,20,822,False,1,1,live,2026-12-24T18:53:49Z
+fpl-565410,George Pickford,2026,ENG-1,everton,GK,2007-02-06,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-586309,Thierno Barry,2026,ENG-1,everton,FWD,2002-10-21,24,1332,False,7,2,live,2026-12-24T18:53:49Z
+fpl-609873,Harrison Armstrong,2026,ENG-1,everton,MID,2007-01-19,19,1065,False,1,1,live,2026-12-24T18:53:49Z
+fpl-629068,Braiden Graham,2026,ENG-1,everton,MID,2007-11-07,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-153133,Alex Iwobi,2026,ENG-1,fulham,MID,1996-05-03,30,1201,False,1,1,live,2026-12-24T18:53:49Z
+fpl-153366,Harrison Reed,2026,ENG-1,fulham,MID,1995-01-27,31,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-166477,Timothy Castagne,2026,ENG-1,fulham,DEF,1995-12-05,31,917,False,0,2,live,2026-12-24T18:53:49Z
+fpl-167074,Kenny Tete,2026,ENG-1,fulham,DEF,1995-10-09,31,601,False,1,0,live,2026-12-24T18:53:49Z
+fpl-169528,Antonee Robinson,2026,ENG-1,fulham,DEF,1997-08-08,29,1157,False,0,1,live,2026-12-24T18:53:49Z
+fpl-174874,Joachim Andersen,2026,ENG-1,fulham,DEF,1996-05-31,30,235,False,0,0,live,2026-12-24T18:53:49Z
+fpl-184349,Ryan Sessegnon,2026,ENG-1,fulham,DEF,2000-05-18,26,402,False,1,0,live,2026-12-24T18:53:49Z
+fpl-207189,Sander Berge,2026,ENG-1,fulham,MID,1998-02-14,28,1276,False,0,1,live,2026-12-24T18:53:49Z
+fpl-209289,Emile Smith Rowe,2026,ENG-1,fulham,MID,2000-07-28,26,41,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232892,Calvin Bassey,2026,ENG-1,fulham,DEF,1999-12-31,26,1350,False,0,1,live,2026-12-24T18:53:49Z
+fpl-244042,Rodrigo Muniz,2026,ENG-1,fulham,FWD,2001-05-04,25,586,False,4,1,live,2026-12-24T18:53:49Z
+fpl-246301,Jorge Cuenca Barreno,2026,ENG-1,fulham,DEF,1999-11-17,27,156,False,0,0,live,2026-12-24T18:53:49Z
+fpl-442299,David Affengruber,2026,ENG-1,fulham,DEF,2001-03-19,25,1161,False,0,0,live,2026-12-24T18:53:49Z
+fpl-463210,Shea Charles,2026,ENG-1,fulham,MID,2003-11-05,23,1237,False,0,1,live,2026-12-24T18:53:49Z
+fpl-477555,Oscar Bobb,2026,ENG-1,fulham,MID,2003-07-12,23,805,False,1,1,live,2026-12-24T18:53:49Z
+fpl-500033,Manuel Ángel,2026,ENG-1,fulham,MID,2004-03-15,22,54,False,0,0,live,2026-12-24T18:53:49Z
+fpl-551050,Hugo Larsson,2026,ENG-1,fulham,MID,2004-06-27,22,203,False,1,0,live,2026-12-24T18:53:49Z
+fpl-551466,Gonzalo García,2026,ENG-1,fulham,FWD,2004-03-24,22,993,False,1,0,live,2026-12-24T18:53:49Z
+fpl-560552,Kevin,2026,ENG-1,fulham,MID,2003-01-04,23,235,False,0,0,live,2026-12-24T18:53:49Z
+fpl-571779,César Palacios,2026,ENG-1,fulham,MID,2004-11-11,22,433,False,1,1,live,2026-12-24T18:53:49Z
+fpl-577725,Josh King,2026,ENG-1,fulham,MID,2007-01-03,19,1063,False,2,2,live,2026-12-24T18:53:49Z
+fpl-605845,Dino Kaiser,2026,ENG-1,fulham,GK,2007-02-09,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-616069,Macaulay Zepa,2026,ENG-1,fulham,MID,2008-07-07,18,21,False,0,0,live,2026-12-24T18:53:49Z
+fpl-628799,Dan Casey,2026,ENG-1,fulham,MID,2007-08-30,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-631786,Jonah Kusi-Asare,2026,ENG-1,fulham,FWD,2007-07-04,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-76357,Tom Cairney,2026,ENG-1,fulham,MID,1991-01-20,35,159,False,0,0,live,2026-12-24T18:53:49Z
+fpl-80201,Bernd Leno,2026,ENG-1,fulham,GK,1992-03-04,34,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-86873,Benjamin Lecomte,2026,ENG-1,fulham,GK,1991-04-26,35,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-101282,Matt Crooks,2026,ENG-1,hull,MID,1994-01-20,32,768,False,0,1,live,2026-12-24T18:53:49Z
+fpl-105666,Jack Butland,2026,ENG-1,hull,GK,1993-03-10,33,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-108416,John Egan,2026,ENG-1,hull,DEF,1992-10-20,34,1194,False,0,0,live,2026-12-24T18:53:49Z
+fpl-146426,Semi Ajayi,2026,ENG-1,hull,DEF,1993-11-09,33,1391,False,1,0,live,2026-12-24T18:53:49Z
+fpl-160817,Paddy McNair,2026,ENG-1,hull,DEF,1995-04-27,31,34,False,0,0,live,2026-12-24T18:53:49Z
+fpl-167825,Dillon Phillips,2026,ENG-1,hull,GK,1995-06-11,31,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-169359,Matt Targett,2026,ENG-1,hull,DEF,1995-09-18,31,5,False,0,0,live,2026-12-24T18:53:49Z
+fpl-169432,Oli McBurnie,2026,ENG-1,hull,FWD,1996-06-04,30,1204,False,7,4,live,2026-12-24T18:53:49Z
+fpl-171270,Kieran Dowell,2026,ENG-1,hull,MID,1997-10-10,29,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-193278,Lewie Coyle,2026,ENG-1,hull,DEF,1995-10-15,31,1027,False,0,0,live,2026-12-24T18:53:49Z
+fpl-208481,Abdülkadir Ömür,2026,ENG-1,hull,MID,1999-06-25,27,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232351,Ryan Giles,2026,ENG-1,hull,DEF,2000-01-26,26,934,False,0,2,live,2026-12-24T18:53:49Z
+fpl-243413,Regan Slater,2026,ENG-1,hull,MID,1999-09-11,27,1390,False,1,2,live,2026-12-24T18:53:49Z
+fpl-243951,Sorba Thomas,2026,ENG-1,hull,MID,1999-01-25,27,665,False,1,1,live,2026-12-24T18:53:49Z
+fpl-445028,Hidemasa Morita,2026,ENG-1,hull,MID,1995-05-10,31,106,False,0,0,live,2026-12-24T18:53:49Z
+fpl-462635,Joe Gelhardt,2026,ENG-1,hull,MID,2002-05-04,24,135,False,1,0,live,2026-12-24T18:53:49Z
+fpl-465525,Eliot Matazo,2026,ENG-1,hull,MID,2002-02-15,24,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-469266,Lucas Gourna-Douath,2026,ENG-1,hull,MID,2003-08-05,23,612,False,1,1,live,2026-12-24T18:53:49Z
+fpl-470294,Darko Gyabi,2026,ENG-1,hull,MID,2004-02-18,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-473284,Konstantinos Tzolakis,2026,ENG-1,hull,GK,2002-11-08,24,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-490094,Tim Iroegbunam,2026,ENG-1,hull,MID,2003-06-30,23,405,False,1,1,live,2026-12-24T18:53:49Z
+fpl-490884,Mohamed-Ali Cho,2026,ENG-1,hull,MID,2004-01-19,22,330,False,1,0,live,2026-12-24T18:53:49Z
+fpl-496181,Brooke Norton-Cuffy,2026,ENG-1,hull,DEF,2004-01-12,22,451,False,0,0,live,2026-12-24T18:53:49Z
+fpl-501902,Charlie Hughes,2026,ENG-1,hull,DEF,2003-10-16,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-540324,Mohamed Belloumi,2026,ENG-1,hull,MID,2002-06-01,24,1071,False,4,4,live,2026-12-24T18:53:49Z
+fpl-552946,Jens Hjertø-Dahl,2026,ENG-1,hull,MID,2005-10-31,21,68,False,0,0,live,2026-12-24T18:53:49Z
+fpl-553783,Óscar Zambrano,2026,ENG-1,hull,MID,2004-04-20,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-597462,Lucas Herrington,2026,ENG-1,hull,DEF,2007-09-05,19,500,False,0,0,live,2026-12-24T18:53:49Z
+fpl-606930,Nobel Mendy,2026,ENG-1,hull,DEF,2004-09-03,22,1059,False,1,1,live,2026-12-24T18:53:49Z
+fpl-608227,Elliot Stroud,2026,ENG-1,hull,MID,2002-06-22,24,700,False,0,1,live,2026-12-24T18:53:49Z
+fpl-626751,Ilyas Ansah,2026,ENG-1,hull,FWD,2004-11-08,22,104,False,1,0,live,2026-12-24T18:53:49Z
+fpl-631000,Robinio Vaz,2026,ENG-1,hull,FWD,2007-02-17,19,50,False,0,0,live,2026-12-24T18:53:49Z
+fpl-647839,Christos Mouzakitis,2026,ENG-1,hull,MID,2006-12-25,19,18,False,0,0,live,2026-12-24T18:53:49Z
+fpl-661800,Cathal McCarthy,2026,ENG-1,hull,DEF,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-108813,Christian Walton,2026,ENG-1,ipswich,GK,1995-11-09,31,1080,False,0,0,live,2026-12-24T18:53:49Z
+fpl-112520,Alex Palmer,2026,ENG-1,ipswich,GK,1996-08-10,30,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-147675,Chuba Akpom,2026,ENG-1,ipswich,FWD,1995-10-09,31,151,False,1,0,live,2026-12-24T18:53:49Z
+fpl-176420,Darnell Furlong,2026,ENG-1,ipswich,DEF,1995-10-31,31,107,False,0,0,live,2026-12-24T18:53:49Z
+fpl-183015,Cédric Kipré,2026,ENG-1,ipswich,DEF,1996-12-09,30,47,False,0,0,live,2026-12-24T18:53:49Z
+fpl-212314,Saša Lukić,2026,ENG-1,ipswich,MID,1996-08-13,30,874,False,0,1,live,2026-12-24T18:53:49Z
+fpl-216055,Florentino,2026,ENG-1,ipswich,MID,1999-08-19,27,716,False,2,0,live,2026-12-24T18:53:49Z
+fpl-216616,Dara O'Shea,2026,ENG-1,ipswich,DEF,1999-03-04,27,1440,False,1,0,live,2026-12-24T18:53:49Z
+fpl-218543,Exequiel Palacios,2026,ENG-1,ipswich,MID,1998-10-05,28,868,False,0,0,live,2026-12-24T18:53:49Z
+fpl-219924,Issa Diop,2026,ENG-1,ipswich,DEF,1997-01-09,29,1395,False,0,0,live,2026-12-24T18:53:49Z
+fpl-231899,Jack Taylor,2026,ENG-1,ipswich,MID,1998-06-23,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232457,Anis Mehmeti,2026,ENG-1,ipswich,MID,2001-01-09,25,10,False,0,0,live,2026-12-24T18:53:49Z
+fpl-240514,Kjell Scherpen,2026,ENG-1,ipswich,GK,2000-01-23,26,360,False,0,0,live,2026-12-24T18:53:49Z
+fpl-241117,Azor Matusiwa,2026,ENG-1,ipswich,MID,1998-04-28,28,198,False,0,1,live,2026-12-24T18:53:49Z
+fpl-431639,Zian Flemming,2026,ENG-1,ipswich,FWD,1998-08-01,28,400,False,2,0,live,2026-12-24T18:53:49Z
+fpl-442967,Daizen Maeda,2026,ENG-1,ipswich,MID,1997-10-20,29,652,False,1,0,live,2026-12-24T18:53:49Z
+fpl-443261,Jack Clarke,2026,ENG-1,ipswich,MID,2000-11-23,26,495,False,2,2,live,2026-12-24T18:53:49Z
+fpl-449429,Jacob Greaves,2026,ENG-1,ipswich,DEF,2000-09-12,26,724,False,0,0,live,2026-12-24T18:53:49Z
+fpl-455084,Leif Davis,2026,ENG-1,ipswich,DEF,1999-12-31,26,1361,False,3,2,live,2026-12-24T18:53:49Z
+fpl-461587,Kasey McAteer,2026,ENG-1,ipswich,MID,2001-11-22,25,42,False,0,0,live,2026-12-24T18:53:49Z
+fpl-474120,Julio Enciso,2026,ENG-1,ipswich,MID,2004-01-23,22,1309,False,2,3,live,2026-12-24T18:53:49Z
+fpl-481624,Jaden Philogene,2026,ENG-1,ipswich,MID,2002-02-08,24,368,False,0,0,live,2026-12-24T18:53:49Z
+fpl-50093,David Button,2026,ENG-1,ipswich,GK,1989-02-27,37,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-501390,Marcelino Núñez,2026,ENG-1,ipswich,MID,2000-03-01,26,152,False,0,0,live,2026-12-24T18:53:49Z
+fpl-531442,Abdul Fatawu,2026,ENG-1,ipswich,MID,2004-03-08,22,974,False,0,2,live,2026-12-24T18:53:49Z
+fpl-543968,Emersonn,2026,ENG-1,ipswich,FWD,2004-07-16,22,930,False,3,1,live,2026-12-24T18:53:49Z
+fpl-557012,Sindre Walle Egeli,2026,ENG-1,ipswich,FWD,2006-06-21,20,19,False,0,0,live,2026-12-24T18:53:49Z
+fpl-572584,Abdoul Ouattara,2026,ENG-1,ipswich,DEF,2005-10-22,21,1077,False,1,3,live,2026-12-24T18:53:49Z
+fpl-153682,Harry Wilson,2026,ENG-1,leeds,MID,1997-03-22,29,569,False,0,2,live,2026-12-24T18:53:49Z
+fpl-155465,Michael Zetterer,2026,ENG-1,leeds,GK,1995-07-12,31,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-173774,Nico Elvedi,2026,ENG-1,leeds,DEF,1996-09-30,30,1208,False,0,1,live,2026-12-24T18:53:49Z
+fpl-174594,Lukas Nmecha,2026,ENG-1,leeds,FWD,1998-12-14,28,258,False,0,2,live,2026-12-24T18:53:49Z
+fpl-177815,Dominic Calvert-Lewin,2026,ENG-1,leeds,FWD,1997-03-16,29,1389,False,9,2,live,2026-12-24T18:53:49Z
+fpl-180135,Sean Longstaff,2026,ENG-1,leeds,MID,1997-10-30,29,582,False,2,1,live,2026-12-24T18:53:49Z
+fpl-199598,Ethan Ampadu,2026,ENG-1,leeds,MID,2000-09-14,26,1440,False,0,3,live,2026-12-24T18:53:49Z
+fpl-200617,Daniel James,2026,ENG-1,leeds,MID,1997-11-10,29,189,False,1,1,live,2026-12-24T18:53:49Z
+fpl-214225,Joe Rodon,2026,ENG-1,leeds,DEF,1997-10-22,29,218,False,0,0,live,2026-12-24T18:53:49Z
+fpl-220627,James Justin,2026,ENG-1,leeds,DEF,1998-02-23,28,1332,False,1,0,live,2026-12-24T18:53:49Z
+fpl-226182,Jayden Bogle,2026,ENG-1,leeds,DEF,2000-07-27,26,1255,False,2,1,live,2026-12-24T18:53:49Z
+fpl-243526,Gabriel Gudmundsson,2026,ENG-1,leeds,DEF,1999-04-29,27,1044,False,0,2,live,2026-12-24T18:53:49Z
+fpl-248056,Tanaka Ao,2026,ENG-1,leeds,MID,1998-09-10,28,1047,False,0,2,live,2026-12-24T18:53:49Z
+fpl-427637,Brenden Aaronson,2026,ENG-1,leeds,MID,2000-10-22,26,379,False,1,0,live,2026-12-24T18:53:49Z
+fpl-432720,James Trafford,2026,ENG-1,leeds,GK,2002-10-10,24,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-434752,Jaka Bijol,2026,ENG-1,leeds,DEF,1999-02-05,27,259,False,0,0,live,2026-12-24T18:53:49Z
+fpl-435997,Noah Okafor,2026,ENG-1,leeds,MID,2000-05-24,26,735,False,4,0,live,2026-12-24T18:53:49Z
+fpl-437497,Melvin Bard,2026,ENG-1,leeds,DEF,2000-11-06,26,189,False,0,0,live,2026-12-24T18:53:49Z
+fpl-466525,Anton Stach,2026,ENG-1,leeds,MID,1998-11-15,28,799,False,1,0,live,2026-12-24T18:53:49Z
+fpl-486520,Ilia Gruev,2026,ENG-1,leeds,MID,2000-05-06,26,11,False,0,0,live,2026-12-24T18:53:49Z
+fpl-522047,Tarik Muharemović,2026,ENG-1,leeds,DEF,2003-02-28,23,1440,False,0,2,live,2026-12-24T18:53:49Z
+fpl-565297,Mateo Joseph Fernández-Regatillo,2026,ENG-1,leeds,FWD,2003-10-19,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-587982,Jean-Mattéo Bahoya,2026,ENG-1,leeds,MID,2005-05-07,21,12,False,0,0,live,2026-12-24T18:53:49Z
+fpl-592740,Alfie Cresswell,2026,ENG-1,leeds,MID,2007-07-15,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-643970,Jayden Lienou,2026,ENG-1,leeds,DEF,2008-04-08,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-97846,Alex Cairns,2026,ENG-1,leeds,GK,1993-01-04,33,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-116535,Alisson Becker,2026,ENG-1,liverpool,GK,1992-10-02,34,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-155503,Freddie Woodman,2026,ENG-1,liverpool,GK,1997-03-04,29,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-158983,Endo Wataru,2026,ENG-1,liverpool,MID,1993-02-09,33,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-171287,Joe Gomez,2026,ENG-1,liverpool,DEF,1997-05-23,29,107,False,0,0,live,2026-12-24T18:53:49Z
+fpl-214285,Kostas Tsimikas,2026,ENG-1,liverpool,DEF,1996-05-12,30,137,False,0,0,live,2026-12-24T18:53:49Z
+fpl-216094,Jeremie Frimpong,2026,ENG-1,liverpool,DEF,2000-12-10,26,311,False,0,0,live,2026-12-24T18:53:49Z
+fpl-219168,Alexander Isak,2026,ENG-1,liverpool,FWD,1999-09-21,27,1229,False,7,1,live,2026-12-24T18:53:49Z
+fpl-223541,Federico Chiesa,2026,ENG-1,liverpool,MID,1997-10-25,29,2,False,0,0,live,2026-12-24T18:53:49Z
+fpl-243016,Alexis Mac Allister,2026,ENG-1,liverpool,MID,1998-12-24,28,1097,False,1,1,live,2026-12-24T18:53:49Z
+fpl-243298,Cody Gakpo,2026,ENG-1,liverpool,MID,1999-05-07,27,778,False,3,3,live,2026-12-24T18:53:49Z
+fpl-424876,Dominik Szoboszlai,2026,ENG-1,liverpool,MID,2000-10-25,26,1098,False,3,1,live,2026-12-24T18:53:49Z
+fpl-432987,Vitezslav Jaros,2026,ENG-1,liverpool,GK,2001-07-23,25,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-441266,Ryan Gravenberch,2026,ENG-1,liverpool,MID,2002-05-16,24,341,False,0,1,live,2026-12-24T18:53:49Z
+fpl-445087,Ronald Araujo,2026,ENG-1,liverpool,DEF,1999-03-07,27,1109,False,0,0,live,2026-12-24T18:53:49Z
+fpl-449027,Giorgi Mamardashvili,2026,ENG-1,liverpool,GK,2000-09-29,26,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-462491,Luke Chambers,2026,ENG-1,liverpool,DEF,2004-06-24,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-464353,Harvey Davies,2026,ENG-1,liverpool,GK,2003-09-03,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-482616,Bradley Barcola,2026,ENG-1,liverpool,MID,2002-09-02,24,897,False,1,5,live,2026-12-24T18:53:49Z
+fpl-491501,James McConnell,2026,ENG-1,liverpool,MID,2004-09-13,22,2,False,0,0,live,2026-12-24T18:53:49Z
+fpl-492777,Conor Bradley,2026,ENG-1,liverpool,DEF,2003-07-09,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-494595,Florian Wirtz,2026,ENG-1,liverpool,MID,2003-05-03,23,1321,False,3,8,live,2026-12-24T18:53:49Z
+fpl-500058,Jayden Danns,2026,ENG-1,liverpool,FWD,2006-01-16,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-510663,Hugo Ekitiké,2026,ENG-1,liverpool,FWD,2002-06-20,24,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-514514,Lewis Koumas,2026,ENG-1,liverpool,MID,2005-09-19,21,184,False,0,0,live,2026-12-24T18:53:49Z
+fpl-519440,Wellity Lucky,2026,ENG-1,liverpool,DEF,2006-01-12,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-544877,Milos Kerkez,2026,ENG-1,liverpool,DEF,2003-11-07,23,1299,False,0,0,live,2026-12-24T18:53:49Z
+fpl-551499,Victor Munoz,2026,ENG-1,liverpool,MID,2003-07-13,23,731,False,3,2,live,2026-12-24T18:53:49Z
+fpl-591386,Trey Nyoni,2026,ENG-1,liverpool,MID,2007-06-30,19,540,False,0,0,live,2026-12-24T18:53:49Z
+fpl-606702,Jeremy Jacquet,2026,ENG-1,liverpool,DEF,2005-07-13,21,1402,False,0,0,live,2026-12-24T18:53:49Z
+fpl-611922,Rio Ngumoha,2026,ENG-1,liverpool,MID,2008-08-29,18,435,False,1,1,live,2026-12-24T18:53:49Z
+fpl-647681,Giovanni Leoni,2026,ENG-1,liverpool,DEF,2006-12-21,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-718875,Talla Ndiaye,2026,ENG-1,liverpool,DEF,2008-01-06,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-97032,Virgil van Dijk,2026,ENG-1,liverpool,DEF,1991-07-08,35,1260,False,0,0,live,2026-12-24T18:53:49Z
+fpl-106921,Gerónimo Rulli,2026,ENG-1,man-city,GK,1992-05-20,34,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-122074,Marcus Bettinelli,2026,ENG-1,man-city,GK,1992-05-24,34,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-171314,Rúben Dias,2026,ENG-1,man-city,DEF,1997-05-14,29,1252,False,0,0,live,2026-12-24T18:53:49Z
+fpl-204936,Gianluigi Donnarumma,2026,ENG-1,man-city,GK,1999-02-25,27,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-209036,Marc Guéhi,2026,ENG-1,man-city,DEF,2000-07-13,26,1260,False,1,1,live,2026-12-24T18:53:49Z
+fpl-209244,Phil Foden,2026,ENG-1,man-city,MID,2000-05-28,26,494,False,1,2,live,2026-12-24T18:53:49Z
+fpl-215379,Elliot Anderson,2026,ENG-1,man-city,MID,2002-11-06,24,1302,False,1,2,live,2026-12-24T18:53:49Z
+fpl-223094,Erling Haaland,2026,ENG-1,man-city,FWD,2000-07-21,26,1429,False,15,0,live,2026-12-24T18:53:49Z
+fpl-248875,Jérémy Doku,2026,ENG-1,man-city,MID,2002-05-27,24,836,False,1,4,live,2026-12-24T18:53:49Z
+fpl-437730,Antoine Semenyo,2026,ENG-1,man-city,MID,2000-01-07,26,703,False,2,3,live,2026-12-24T18:53:49Z
+fpl-440993,Iliman Ndiaye,2026,ENG-1,man-city,MID,2000-03-06,26,1156,False,1,5,live,2026-12-24T18:53:49Z
+fpl-448047,Enzo Fernández,2026,ENG-1,man-city,MID,2001-01-17,25,1004,False,3,1,live,2026-12-24T18:53:49Z
+fpl-448514,Rayan Aït-Nouri,2026,ENG-1,man-city,DEF,2001-06-06,25,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-465351,Matheus Nunes,2026,ENG-1,man-city,DEF,1998-08-27,28,790,False,0,0,live,2026-12-24T18:53:49Z
+fpl-466052,Rayan Cherki,2026,ENG-1,man-city,MID,2003-08-17,23,686,False,5,2,live,2026-12-24T18:53:49Z
+fpl-472769,Nico O'Reilly,2026,ENG-1,man-city,DEF,2005-03-21,21,555,False,0,1,live,2026-12-24T18:53:49Z
+fpl-477064,Rico Lewis,2026,ENG-1,man-city,DEF,2004-11-21,22,101,False,0,0,live,2026-12-24T18:53:49Z
+fpl-477424,Joško Gvardiol,2026,ENG-1,man-city,DEF,2002-01-23,24,1096,False,1,7,live,2026-12-24T18:53:49Z
+fpl-554054,Kaden Braithwaite,2026,ENG-1,man-city,DEF,2008-02-08,18,1,False,0,0,live,2026-12-24T18:53:49Z
+fpl-578153,Abdukodir Khusanov,2026,ENG-1,man-city,DEF,2004-02-29,22,1002,False,0,0,live,2026-12-24T18:53:49Z
+fpl-595480,Floyd Samba,2026,ENG-1,man-city,MID,2009-01-15,17,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-616222,Vitor Reis,2026,ENG-1,man-city,DEF,2006-01-12,20,1,False,0,0,live,2026-12-24T18:53:49Z
+fpl-616288,Ryan McAidoo,2026,ENG-1,man-city,MID,2008-06-24,18,32,False,0,0,live,2026-12-24T18:53:49Z
+fpl-624777,Allan,2026,ENG-1,man-city,MID,2004-04-19,22,41,False,0,0,live,2026-12-24T18:53:49Z
+fpl-637238,Ayyoub Bouaddi,2026,ENG-1,man-city,MID,2007-10-02,19,563,False,0,1,live,2026-12-24T18:53:49Z
+fpl-91651,Mateo Kovačić,2026,ENG-1,man-city,MID,1994-05-06,32,173,False,0,1,live,2026-12-24T18:53:49Z
+fpl-106760,Luke Shaw,2026,ENG-1,man-united,DEF,1995-07-12,31,785,False,1,1,live,2026-12-24T18:53:49Z
+fpl-141746,Bruno Fernandes,2026,ENG-1,man-united,MID,1994-09-08,32,1350,False,7,4,live,2026-12-24T18:53:49Z
+fpl-166989,Youri Tielemans,2026,ENG-1,man-united,MID,1997-05-07,29,1049,False,1,1,live,2026-12-24T18:53:49Z
+fpl-176297,Marcus Rashford,2026,ENG-1,man-united,MID,1997-10-31,29,487,False,0,2,live,2026-12-24T18:53:49Z
+fpl-184341,Mason Mount,2026,ENG-1,man-united,MID,1999-01-10,27,421,False,0,0,live,2026-12-24T18:53:49Z
+fpl-209365,Matthijs de Ligt,2026,ENG-1,man-united,DEF,1999-08-12,27,256,False,0,0,live,2026-12-24T18:53:49Z
+fpl-21205,Tom Heaton,2026,ENG-1,man-united,GK,1986-04-15,40,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-216051,Diogo Dalot,2026,ENG-1,man-united,DEF,1999-03-18,27,1173,False,0,1,live,2026-12-24T18:53:49Z
+fpl-221820,Lisandro Martínez,2026,ENG-1,man-united,DEF,1998-01-18,28,791,False,0,0,live,2026-12-24T18:53:49Z
+fpl-230001,Noussair Mazraoui,2026,ENG-1,man-united,DEF,1997-11-14,29,359,False,0,1,live,2026-12-24T18:53:49Z
+fpl-232112,Manuel Ugarte Ribeiro,2026,ENG-1,man-united,MID,2001-04-11,25,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-430871,Matheus Cunha,2026,ENG-1,man-united,MID,1999-05-27,27,883,False,3,4,live,2026-12-24T18:53:49Z
+fpl-446008,Bryan Mbeumo,2026,ENG-1,man-united,MID,1999-08-07,27,1246,False,5,2,live,2026-12-24T18:53:49Z
+fpl-458249,Joshua Zirkzee,2026,ENG-1,man-united,FWD,2001-05-22,25,346,False,1,0,live,2026-12-24T18:53:49Z
+fpl-465247,Senne Lammens,2026,ENG-1,man-united,GK,2002-07-07,24,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-485711,Benjamin Sesko,2026,ENG-1,man-united,FWD,2003-05-31,23,76,False,1,0,live,2026-12-24T18:53:49Z
+fpl-493250,Amad Diallo,2026,ENG-1,man-united,MID,2002-07-11,24,474,False,0,0,live,2026-12-24T18:53:49Z
+fpl-516895,Kobbie Mainoo,2026,ENG-1,man-united,MID,2005-04-19,21,937,False,0,1,live,2026-12-24T18:53:49Z
+fpl-519913,Tyler Fletcher,2026,ENG-1,man-united,MID,2007-03-19,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-532605,Andrey Santos,2026,ENG-1,man-united,MID,2004-05-03,22,571,False,0,0,live,2026-12-24T18:53:49Z
+fpl-535301,Carlos Baleba,2026,ENG-1,man-united,MID,2004-01-03,22,232,False,0,0,live,2026-12-24T18:53:49Z
+fpl-547037,Jack Fletcher,2026,ENG-1,man-united,MID,2007-03-19,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-550864,Leny Yoro,2026,ENG-1,man-united,DEF,2005-11-13,21,630,False,0,0,live,2026-12-24T18:53:49Z
+fpl-576620,Bendito Mantato,2026,ENG-1,man-united,MID,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-576622,Daniel Armer,2026,ENG-1,man-united,DEF,2007-10-23,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-576628,Shea Lacey,2026,ENG-1,man-united,MID,2007-04-14,19,96,False,0,0,live,2026-12-24T18:53:49Z
+fpl-577974,Harry Amass,2026,ENG-1,man-united,DEF,2007-03-16,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-596777,Patrick Dorgu,2026,ENG-1,man-united,MID,2004-10-26,22,466,False,1,2,live,2026-12-24T18:53:49Z
+fpl-59735,Karl Darlow,2026,ENG-1,man-united,GK,1990-10-08,36,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-606713,Reece Munro,2026,ENG-1,man-united,DEF,2006-12-16,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-606745,Ayden Heaven,2026,ENG-1,man-united,DEF,2006-09-22,20,340,False,0,0,live,2026-12-24T18:53:49Z
+fpl-95658,Harry Maguire,2026,ENG-1,man-united,DEF,1993-03-05,33,1269,False,0,2,live,2026-12-24T18:53:49Z
+fpl-114243,Jacob Murphy,2026,ENG-1,newcastle,MID,1995-02-24,31,703,False,1,4,live,2026-12-24T18:53:49Z
+fpl-119471,Fabian Schär,2026,ENG-1,newcastle,DEF,1991-12-20,35,210,False,0,0,live,2026-12-24T18:53:49Z
+fpl-180974,Joelinton,2026,ENG-1,newcastle,MID,1996-08-14,30,423,False,1,1,live,2026-12-24T18:53:49Z
+fpl-200089,Joe Willock,2026,ENG-1,newcastle,MID,1999-08-20,27,875,False,2,2,live,2026-12-24T18:53:49Z
+fpl-201666,Harvey Barnes,2026,ENG-1,newcastle,MID,1997-12-09,29,1411,False,8,4,live,2026-12-24T18:53:49Z
+fpl-216646,Yoane Wissa,2026,ENG-1,newcastle,FWD,1996-09-03,30,776,False,1,1,live,2026-12-24T18:53:49Z
+fpl-220237,Sven Botman,2026,ENG-1,newcastle,DEF,2000-01-12,26,664,False,1,0,live,2026-12-24T18:53:49Z
+fpl-232653,Jacob Ramsey,2026,ENG-1,newcastle,MID,2001-05-28,25,545,False,1,1,live,2026-12-24T18:53:49Z
+fpl-441191,Tino Livramento,2026,ENG-1,newcastle,DEF,2002-11-12,24,183,False,0,1,live,2026-12-24T18:53:49Z
+fpl-449434,Anthony Elanga,2026,ENG-1,newcastle,MID,2002-04-27,24,636,False,2,1,live,2026-12-24T18:53:49Z
+fpl-463726,Amar Dedic,2026,ENG-1,newcastle,DEF,2002-08-18,24,794,False,0,2,live,2026-12-24T18:53:49Z
+fpl-465642,Malick Thiaw,2026,ENG-1,newcastle,DEF,2001-08-08,25,1255,False,1,1,live,2026-12-24T18:53:49Z
+fpl-465694,Nico González Iglesias,2026,ENG-1,newcastle,MID,2002-01-03,24,757,False,0,1,live,2026-12-24T18:53:49Z
+fpl-470551,Lukás Hornícek,2026,ENG-1,newcastle,GK,2002-07-13,24,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-487838,Lewis Hall,2026,ENG-1,newcastle,DEF,2004-09-08,22,1439,False,1,2,live,2026-12-24T18:53:49Z
+fpl-538207,William Osula,2026,ENG-1,newcastle,FWD,2003-08-04,23,665,False,1,2,live,2026-12-24T18:53:49Z
+fpl-547719,Lewis Miley,2026,ENG-1,newcastle,MID,2006-05-01,20,1113,False,0,0,live,2026-12-24T18:53:49Z
+fpl-554578,Ewen Jaouen,2026,ENG-1,newcastle,GK,2005-12-29,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-578512,Miodrag Pivas,2026,ENG-1,newcastle,DEF,2005-05-17,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-601767,Vakhtang Salia,2026,ENG-1,newcastle,FWD,2007-08-30,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-611665,Bazoumana Touré,2026,ENG-1,newcastle,MID,2006-03-02,20,132,False,1,0,live,2026-12-24T18:53:49Z
+fpl-613221,Matias Fernandez-Pardo,2026,ENG-1,newcastle,FWD,2005-02-03,21,479,False,3,0,live,2026-12-24T18:53:49Z
+fpl-632794,Aladji Bamba,2026,ENG-1,newcastle,MID,2006-07-14,20,77,False,0,0,live,2026-12-24T18:53:49Z
+fpl-636852,Sean Steur,2026,ENG-1,newcastle,MID,2008-01-11,18,372,False,0,0,live,2026-12-24T18:53:49Z
+fpl-655585,Michael Mills,2026,ENG-1,newcastle,MID,2009-02-18,17,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-665243,Mason Miley,2026,ENG-1,newcastle,MID,2008-09-29,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-671875,Kyran Thompson,2026,ENG-1,newcastle,MID,2009-09-06,17,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-749271,Afner Cá,2026,ENG-1,newcastle,FWD,2007-07-08,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-78916,Dan Burn,2026,ENG-1,newcastle,DEF,1992-05-09,34,777,False,0,0,live,2026-12-24T18:53:49Z
+fpl-81441,Mark Gillespie,2026,ENG-1,newcastle,GK,1992-03-27,34,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-98747,Nick Pope,2026,ENG-1,newcastle,GK,1992-04-19,34,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-159506,Ola Aina,2026,ENG-1,nottingham-forest,DEF,1996-10-08,30,441,False,0,0,live,2026-12-24T18:53:49Z
+fpl-204561,Xaver Schlager,2026,ENG-1,nottingham-forest,MID,1997-09-28,29,1231,False,0,2,live,2026-12-24T18:53:49Z
+fpl-204822,Omar Richards,2026,ENG-1,nottingham-forest,DEF,1998-02-15,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-204968,Ryan Yates,2026,ENG-1,nottingham-forest,MID,1997-11-21,29,379,False,1,0,live,2026-12-24T18:53:49Z
+fpl-209046,Callum Hudson-Odoi,2026,ENG-1,nottingham-forest,MID,2000-11-07,26,89,False,0,0,live,2026-12-24T18:53:49Z
+fpl-210462,Ibrahim Sangaré,2026,ENG-1,nottingham-forest,MID,1997-12-02,29,321,False,0,1,live,2026-12-24T18:53:49Z
+fpl-215136,Neco Williams,2026,ENG-1,nottingham-forest,DEF,2001-04-13,25,1308,False,1,1,live,2026-12-24T18:53:49Z
+fpl-221389,John Victor,2026,ENG-1,nottingham-forest,GK,1996-02-13,30,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-222531,Morgan Gibbs-White,2026,ENG-1,nottingham-forest,MID,2000-01-27,26,1350,False,3,4,live,2026-12-24T18:53:49Z
+fpl-227444,Nikola Milenković,2026,ENG-1,nottingham-forest,DEF,1997-10-12,29,810,False,0,1,live,2026-12-24T18:53:49Z
+fpl-247348,Daniel Muñoz Mejía,2026,ENG-1,nottingham-forest,DEF,1996-05-26,30,1167,False,0,2,live,2026-12-24T18:53:49Z
+fpl-250199,Nicolás Domínguez,2026,ENG-1,nottingham-forest,MID,1998-06-28,28,74,False,0,0,live,2026-12-24T18:53:49Z
+fpl-428971,Steven Benda,2026,ENG-1,nottingham-forest,GK,1998-10-01,28,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-432714,James McAtee,2026,ENG-1,nottingham-forest,MID,2002-10-18,24,995,False,0,0,live,2026-12-24T18:53:49Z
+fpl-456512,Dan Ndoye,2026,ENG-1,nottingham-forest,MID,2000-10-25,26,880,False,4,1,live,2026-12-24T18:53:49Z
+fpl-463034,Liam Delap,2026,ENG-1,nottingham-forest,FWD,2003-02-08,23,1060,False,5,2,live,2026-12-24T18:53:49Z
+fpl-465680,Arnaud Kalimuendo,2026,ENG-1,nottingham-forest,FWD,2002-01-20,24,67,False,0,0,live,2026-12-24T18:53:49Z
+fpl-470315,Luca Netz,2026,ENG-1,nottingham-forest,DEF,2003-05-15,23,180,False,0,0,live,2026-12-24T18:53:49Z
+fpl-482973,Igor Jesus,2026,ENG-1,nottingham-forest,FWD,2001-02-25,25,548,False,2,0,live,2026-12-24T18:53:49Z
+fpl-500151,Nicolò Savona,2026,ENG-1,nottingham-forest,DEF,2003-03-19,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-568420,Ousmane Diomande,2026,ENG-1,nottingham-forest,DEF,2003-12-04,23,703,False,0,0,live,2026-12-24T18:53:49Z
+fpl-575458,Jair Cunha,2026,ENG-1,nottingham-forest,DEF,2005-03-07,21,1254,False,1,0,live,2026-12-24T18:53:49Z
+fpl-575476,Murillo,2026,ENG-1,nottingham-forest,DEF,2002-07-04,24,1349,False,0,1,live,2026-12-24T18:53:49Z
+fpl-595085,Grady McDonnell,2026,ENG-1,nottingham-forest,MID,2008-02-17,18,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-60689,Chris Wood,2026,ENG-1,nottingham-forest,FWD,1991-12-07,35,204,False,0,0,live,2026-12-24T18:53:49Z
+fpl-85633,Matz Sels,2026,ENG-1,nottingham-forest,GK,1992-02-26,34,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-135720,Kevin Danso,2026,ENG-1,sunderland,DEF,1998-09-19,28,736,False,1,0,live,2026-12-24T18:53:49Z
+fpl-167512,Luke O'Nien,2026,ENG-1,sunderland,DEF,1994-11-21,32,907,False,1,1,live,2026-12-24T18:53:49Z
+fpl-171422,Alan Browne,2026,ENG-1,sunderland,MID,1995-04-15,31,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-200834,Nordi Mukiele,2026,ENG-1,sunderland,DEF,1997-11-01,29,1220,False,1,1,live,2026-12-24T18:53:49Z
+fpl-201895,Omar Alderete,2026,ENG-1,sunderland,DEF,1996-12-26,29,209,False,0,0,live,2026-12-24T18:53:49Z
+fpl-223827,Daniel Ballard,2026,ENG-1,sunderland,DEF,1999-09-22,27,450,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232356,Jenson Jones,2026,ENG-1,sunderland,DEF,2006-06-26,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-434399,Reinildo Mandava,2026,ENG-1,sunderland,DEF,1994-01-21,32,1332,False,0,0,live,2026-12-24T18:53:49Z
+fpl-437505,Wilson Isidor,2026,ENG-1,sunderland,FWD,2000-08-27,26,629,False,3,2,live,2026-12-24T18:53:49Z
+fpl-441264,Brian Brobbey,2026,ENG-1,sunderland,FWD,2002-02-01,24,664,False,3,1,live,2026-12-24T18:53:49Z
+fpl-461199,Romaine Mundle,2026,ENG-1,sunderland,MID,2003-04-24,23,1,False,0,0,live,2026-12-24T18:53:49Z
+fpl-484420,Enzo Le Fée,2026,ENG-1,sunderland,MID,2000-02-03,26,1021,False,3,1,live,2026-12-24T18:53:49Z
+fpl-487676,Trai Hume,2026,ENG-1,sunderland,DEF,2002-03-18,24,1180,False,1,4,live,2026-12-24T18:53:49Z
+fpl-498016,Robin Roefs,2026,ENG-1,sunderland,GK,2003-01-17,23,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-515046,Melker Ellborg,2026,ENG-1,sunderland,GK,2003-05-22,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-536661,Nilson Angulo,2026,ENG-1,sunderland,MID,2003-06-19,23,757,False,1,1,live,2026-12-24T18:53:49Z
+fpl-547027,Habib Diarra,2026,ENG-1,sunderland,MID,2004-01-03,22,159,False,0,1,live,2026-12-24T18:53:49Z
+fpl-549912,Chemsdine Talbi,2026,ENG-1,sunderland,MID,2005-05-09,21,501,False,0,0,live,2026-12-24T18:53:49Z
+fpl-549940,Malick Fofana,2026,ENG-1,sunderland,MID,2005-03-31,21,195,False,0,0,live,2026-12-24T18:53:49Z
+fpl-554197,Chris Rigg,2026,ENG-1,sunderland,MID,2007-06-18,19,520,False,0,0,live,2026-12-24T18:53:49Z
+fpl-570929,Jack Whittaker,2026,ENG-1,sunderland,MID,2006-10-14,20,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-577669,Noah Sadiki,2026,ENG-1,sunderland,MID,2004-12-17,22,1222,False,0,0,live,2026-12-24T18:53:49Z
+fpl-604211,Tymur Tutierov,2026,ENG-1,sunderland,MID,2005-06-11,21,154,False,0,0,live,2026-12-24T18:53:49Z
+fpl-629583,Tom Proctor,2026,ENG-1,sunderland,MID,2009-06-19,17,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-638411,Dayann Méthalie,2026,ENG-1,sunderland,DEF,2006-02-15,20,108,False,0,0,live,2026-12-24T18:53:49Z
+fpl-661313,Juan Angulo,2026,ENG-1,sunderland,FWD,2008-01-12,18,10,False,0,0,live,2026-12-24T18:53:49Z
+fpl-696104,Jules Ahoka,2026,ENG-1,sunderland,MID,2006-05-08,20,651,False,0,0,live,2026-12-24T18:53:49Z
+fpl-699989,Djiamgone Jocelin Ta Bi,2026,ENG-1,sunderland,MID,2005-02-09,21,38,False,0,0,live,2026-12-24T18:53:49Z
+fpl-84450,Granit Xhaka,2026,ENG-1,sunderland,MID,1992-09-27,34,813,False,0,1,live,2026-12-24T18:53:49Z
+fpl-93605,Thomas Meunier,2026,ENG-1,sunderland,DEF,1991-09-12,35,724,False,0,1,live,2026-12-24T18:53:49Z
+fpl-109646,Tosin Adarabioyo,2026,ENG-1,tottenham,DEF,1997-09-24,29,120,False,0,0,live,2026-12-24T18:53:49Z
+fpl-115556,Ben Davies,2026,ENG-1,tottenham,DEF,1993-04-24,33,22,False,1,0,live,2026-12-24T18:53:49Z
+fpl-122798,Andrew Robertson,2026,ENG-1,tottenham,DEF,1994-03-11,32,1012,False,0,4,live,2026-12-24T18:53:49Z
+fpl-154566,Dominic Solanke-Mitchell,2026,ENG-1,tottenham,FWD,1997-09-14,29,908,False,2,1,live,2026-12-24T18:53:49Z
+fpl-172780,James Maddison,2026,ENG-1,tottenham,MID,1996-11-23,30,565,False,4,0,live,2026-12-24T18:53:49Z
+fpl-202993,Rodrigo Bentancur,2026,ENG-1,tottenham,MID,1997-06-25,29,676,False,0,0,live,2026-12-24T18:53:49Z
+fpl-214572,Brandon Austin,2026,ENG-1,tottenham,GK,1999-01-08,27,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-221466,Marcos Senesi Barón,2026,ENG-1,tottenham,DEF,1997-05-10,29,358,False,0,0,live,2026-12-24T18:53:49Z
+fpl-232787,Conor Gallagher,2026,ENG-1,tottenham,MID,2000-02-06,26,470,False,1,0,live,2026-12-24T18:53:49Z
+fpl-432422,Sandro Tonali,2026,ENG-1,tottenham,MID,2000-05-08,26,1237,False,0,1,live,2026-12-24T18:53:49Z
+fpl-438234,Omar Marmoush,2026,ENG-1,tottenham,FWD,1999-02-07,27,862,False,1,1,live,2026-12-24T18:53:49Z
+fpl-441164,Pedro Porro Sauceda,2026,ENG-1,tottenham,DEF,1999-09-13,27,735,False,0,1,live,2026-12-24T18:53:49Z
+fpl-445044,Dejan Kulusevski,2026,ENG-1,tottenham,MID,2000-04-25,26,74,False,0,0,live,2026-12-24T18:53:49Z
+fpl-460842,Mohammed Kudus,2026,ENG-1,tottenham,MID,2000-08-02,26,1012,False,1,4,live,2026-12-24T18:53:49Z
+fpl-465920,Mykhailo Mudryk,2026,ENG-1,tottenham,MID,2001-01-05,25,16,False,0,0,live,2026-12-24T18:53:49Z
+fpl-469142,Jan Paul van Hecke,2026,ENG-1,tottenham,DEF,2000-06-08,26,1305,False,2,0,live,2026-12-24T18:53:49Z
+fpl-485055,Antonín Kinský,2026,ENG-1,tottenham,GK,2003-03-13,23,1440,False,0,0,live,2026-12-24T18:53:49Z
+fpl-487053,Destiny Udogie,2026,ENG-1,tottenham,DEF,2002-11-28,24,361,False,0,0,live,2026-12-24T18:53:49Z
+fpl-491279,Micky van de Ven,2026,ENG-1,tottenham,DEF,2001-04-19,25,1186,False,0,0,live,2026-12-24T18:53:49Z
+fpl-493362,Xavi Simons,2026,ENG-1,tottenham,MID,2003-04-21,23,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-499716,James Rowswell,2026,ENG-1,tottenham,DEF,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-499726,Callum Olusesi,2026,ENG-1,tottenham,MID,2007-03-11,19,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-510281,Sávio,2026,ENG-1,tottenham,MID,2004-04-10,22,355,False,0,0,live,2026-12-24T18:53:49Z
+fpl-511499,Mathys Tel,2026,ENG-1,tottenham,MID,2005-04-27,21,565,False,1,0,live,2026-12-24T18:53:49Z
+fpl-536108,Luca Gunter,2026,ENG-1,tottenham,GK,2005-03-23,21,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-547701,Archie Gray,2026,ENG-1,tottenham,MID,2006-03-12,20,973,False,1,0,live,2026-12-24T18:53:49Z
+fpl-550839,Wilson Odobert,2026,ENG-1,tottenham,MID,2004-11-28,22,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-551226,Mateus Fernandes,2026,ENG-1,tottenham,MID,2004-07-10,22,784,False,0,1,live,2026-12-24T18:53:49Z
+fpl-570526,Lucas Bergvall,2026,ENG-1,tottenham,MID,2006-02-02,20,234,False,1,0,live,2026-12-24T18:53:49Z
+fpl-611917,Luca Williams-Barnett,2026,ENG-1,tottenham,MID,2008-10-01,18,340,False,1,1,live,2026-12-24T18:53:49Z
+fpl-640419,Jun'ai Byfield,2026,ENG-1,tottenham,DEF,,,0,False,0,0,live,2026-12-24T18:53:49Z
+fpl-67089,Martin Dubravka,2026,ENG-1,tottenham,GK,1989-01-15,37,0,False,0,0,live,2026-12-24T18:53:49Z
+espn-143774,Paulo Victor,2026,TUR-1,alanyaspor,GK,1987-01-12,39,1440,True,0,0,live,2026-12-24T18:54:05Z
+espn-202173,Fidan Aliti,2026,TUR-1,alanyaspor,DEF,1993-10-03,33,1280,True,0,1,live,2026-12-24T18:54:05Z
+espn-212334,Florent Hadergjonaj,2026,TUR-1,alanyaspor,DEF,1994-07-31,32,1280,True,1,2,live,2026-12-24T18:54:05Z
+espn-232492,Meschack Elia,2026,TUR-1,alanyaspor,FWD,1997-08-06,29,340,True,0,0,live,2026-12-24T18:54:05Z
+espn-236628,Hwang Ui-Jo,2026,TUR-1,alanyaspor,FWD,1992-08-28,34,920,True,0,0,live,2026-12-24T18:54:05Z
+espn-238638,Emre Demir,2026,TUR-1,alanyaspor,MID,2004-01-15,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-240062,Ianis Hagi,2026,TUR-1,alanyaspor,MID,1998-10-22,28,680,True,2,1,live,2026-12-24T18:54:05Z
+espn-240971,Fatih Aksoy,2026,TUR-1,alanyaspor,DEF,1997-11-06,29,640,True,0,0,live,2026-12-24T18:54:05Z
+espn-259139,Paolo Fernandes,2026,TUR-1,alanyaspor,MID,1998-08-09,28,400,True,1,0,live,2026-12-24T18:54:05Z
+espn-290205,Enes Keskin,2026,TUR-1,alanyaspor,MID,2001-06-04,25,280,True,0,1,live,2026-12-24T18:54:05Z
+espn-297014,Gaïus Makouta,2026,TUR-1,alanyaspor,MID,1997-07-25,29,1080,True,3,0,live,2026-12-24T18:54:05Z
+espn-297033,Maestro,2026,TUR-1,alanyaspor,MID,2003-08-04,23,680,True,0,0,live,2026-12-24T18:54:05Z
+espn-308850,Yusuf Ozdemir,2026,TUR-1,alanyaspor,MID,2001-01-10,25,440,True,0,0,live,2026-12-24T18:54:05Z
+espn-3126750,Arouna Kigbafory Soro,2026,TUR-1,alanyaspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3126775,Bilal Demirağ,2026,TUR-1,alanyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3128639,Eymen Karataş,2026,TUR-1,alanyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-322811,Izzet Celik,2026,TUR-1,alanyaspor,MID,2004-06-20,22,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-324561,Nuno Lima,2026,TUR-1,alanyaspor,DEF,2001-03-16,25,1200,True,1,1,live,2026-12-24T18:54:05Z
+espn-337894,Bedirhan Özyurt,2026,TUR-1,alanyaspor,DEF,2003-03-25,23,300,True,0,0,live,2026-12-24T18:54:05Z
+espn-340656,Sahin Dik,2026,TUR-1,alanyaspor,DEF,2004-02-07,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-346891,Baran Gezek,2026,TUR-1,alanyaspor,MID,2005-08-26,21,1040,True,0,0,live,2026-12-24T18:54:05Z
+espn-349018,Ruan,2026,TUR-1,alanyaspor,FWD,2005-05-03,21,1220,True,2,1,live,2026-12-24T18:54:05Z
+espn-362717,Iván Cédric,2026,TUR-1,alanyaspor,FWD,2001-12-22,25,440,True,1,1,live,2026-12-24T18:54:05Z
+espn-387503,Mert Bayram,2026,TUR-1,alanyaspor,GK,2005-01-02,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-387821,Ibrahim Kaya,2026,TUR-1,alanyaspor,FWD,2001-03-09,25,780,True,0,0,live,2026-12-24T18:54:05Z
+espn-392055,Arda Usluoglu,2026,TUR-1,alanyaspor,FWD,2006-10-12,20,720,True,2,0,live,2026-12-24T18:54:05Z
+espn-397071,Omar Ben Ali,2026,TUR-1,alanyaspor,FWD,2005-04-22,21,280,True,0,0,live,2026-12-24T18:54:05Z
+espn-399023,Hüseyin Sen,2026,TUR-1,alanyaspor,FWD,2009-01-13,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415260,Semih Doganay,2026,TUR-1,alanyaspor,DEF,2007-02-06,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-418442,Mahmut Can Kara,2026,TUR-1,alanyaspor,GK,2006-01-01,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5326660,Oğuz Baran Arslan,2026,TUR-1,alanyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5326661,Kartal Kaan Yiğit,2026,TUR-1,alanyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335094,Yasin Songültekin,2026,TUR-1,alanyaspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335095,Gabriel Katimba Chipessi Paulino,2026,TUR-1,alanyaspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335219,Tuna Korkmaz,2026,TUR-1,alanyaspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5339189,Barış Baş,2026,TUR-1,alanyaspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5339190,Mahmut Sevilgen,2026,TUR-1,alanyaspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-108251,Gökhan Gül,2026,TUR-1,amedspor,MID,1998-07-17,28,420,True,1,0,live,2026-12-24T18:54:05Z
+espn-168385,Dia Saba,2026,TUR-1,amedspor,MID,1992-11-18,34,1200,True,7,4,live,2026-12-24T18:54:05Z
+espn-190262,David Bates,2026,TUR-1,amedspor,DEF,1996-10-05,30,1200,True,0,0,live,2026-12-24T18:54:05Z
+espn-204793,Furkan Soyalp,2026,TUR-1,amedspor,MID,1995-06-12,31,940,True,1,3,live,2026-12-24T18:54:05Z
+espn-213101,Rayan Raveloson,2026,TUR-1,amedspor,MID,1997-01-16,29,1280,True,0,3,live,2026-12-24T18:54:05Z
+espn-231282,Alban Lafont,2026,TUR-1,amedspor,GK,1999-01-23,27,1440,True,0,0,live,2026-12-24T18:54:05Z
+espn-240381,Kahraman Demirtapa,2026,TUR-1,amedspor,DEF,1994-05-01,32,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-272195,Umut Meras,2026,TUR-1,amedspor,DEF,1995-12-20,31,1160,True,0,0,live,2026-12-24T18:54:05Z
+espn-275141,Mehmet Yesil,2026,TUR-1,amedspor,DEF,1998-05-31,28,760,True,0,1,live,2026-12-24T18:54:05Z
+espn-288476,Yira Sor,2026,TUR-1,amedspor,FWD,2000-07-24,26,680,True,2,2,live,2026-12-24T18:54:05Z
+espn-289594,Lumbardh Dellova,2026,TUR-1,amedspor,DEF,1999-01-01,27,960,True,0,1,live,2026-12-24T18:54:05Z
+espn-296553,Samuel Ballet,2026,TUR-1,amedspor,FWD,2001-03-12,25,900,True,6,1,live,2026-12-24T18:54:05Z
+espn-297997,Mustafa Burak Boznan,2026,TUR-1,amedspor,GK,2000-08-23,26,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105616,Miraç Acer,2026,TUR-1,amedspor,DEF,,,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105618,Yakup Gi̇Ri̇Şen,2026,TUR-1,amedspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105622,Muhammed Hasan Yıldırım,2026,TUR-1,amedspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105624,Hüseyin Ülgüt,2026,TUR-1,amedspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105629,Baran Solak,2026,TUR-1,amedspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3145223,İsmail Duyu,2026,TUR-1,amedspor,FWD,,,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-342759,Ermal Krasniqi,2026,TUR-1,amedspor,FWD,1998-09-07,28,1040,True,1,2,live,2026-12-24T18:54:05Z
+espn-345238,Ali Bülbül,2026,TUR-1,amedspor,DEF,2005-01-25,21,140,True,0,0,live,2026-12-24T18:54:05Z
+espn-345431,Cem Üstündag,2026,TUR-1,amedspor,MID,2001-01-20,25,380,True,0,0,live,2026-12-24T18:54:05Z
+espn-350957,Berk Kizildemir,2026,TUR-1,amedspor,MID,2006-12-11,20,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-356402,Gift Orban,2026,TUR-1,amedspor,FWD,2002-07-17,24,1160,True,16,4,live,2026-12-24T18:54:05Z
+espn-356967,Rayan Lutin,2026,TUR-1,amedspor,MID,2003-01-16,23,600,True,0,2,live,2026-12-24T18:54:05Z
+espn-380373,Mohamed Khalil,2026,TUR-1,amedspor,MID,2000-11-08,26,440,True,0,1,live,2026-12-24T18:54:05Z
+espn-397220,Amadou Cissé,2026,TUR-1,amedspor,DEF,2006-02-27,20,380,True,0,0,live,2026-12-24T18:54:05Z
+espn-408537,Dilhan Demir,2026,TUR-1,amedspor,FWD,2003-06-28,23,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335126,İsmail Akıncı,2026,TUR-1,amedspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5339083,Mehmet Mirsat Kılıç,2026,TUR-1,amedspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-108303,Volkan Babacan,2026,TUR-1,basaksehir,GK,1988-08-11,38,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-154647,Edin Visca,2026,TUR-1,basaksehir,MID,1990-02-17,36,220,True,2,1,live,2026-12-24T18:54:05Z
+espn-173335,Onur Bulut,2026,TUR-1,basaksehir,DEF,1994-04-16,32,360,True,1,2,live,2026-12-24T18:54:05Z
+espn-193147,Omer Sahiner,2026,TUR-1,basaksehir,MID,1992-01-02,34,640,True,0,0,live,2026-12-24T18:54:05Z
+espn-196032,Davie Selke,2026,TUR-1,basaksehir,FWD,1995-01-20,31,660,True,3,0,live,2026-12-24T18:54:05Z
+espn-212149,Olivier Kemen,2026,TUR-1,basaksehir,MID,1996-07-20,30,1280,True,0,0,live,2026-12-24T18:54:05Z
+espn-216937,Eldor Shomurodov,2026,TUR-1,basaksehir,FWD,1995-06-29,31,1280,True,9,1,live,2026-12-24T18:54:05Z
+espn-241168,Berkay Özcan,2026,TUR-1,basaksehir,MID,1998-02-15,28,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-241800,Muhammed Sengezer,2026,TUR-1,basaksehir,GK,1997-01-05,29,1170,True,0,0,live,2026-12-24T18:54:05Z
+espn-249072,Christopher Operi,2026,TUR-1,basaksehir,DEF,1997-04-29,29,400,True,1,0,live,2026-12-24T18:54:05Z
+espn-252159,Umut Bozok,2026,TUR-1,basaksehir,FWD,1996-09-19,30,380,True,1,2,live,2026-12-24T18:54:05Z
+espn-259707,Andreas Skov Olsen,2026,TUR-1,basaksehir,MID,1999-12-29,26,1280,True,3,2,live,2026-12-24T18:54:05Z
+espn-260231,Ousseynou Ba,2026,TUR-1,basaksehir,DEF,1995-11-11,31,540,True,1,0,live,2026-12-24T18:54:05Z
+espn-261505,Jerome Opoku,2026,TUR-1,basaksehir,DEF,1998-10-14,28,820,True,0,0,live,2026-12-24T18:54:05Z
+espn-262947,Yusuf Sari,2026,TUR-1,basaksehir,FWD,1998-11-20,28,200,True,0,0,live,2026-12-24T18:54:05Z
+espn-266576,Umut Günes,2026,TUR-1,basaksehir,MID,2000-03-16,26,620,True,2,0,live,2026-12-24T18:54:05Z
+espn-299391,Emin Bayram,2026,TUR-1,basaksehir,DEF,2003-04-02,23,960,True,1,0,live,2026-12-24T18:54:05Z
+espn-305571,Onur Ergün,2026,TUR-1,basaksehir,MID,1992-11-15,34,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-305864,Michal Karbownik,2026,TUR-1,basaksehir,DEF,2001-03-13,25,880,True,0,1,live,2026-12-24T18:54:05Z
+espn-306611,Ivan Brnic,2026,TUR-1,basaksehir,FWD,2001-08-23,25,800,True,0,6,live,2026-12-24T18:54:05Z
+espn-307274,Deniz Dilmen,2026,TUR-1,basaksehir,GK,2005-06-05,21,270,True,0,0,live,2026-12-24T18:54:05Z
+espn-3127846,Ege Öztürk,2026,TUR-1,basaksehir,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-317793,Abbosbek Fayzullaev,2026,TUR-1,basaksehir,MID,2003-10-03,23,460,True,1,1,live,2026-12-24T18:54:05Z
+espn-324813,Bertug Yildirim,2026,TUR-1,basaksehir,FWD,2002-07-12,24,520,True,4,0,live,2026-12-24T18:54:05Z
+espn-341702,Jakub Kaluzinski,2026,TUR-1,basaksehir,MID,2002-10-31,24,940,True,0,3,live,2026-12-24T18:54:05Z
+espn-379645,Hamza Güreler,2026,TUR-1,basaksehir,DEF,2006-04-10,20,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-387157,Saba Kharebashvili,2026,TUR-1,basaksehir,DEF,2008-09-03,18,820,True,0,2,live,2026-12-24T18:54:05Z
+espn-5334298,Ömer Doğan,2026,TUR-1,basaksehir,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335023,Yiğit Fidan,2026,TUR-1,basaksehir,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5338198,Güven Atalay,2026,TUR-1,basaksehir,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-174980,Leandro Trossard,2026,TUR-1,besiktas,FWD,1994-12-04,32,1040,True,3,5,live,2026-12-24T18:54:05Z
+espn-187638,Wilfred Ndidi,2026,TUR-1,besiktas,MID,1996-12-16,30,600,True,0,1,live,2026-12-24T18:54:05Z
+espn-205750,Alexander Nübel,2026,TUR-1,besiktas,GK,1996-09-30,30,1440,True,0,0,live,2026-12-24T18:54:05Z
+espn-216420,Amir Murillo,2026,TUR-1,besiktas,DEF,1996-02-11,30,1140,True,1,3,live,2026-12-24T18:54:05Z
+espn-217476,Václav Cerný,2026,TUR-1,besiktas,FWD,1997-10-17,29,1020,True,4,1,live,2026-12-24T18:54:05Z
+espn-220705,Milot Rashica,2026,TUR-1,besiktas,MID,1996-06-28,30,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-225563,Salih Özcan,2026,TUR-1,besiktas,MID,1998-01-11,28,1280,True,0,1,live,2026-12-24T18:54:05Z
+espn-235677,Dusan Vlahovic,2026,TUR-1,besiktas,FWD,2000-01-28,26,1060,True,15,1,live,2026-12-24T18:54:05Z
+espn-272700,Orkun Kökçü,2026,TUR-1,besiktas,MID,2000-12-29,25,960,True,2,5,live,2026-12-24T18:54:05Z
+espn-278790,Dogan Alemdar,2026,TUR-1,besiktas,GK,2002-10-29,24,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-280711,Emir Han Topcu,2026,TUR-1,besiktas,DEF,2000-10-11,26,900,True,1,0,live,2026-12-24T18:54:05Z
+espn-283682,Tiago Djaló,2026,TUR-1,besiktas,DEF,2000-04-09,26,620,True,0,0,live,2026-12-24T18:54:05Z
+espn-283691,Ridvan Yilmaz,2026,TUR-1,besiktas,DEF,2001-05-21,25,1000,True,1,1,live,2026-12-24T18:54:05Z
+espn-283930,Kartal Kayra Yilmaz,2026,TUR-1,besiktas,MID,2000-11-04,26,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-302434,Oh Hyeon-Gyu,2026,TUR-1,besiktas,FWD,2001-04-12,25,380,True,5,2,live,2026-12-24T18:54:05Z
+espn-308449,Emmanuel Agbadou,2026,TUR-1,besiktas,DEF,1997-06-17,29,1060,True,0,1,live,2026-12-24T18:54:05Z
+espn-3107403,Ozan Sevim,2026,TUR-1,besiktas,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-318534,Ernest Poku,2026,TUR-1,besiktas,FWD,2004-01-28,22,360,True,1,1,live,2026-12-24T18:54:05Z
+espn-319985,Junior Olaitan,2026,TUR-1,besiktas,MID,2002-05-09,24,1020,True,2,2,live,2026-12-24T18:54:05Z
+espn-323975,Fabio Miretti,2026,TUR-1,besiktas,MID,2003-08-03,23,280,True,3,0,live,2026-12-24T18:54:05Z
+espn-340741,Umit Akdag,2026,TUR-1,besiktas,DEF,2003-10-06,23,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-345212,Semih Kiliçsoy,2026,TUR-1,besiktas,FWD,2005-08-15,21,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-345243,Kassoum Ouattara,2026,TUR-1,besiktas,DEF,2004-10-14,22,440,True,0,1,live,2026-12-24T18:54:05Z
+espn-346213,Yasin Ozcan,2026,TUR-1,besiktas,DEF,2006-04-20,20,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-368542,Emir Yasar,2026,TUR-1,besiktas,GK,2006-01-16,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-368543,Mustafa Hekimoglu,2026,TUR-1,besiktas,FWD,2007-04-22,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-372033,Taylan Bulut,2026,TUR-1,besiktas,DEF,2006-01-19,20,220,True,0,0,live,2026-12-24T18:54:05Z
+espn-384290,Ilhan Fakili,2026,TUR-1,besiktas,FWD,2006-01-20,20,500,True,1,2,live,2026-12-24T18:54:05Z
+espn-388235,Mustafa Yortaç,2026,TUR-1,besiktas,DEF,2008-03-01,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416475,Ahmet Bircan,2026,TUR-1,besiktas,FWD,2007-01-24,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-174979,Mame Thiam,2026,TUR-1,corum,FWD,1992-10-09,34,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-191997,Marcos Felipe,2026,TUR-1,corum,GK,1996-04-13,30,1350,True,0,0,live,2026-12-24T18:54:05Z
+espn-205323,Fredy,2026,TUR-1,corum,MID,1990-03-27,36,620,True,0,2,live,2026-12-24T18:54:05Z
+espn-230757,Çaglar Söyüncü,2026,TUR-1,corum,DEF,1996-05-23,30,820,True,1,0,live,2026-12-24T18:54:05Z
+espn-231175,Atakan Akkaynak,2026,TUR-1,corum,MID,1999-01-05,27,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-237455,Ylber Ramadani,2026,TUR-1,corum,MID,1996-04-12,30,1080,True,0,0,live,2026-12-24T18:54:05Z
+espn-239706,Cengiz Ünder,2026,TUR-1,corum,FWD,1997-07-14,29,740,True,4,2,live,2026-12-24T18:54:05Z
+espn-249073,Ahmed Ildiz,2026,TUR-1,corum,MID,1996-11-28,30,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-259179,Markus Karlsbakk,2026,TUR-1,corum,MID,2000-05-07,26,460,True,1,0,live,2026-12-24T18:54:05Z
+espn-266015,Huseyin Bulut,2026,TUR-1,corum,DEF,1999-03-29,27,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-287209,Cemali Sertel,2026,TUR-1,corum,DEF,2000-01-06,26,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-292081,Berat Özdemir,2026,TUR-1,corum,MID,1998-05-23,28,460,True,0,0,live,2026-12-24T18:54:05Z
+espn-292170,Hrvoje Smolcic,2026,TUR-1,corum,DEF,2000-08-17,26,1080,True,0,1,live,2026-12-24T18:54:05Z
+espn-292231,Gokhan Sazdagi,2026,TUR-1,corum,MID,1994-09-20,32,880,True,0,2,live,2026-12-24T18:54:05Z
+espn-296471,Furkan Çetinkaya,2026,TUR-1,corum,MID,2001-01-21,25,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-298350,Alexandros Kyziridis,2026,TUR-1,corum,FWD,2000-09-16,26,1120,True,5,4,live,2026-12-24T18:54:05Z
+espn-303049,Mohammed Diomande,2026,TUR-1,corum,MID,2001-10-30,25,1140,True,1,2,live,2026-12-24T18:54:05Z
+espn-305554,Youssoufa Moukoko,2026,TUR-1,corum,FWD,2004-11-20,22,440,True,1,1,live,2026-12-24T18:54:05Z
+espn-306510,Alexandre Penetra,2026,TUR-1,corum,DEF,2001-09-09,25,920,True,0,0,live,2026-12-24T18:54:05Z
+espn-306932,Goktan Gurpuz,2026,TUR-1,corum,MID,2003-01-22,23,360,True,0,0,live,2026-12-24T18:54:05Z
+espn-308739,Serdar Saatci,2026,TUR-1,corum,DEF,2003-02-14,23,480,True,0,0,live,2026-12-24T18:54:05Z
+espn-3106689,Arda Hilmi Şengül,2026,TUR-1,corum,DEF,,,300,True,0,0,live,2026-12-24T18:54:05Z
+espn-330710,Erhan Erentürk,2026,TUR-1,corum,GK,1995-05-30,31,90,True,0,0,live,2026-12-24T18:54:05Z
+espn-335861,Andrei Borza,2026,TUR-1,corum,DEF,2005-11-12,21,1060,True,1,2,live,2026-12-24T18:54:05Z
+espn-364422,Emircan Gürlük,2026,TUR-1,corum,FWD,2003-10-15,23,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-376207,Hasanege Akdogan,2026,TUR-1,corum,FWD,2008-03-08,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-387502,Arif Simsir,2026,TUR-1,corum,GK,2005-05-31,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-414676,Ermin Mahmic,2026,TUR-1,corum,MID,2005-03-14,21,440,True,3,1,live,2026-12-24T18:54:05Z
+espn-5335141,Uthman Shına Olayanju,2026,TUR-1,corum,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335142,Nazim Hüseynov,2026,TUR-1,corum,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335143,Lamıne Bodıan,2026,TUR-1,corum,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-82009,Jesús Ramírez,2026,TUR-1,corum,FWD,1998-05-04,28,1200,True,7,1,live,2026-12-24T18:54:05Z
+espn-152836,Mustafa Yumlu,2026,TUR-1,erzurumspor,DEF,1987-09-25,39,760,True,0,1,live,2026-12-24T18:54:05Z
+espn-153939,Ertugrul Taskiran,2026,TUR-1,erzurumspor,GK,1989-11-05,37,1080,True,0,0,live,2026-12-24T18:54:05Z
+espn-160974,Martín Rodríguez,2026,TUR-1,erzurumspor,MID,1994-08-05,32,1220,True,0,0,live,2026-12-24T18:54:05Z
+espn-180758,Eren Tozlu,2026,TUR-1,erzurumspor,FWD,1990-12-27,35,1100,True,4,2,live,2026-12-24T18:54:05Z
+espn-199663,Gyrano Kerk,2026,TUR-1,erzurumspor,FWD,1995-12-02,31,460,True,0,2,live,2026-12-24T18:54:05Z
+espn-203903,Orhan Ovacikli,2026,TUR-1,erzurumspor,DEF,1988-11-23,38,1280,True,0,1,live,2026-12-24T18:54:05Z
+espn-214311,Miguel Cardoso,2026,TUR-1,erzurumspor,MID,1994-06-19,32,960,True,4,0,live,2026-12-24T18:54:05Z
+espn-257942,Nihad Mujakic,2026,TUR-1,erzurumspor,DEF,1998-04-15,28,1040,True,0,0,live,2026-12-24T18:54:05Z
+espn-266057,Elisha Owusu,2026,TUR-1,erzurumspor,MID,1997-11-07,29,1200,True,0,0,live,2026-12-24T18:54:05Z
+espn-266572,Sefa Akgün,2026,TUR-1,erzurumspor,MID,2000-06-30,26,280,True,0,0,live,2026-12-24T18:54:05Z
+espn-276264,Brandon Baiye,2026,TUR-1,erzurumspor,MID,2000-12-27,25,1280,True,0,0,live,2026-12-24T18:54:05Z
+espn-290106,Festy Ebosele,2026,TUR-1,erzurumspor,DEF,2002-08-02,24,220,True,0,0,live,2026-12-24T18:54:05Z
+espn-290282,Matija Orbanic,2026,TUR-1,erzurumspor,GK,2000-05-29,26,360,True,0,0,live,2026-12-24T18:54:05Z
+espn-305852,Guram Giorbelidze,2026,TUR-1,erzurumspor,DEF,1996-02-25,30,1120,True,1,2,live,2026-12-24T18:54:05Z
+espn-307195,Cengizhan Bayrak,2026,TUR-1,erzurumspor,DEF,1999-11-15,27,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-308726,Ibrahim Diabate,2026,TUR-1,erzurumspor,FWD,1999-11-17,27,520,True,2,0,live,2026-12-24T18:54:05Z
+espn-308833,Mustafa Fettahoglu,2026,TUR-1,erzurumspor,FWD,2001-01-02,25,580,True,0,1,live,2026-12-24T18:54:05Z
+espn-3104895,Emirhan Acar,2026,TUR-1,erzurumspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3106688,Taha İbrahim Rençber,2026,TUR-1,erzurumspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124159,Evren Çelik,2026,TUR-1,erzurumspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124161,Ömer Arda Kara,2026,TUR-1,erzurumspor,DEF,,,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124162,Yakup Kırtay,2026,TUR-1,erzurumspor,DEF,,,580,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124167,Emre Erdem,2026,TUR-1,erzurumspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124169,Mamadou Ba,2026,TUR-1,erzurumspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124170,Ali Şahin,2026,TUR-1,erzurumspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-322837,Erkan Anapa,2026,TUR-1,erzurumspor,GK,1998-01-27,28,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-334129,Lawrence Agyekum,2026,TUR-1,erzurumspor,MID,2003-11-23,23,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-346634,Nariman Akhundzade,2026,TUR-1,erzurumspor,FWD,2004-04-23,22,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-347624,Amar Gerxhaliu,2026,TUR-1,erzurumspor,DEF,2002-04-26,24,1280,True,2,0,live,2026-12-24T18:54:05Z
+espn-5335085,Almamy Traore,2026,TUR-1,erzurumspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335100,Şerefhan Sağlık,2026,TUR-1,erzurumspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5339197,Ahmet Haktan Ele,2026,TUR-1,erzurumspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-123069,Arda Yavuz,2026,TUR-1,eyupspor,DEF,2006-05-20,20,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-164414,Emre Bilgin,2026,TUR-1,eyupspor,GK,2004-02-26,22,740,True,0,0,live,2026-12-24T18:54:05Z
+espn-196296,Tashkin Ilter,2026,TUR-1,eyupspor,MID,1994-07-05,32,660,True,0,0,live,2026-12-24T18:54:05Z
+espn-214690,Bilal Boutobba,2026,TUR-1,eyupspor,FWD,1998-08-29,28,700,True,0,0,live,2026-12-24T18:54:05Z
+espn-241321,Zak Jules,2026,TUR-1,eyupspor,DEF,1997-02-07,29,1280,True,1,1,live,2026-12-24T18:54:05Z
+espn-249364,Konrad Michalak,2026,TUR-1,eyupspor,FWD,1997-09-19,29,720,True,0,0,live,2026-12-24T18:54:05Z
+espn-252293,Abdelhamid Sabiri,2026,TUR-1,eyupspor,MID,1996-11-28,30,300,True,0,1,live,2026-12-24T18:54:05Z
+espn-259114,Mete Demir,2026,TUR-1,eyupspor,FWD,1998-05-13,28,640,True,0,0,live,2026-12-24T18:54:05Z
+espn-266284,Lenny Pintor,2026,TUR-1,eyupspor,FWD,2000-08-05,26,540,True,0,0,live,2026-12-24T18:54:05Z
+espn-284718,Yusuf Barasi,2026,TUR-1,eyupspor,FWD,2003-03-31,23,740,True,1,0,live,2026-12-24T18:54:05Z
+espn-285799,Horatiu Moldovan,2026,TUR-1,eyupspor,GK,1998-01-20,28,720,True,0,0,live,2026-12-24T18:54:05Z
+espn-3127368,Musa Eren Karakaş,2026,TUR-1,eyupspor,DEF,,,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-318659,Chandrel Géraud Massanga,2026,TUR-1,eyupspor,MID,1999-08-17,27,940,True,0,0,live,2026-12-24T18:54:05Z
+espn-322822,Anil Yasar,2026,TUR-1,eyupspor,DEF,2002-07-01,24,840,True,0,0,live,2026-12-24T18:54:05Z
+espn-340085,Hamza Akman,2026,TUR-1,eyupspor,MID,2004-09-27,22,500,True,0,0,live,2026-12-24T18:54:05Z
+espn-345759,Simone Giordano,2026,TUR-1,eyupspor,DEF,2001-12-21,25,720,True,0,0,live,2026-12-24T18:54:05Z
+espn-346890,Talha Ülvan,2026,TUR-1,eyupspor,DEF,2001-04-20,25,740,True,0,0,live,2026-12-24T18:54:05Z
+espn-359150,Ahmed Abdullahi,2026,TUR-1,eyupspor,FWD,2004-06-19,22,740,True,2,0,live,2026-12-24T18:54:05Z
+espn-373611,David Costa,2026,TUR-1,eyupspor,MID,2004-01-12,22,1080,True,0,1,live,2026-12-24T18:54:05Z
+espn-378017,Charles-Andre Raux Yao,2026,TUR-1,eyupspor,MID,2001-11-15,25,1100,True,0,0,live,2026-12-24T18:54:05Z
+espn-410757,Christ Sadia,2026,TUR-1,eyupspor,MID,2007-04-11,19,440,True,0,0,live,2026-12-24T18:54:05Z
+espn-415391,Berhan Satli,2026,TUR-1,eyupspor,DEF,2006-01-14,20,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-415392,Burak Isik,2026,TUR-1,eyupspor,DEF,2008-03-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416480,Emir Yalcin,2026,TUR-1,eyupspor,FWD,2008-02-13,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416481,Ömer Ceyhan,2026,TUR-1,eyupspor,FWD,2007-08-22,19,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-416482,Kerim Yerlikaya,2026,TUR-1,eyupspor,GK,2008-06-14,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416483,Yunus Tuzluoglu,2026,TUR-1,eyupspor,DEF,2008-11-21,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416485,Levent Deniz,2026,TUR-1,eyupspor,DEF,2008-06-10,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416489,Ömer Ay,2026,TUR-1,eyupspor,MID,2008-06-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416490,Ridvan Canibek,2026,TUR-1,eyupspor,FWD,2009-06-26,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-418611,Abdou Sy,2026,TUR-1,eyupspor,MID,2007-12-15,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-418612,Diabel Ndoye,2026,TUR-1,eyupspor,DEF,2007-08-27,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-418730,Umut Keseci,2026,TUR-1,eyupspor,GK,2004-02-05,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5326778,Halil İbrahim Balta,2026,TUR-1,eyupspor,FWD,,,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335101,Ertuğrul Bedir,2026,TUR-1,eyupspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335341,Alemdar Aktaş,2026,TUR-1,eyupspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335342,Ramazan Mızrak,2026,TUR-1,eyupspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335343,Utku Deniz Düztaş,2026,TUR-1,eyupspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335344,Doğukan Üzgül,2026,TUR-1,eyupspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335345,Kaan Süslü,2026,TUR-1,eyupspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335346,Sabri Burak Bilgiç,2026,TUR-1,eyupspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335347,Alan Aktaş,2026,TUR-1,eyupspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335348,Kaan Gençoğlu,2026,TUR-1,eyupspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335349,Ahmet Mirhat Avcı,2026,TUR-1,eyupspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-124880,Mert Günok,2026,TUR-1,fenerbahce,GK,1989-03-01,37,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-139437,Romelu Lukaku,2026,TUR-1,fenerbahce,FWD,1993-05-13,33,640,True,1,3,live,2026-12-24T18:54:05Z
+espn-159248,Nathan Aké,2026,TUR-1,fenerbahce,DEF,1995-02-18,31,820,True,0,0,live,2026-12-24T18:54:05Z
+espn-173556,N'Golo Kanté,2026,TUR-1,fenerbahce,MID,1991-03-29,35,1100,True,0,0,live,2026-12-24T18:54:05Z
+espn-175195,Milan Skriniar,2026,TUR-1,fenerbahce,DEF,1995-02-11,31,1280,True,4,0,live,2026-12-24T18:54:05Z
+espn-176948,Ederson,2026,TUR-1,fenerbahce,GK,1993-08-17,33,1350,True,0,0,live,2026-12-24T18:54:05Z
+espn-195821,Marco Asensio,2026,TUR-1,fenerbahce,MID,1996-01-21,30,240,True,2,0,live,2026-12-24T18:54:05Z
+espn-211923,Irfan Can Kahveci,2026,TUR-1,fenerbahce,MID,1995-07-15,31,960,True,5,4,live,2026-12-24T18:54:05Z
+espn-222670,Nélson Semedo,2026,TUR-1,fenerbahce,DEF,1993-11-16,33,1080,True,0,0,live,2026-12-24T18:54:05Z
+espn-240209,Vedat Muriqi,2026,TUR-1,fenerbahce,FWD,1994-04-24,32,860,True,8,1,live,2026-12-24T18:54:05Z
+espn-248676,Matteo Guendouzi,2026,TUR-1,fenerbahce,MID,1999-04-14,27,1160,True,2,1,live,2026-12-24T18:54:05Z
+espn-261302,Mert Yandas,2026,TUR-1,fenerbahce,MID,1994-08-19,32,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-266002,Mert Müldür,2026,TUR-1,fenerbahce,DEF,1999-04-03,27,320,True,0,0,live,2026-12-24T18:54:05Z
+espn-275128,Tarik Cetin,2026,TUR-1,fenerbahce,GK,1997-01-08,29,90,True,0,0,live,2026-12-24T18:54:05Z
+espn-276221,Mason Greenwood,2026,TUR-1,fenerbahce,FWD,2001-10-01,25,1140,True,10,5,live,2026-12-24T18:54:05Z
+espn-290511,Munir Mercan,2026,TUR-1,fenerbahce,DEF,2000-12-10,26,620,True,0,3,live,2026-12-24T18:54:05Z
+espn-304866,Jayden Oosterwolde,2026,TUR-1,fenerbahce,DEF,2001-04-26,25,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-305629,Ismail Yüksek,2026,TUR-1,fenerbahce,MID,1999-01-26,27,620,True,0,0,live,2026-12-24T18:54:05Z
+espn-306789,Kerem Aktürkoglu,2026,TUR-1,fenerbahce,FWD,1998-10-21,28,720,True,1,5,live,2026-12-24T18:54:05Z
+espn-311984,Bartug Elmaz,2026,TUR-1,fenerbahce,MID,2003-02-19,23,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-3126788,Kuzey Sapaz,2026,TUR-1,fenerbahce,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-320982,Archie Brown,2026,TUR-1,fenerbahce,DEF,2002-05-28,24,900,True,0,3,live,2026-12-24T18:54:05Z
+espn-322813,Oguz Aydin,2026,TUR-1,fenerbahce,FWD,2000-10-27,26,1040,True,4,6,live,2026-12-24T18:54:05Z
+espn-329486,Nene Dorgeles,2026,TUR-1,fenerbahce,FWD,2002-12-23,24,220,True,1,0,live,2026-12-24T18:54:05Z
+espn-340186,Yigit Demir,2026,TUR-1,fenerbahce,DEF,2004-08-02,22,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-357205,Kojo Peprah Oppong,2026,TUR-1,fenerbahce,DEF,2004-06-04,22,420,True,0,0,live,2026-12-24T18:54:05Z
+espn-370414,Amara Diouf,2026,TUR-1,fenerbahce,FWD,2008-06-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-380332,Ognjen Mimovic,2026,TUR-1,fenerbahce,DEF,2004-08-17,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-399781,Çagri Balta,2026,TUR-1,fenerbahce,FWD,2008-05-15,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-404647,Ali Demirbilek,2026,TUR-1,fenerbahce,FWD,2009-01-05,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416476,Alaettin Ekici,2026,TUR-1,fenerbahce,FWD,2009-01-01,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-422255,Adnan Fettahoglu,2026,TUR-1,fenerbahce,MID,2009-04-20,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5339084,Ömer Yiğit Tiryakigil,2026,TUR-1,fenerbahce,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-131424,Ilkay Gündogan,2026,TUR-1,galatasaray,MID,1990-10-24,36,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-159146,Kaan Ayhan,2026,TUR-1,galatasaray,DEF,1994-11-10,32,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-181729,Mario Lemina,2026,TUR-1,galatasaray,MID,1993-09-01,33,720,True,1,0,live,2026-12-24T18:54:05Z
+espn-193149,Abdülkerim Bardakçi,2026,TUR-1,galatasaray,DEF,1994-09-07,32,980,True,2,0,live,2026-12-24T18:54:05Z
+espn-197105,Davinson Sánchez,2026,TUR-1,galatasaray,DEF,1996-06-12,30,1120,True,1,1,live,2026-12-24T18:54:05Z
+espn-202641,Leroy Sané,2026,TUR-1,galatasaray,FWD,1996-01-11,30,560,True,0,0,live,2026-12-24T18:54:05Z
+espn-212973,Lucas Torreira,2026,TUR-1,galatasaray,MID,1996-02-11,30,1200,True,3,3,live,2026-12-24T18:54:05Z
+espn-217267,Günay Güvenc,2026,TUR-1,galatasaray,GK,1991-06-25,35,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-219444,Roland Sallai,2026,TUR-1,galatasaray,FWD,1997-05-22,29,980,True,1,1,live,2026-12-24T18:54:05Z
+espn-222922,Ugurcan Çakir,2026,TUR-1,galatasaray,GK,1996-04-05,30,1350,True,0,0,live,2026-12-24T18:54:05Z
+espn-228296,Victor Osimhen,2026,TUR-1,galatasaray,FWD,1998-12-29,27,580,True,9,3,live,2026-12-24T18:54:05Z
+espn-258917,Rafael Leão,2026,TUR-1,galatasaray,FWD,1999-06-10,27,460,True,2,0,live,2026-12-24T18:54:05Z
+espn-266575,Yunus Akgün,2026,TUR-1,galatasaray,FWD,2000-07-07,26,1220,True,3,2,live,2026-12-24T18:54:05Z
+espn-268478,Gabriel Sara,2026,TUR-1,galatasaray,MID,1999-06-26,27,1100,True,3,7,live,2026-12-24T18:54:05Z
+espn-268796,Ismail Jakobs,2026,TUR-1,galatasaray,DEF,1999-08-17,27,1000,True,0,1,live,2026-12-24T18:54:05Z
+espn-286569,Wilfried Singo,2026,TUR-1,galatasaray,DEF,2000-12-25,25,420,True,0,1,live,2026-12-24T18:54:05Z
+espn-287678,Eren Elmali,2026,TUR-1,galatasaray,DEF,2000-07-07,26,720,True,1,0,live,2026-12-24T18:54:05Z
+espn-301345,Kazimcan Karatas,2026,TUR-1,galatasaray,DEF,2003-01-16,23,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-304740,El Chadaille Bitshiabu,2026,TUR-1,galatasaray,DEF,2005-05-16,21,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-309563,Lesley Ugochukwu,2026,TUR-1,galatasaray,MID,2004-03-26,22,180,True,0,0,live,2026-12-24T18:54:05Z
+espn-3102519,Yusuf Sivaslıoğlu,2026,TUR-1,galatasaray,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-322538,Baris Alper Yilmaz,2026,TUR-1,galatasaray,FWD,2000-05-23,26,1080,True,5,3,live,2026-12-24T18:54:05Z
+espn-324895,Jankat Yilmaz,2026,TUR-1,galatasaray,GK,2004-08-16,22,90,True,0,0,live,2026-12-24T18:54:05Z
+espn-346757,Eyüp Aydin,2026,TUR-1,galatasaray,MID,2004-08-02,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-350513,Deniz Gül,2026,TUR-1,galatasaray,FWD,2004-07-02,22,660,True,1,0,live,2026-12-24T18:54:05Z
+espn-355113,Alexey Batrakov,2026,TUR-1,galatasaray,MID,2005-06-09,21,940,True,3,4,live,2026-12-24T18:54:05Z
+espn-357512,Arda Ünyay,2026,TUR-1,galatasaray,DEF,2007-01-18,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-392690,Berat Lus,2026,TUR-1,galatasaray,FWD,2007-04-20,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-400113,Furkan Koçak,2026,TUR-1,galatasaray,MID,2008-03-02,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-402986,Renato Nhaga,2026,TUR-1,galatasaray,MID,2007-03-27,19,140,True,1,0,live,2026-12-24T18:54:05Z
+espn-403895,Can Güner,2026,TUR-1,galatasaray,FWD,2008-01-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-407331,Ada Yüzgec,2026,TUR-1,galatasaray,FWD,2009-04-03,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-407654,Enes Büyük,2026,TUR-1,galatasaray,GK,2006-05-08,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415122,Eyüp Karasu,2026,TUR-1,galatasaray,MID,2007-07-13,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415732,Arda Yilmaz,2026,TUR-1,galatasaray,GK,2008-02-13,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416236,Cihan Akgün,2026,TUR-1,galatasaray,DEF,2009-07-31,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-110633,Luis Pérez,2026,TUR-1,gaziantep,DEF,1995-02-04,31,920,True,0,0,live,2026-12-24T18:54:05Z
+espn-173816,Alexandru Maxim,2026,TUR-1,gaziantep,GK,2007-01-23,19,1140,True,0,2,live,2026-12-24T18:54:05Z
+espn-200981,Myenty Abena,2026,TUR-1,gaziantep,DEF,1994-12-12,32,1200,True,2,0,live,2026-12-24T18:54:05Z
+espn-216287,Juninho Bacuna,2026,TUR-1,gaziantep,MID,1997-08-07,29,480,True,0,1,live,2026-12-24T18:54:05Z
+espn-240542,Deian Sorescu,2026,TUR-1,gaziantep,DEF,1997-08-29,29,1200,True,2,1,live,2026-12-24T18:54:05Z
+espn-240580,Serdar Dursun,2026,TUR-1,gaziantep,FWD,1991-10-19,35,380,True,2,0,live,2026-12-24T18:54:05Z
+espn-257066,Ulrich Meleke,2026,TUR-1,gaziantep,MID,1999-05-24,27,900,True,0,0,live,2026-12-24T18:54:05Z
+espn-259520,Mehmet Ataberk Dadadeniz,2026,TUR-1,gaziantep,GK,1999-08-05,27,450,True,0,0,live,2026-12-24T18:54:05Z
+espn-261361,Nazim Sangaré,2026,TUR-1,gaziantep,DEF,1994-05-30,32,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-273296,Halil Dervisoglu,2026,TUR-1,gaziantep,FWD,1999-12-08,27,740,True,1,0,live,2026-12-24T18:54:05Z
+espn-281531,Drissa Camara,2026,TUR-1,gaziantep,MID,2002-02-18,24,840,True,0,1,live,2026-12-24T18:54:05Z
+espn-292078,Arda Kizildag,2026,TUR-1,gaziantep,DEF,1998-10-15,28,680,True,0,0,live,2026-12-24T18:54:05Z
+espn-296839,Fuat Bavuk,2026,TUR-1,gaziantep,FWD,2000-08-11,26,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-297299,Sontje Hansen,2026,TUR-1,gaziantep,FWD,2002-05-18,24,320,True,1,0,live,2026-12-24T18:54:05Z
+espn-308860,Mirza Cihan,2026,TUR-1,gaziantep,MID,2000-10-26,26,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-310965,Kerim Çalhanoglu,2026,TUR-1,gaziantep,DEF,2002-08-26,24,680,True,0,0,live,2026-12-24T18:54:05Z
+espn-3115974,Sabahattin Destici,2026,TUR-1,gaziantep,DEF,,,300,True,0,0,live,2026-12-24T18:54:05Z
+espn-316281,Kacper Kozlowski,2026,TUR-1,gaziantep,MID,2003-10-16,23,1140,True,2,1,live,2026-12-24T18:54:05Z
+espn-320305,Kacper Tobiasz,2026,TUR-1,gaziantep,GK,2002-11-04,24,990,True,0,0,live,2026-12-24T18:54:05Z
+espn-325025,Ogün Özçiçek,2026,TUR-1,gaziantep,MID,1999-01-24,27,520,True,0,0,live,2026-12-24T18:54:05Z
+espn-337078,Efe Sarikaya,2026,TUR-1,gaziantep,DEF,2005-11-30,21,480,True,0,0,live,2026-12-24T18:54:05Z
+espn-340239,Abakar Sylla,2026,TUR-1,gaziantep,DEF,2002-12-25,23,520,True,0,0,live,2026-12-24T18:54:05Z
+espn-354198,Trivante Stewart,2026,TUR-1,gaziantep,FWD,2000-03-22,26,520,True,0,0,live,2026-12-24T18:54:05Z
+espn-385702,Victor Gidado,2026,TUR-1,gaziantep,MID,2004-07-14,22,960,True,0,0,live,2026-12-24T18:54:05Z
+espn-397456,Mehmet Kalkan,2026,TUR-1,gaziantep,DEF,2007-06-18,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-403697,Ali Osman Kalin,2026,TUR-1,gaziantep,FWD,2008-03-23,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-404758,Ibrahim Alk&#305;S,2026,TUR-1,gaziantep,GK,2006-01-01,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-405892,Karamba Gassama,2026,TUR-1,gaziantep,MID,2005-01-02,21,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-414328,Mervan Müjdeci,2026,TUR-1,gaziantep,MID,2008-01-01,18,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-415406,Cemilhan Aslan,2026,TUR-1,gaziantep,GK,2008-05-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415407,Muhammet Akmelek,2026,TUR-1,gaziantep,FWD,2009-06-06,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5326618,Mehmet Ali Genç,2026,TUR-1,gaziantep,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5327544,Ahmet Eren Sırma,2026,TUR-1,gaziantep,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335102,Kadir Gümüş,2026,TUR-1,gaziantep,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335103,Mahmut Fırat Kıratlı,2026,TUR-1,gaziantep,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335208,Yahya Bulut Kaya,2026,TUR-1,gaziantep,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335209,Abdullah Samet Bodur,2026,TUR-1,gaziantep,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-173614,Kévin Rodrigues,2026,TUR-1,genclerbirligi,DEF,1994-03-05,32,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-183152,Salih Ucan,2026,TUR-1,genclerbirligi,MID,1994-01-06,32,540,True,1,0,live,2026-12-24T18:54:05Z
+espn-187896,Dimitrios Goutas,2026,TUR-1,genclerbirligi,DEF,1994-04-04,32,720,True,0,1,live,2026-12-24T18:54:05Z
+espn-224188,Pedro Pereira,2026,TUR-1,genclerbirligi,DEF,1998-01-22,28,820,True,0,0,live,2026-12-24T18:54:05Z
+espn-228556,Sekou Koita,2026,TUR-1,genclerbirligi,FWD,1999-11-28,27,700,True,2,1,live,2026-12-24T18:54:05Z
+espn-231367,Adama Traoré,2026,TUR-1,genclerbirligi,FWD,1995-06-05,31,1060,True,2,3,live,2026-12-24T18:54:05Z
+espn-235299,Peter Etebo,2026,TUR-1,genclerbirligi,MID,1995-11-09,31,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-240203,Gökhan Akkan,2026,TUR-1,genclerbirligi,GK,1995-01-01,31,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-241797,Irfan Can Egribayat,2026,TUR-1,genclerbirligi,GK,1998-06-30,28,1440,True,0,1,live,2026-12-24T18:54:05Z
+espn-250903,Thalisson Kelven,2026,TUR-1,genclerbirligi,DEF,1998-05-07,28,880,True,1,1,live,2026-12-24T18:54:05Z
+espn-257300,Abdurrahim Dursun,2026,TUR-1,genclerbirligi,DEF,1998-12-01,28,520,True,0,1,live,2026-12-24T18:54:05Z
+espn-275061,Ousmane Diabate,2026,TUR-1,genclerbirligi,MID,2007-09-24,19,980,True,1,1,live,2026-12-24T18:54:05Z
+espn-284592,Cheikh Niasse,2026,TUR-1,genclerbirligi,MID,2000-01-19,26,500,True,0,0,live,2026-12-24T18:54:05Z
+espn-287200,Firatacan Uzum,2026,TUR-1,genclerbirligi,DEF,1999-06-04,27,560,True,0,0,live,2026-12-24T18:54:05Z
+espn-290081,Tiago Gouveia,2026,TUR-1,genclerbirligi,FWD,2001-06-18,25,1060,True,2,1,live,2026-12-24T18:54:05Z
+espn-296162,Pedro Mendes,2026,TUR-1,genclerbirligi,FWD,1999-08-01,27,860,True,2,0,live,2026-12-24T18:54:05Z
+espn-297219,Franco Tongya,2026,TUR-1,genclerbirligi,MID,2002-03-13,24,1140,True,3,2,live,2026-12-24T18:54:05Z
+espn-3126682,Muhammet Ensar Çavuşoğlu,2026,TUR-1,genclerbirligi,DEF,,,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-3145222,Hasan Oğul,2026,TUR-1,genclerbirligi,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-322841,Ogulcan Ülgün,2026,TUR-1,genclerbirligi,MID,1998-05-11,28,1000,True,2,2,live,2026-12-24T18:54:05Z
+espn-324122,Goktug Erdem,2026,TUR-1,genclerbirligi,MID,2003-08-30,23,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-345237,Metehan Baltaci,2026,TUR-1,genclerbirligi,DEF,2002-11-03,24,800,True,0,0,live,2026-12-24T18:54:05Z
+espn-387711,Arda Çelik,2026,TUR-1,genclerbirligi,DEF,2005-03-29,21,480,True,0,0,live,2026-12-24T18:54:05Z
+espn-388090,Victor Orakpo,2026,TUR-1,genclerbirligi,FWD,2006-01-14,20,180,True,0,0,live,2026-12-24T18:54:05Z
+espn-405540,Rafael Luís,2026,TUR-1,genclerbirligi,MID,2005-02-18,21,560,True,1,0,live,2026-12-24T18:54:05Z
+espn-408770,Furkan Ayaz,2026,TUR-1,genclerbirligi,FWD,2009-10-01,17,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-409144,Berk Deniz Çukurcu,2026,TUR-1,genclerbirligi,GK,2008-01-02,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-409145,Yigit Hamza Aydar,2026,TUR-1,genclerbirligi,DEF,2008-09-20,18,340,True,0,0,live,2026-12-24T18:54:05Z
+espn-409146,Seyfi Toprak Kiskanç,2026,TUR-1,genclerbirligi,FWD,2008-03-16,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-409147,Yusuf Hasan Temel,2026,TUR-1,genclerbirligi,FWD,2008-02-01,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415388,Prince Martor,2026,TUR-1,genclerbirligi,FWD,2007-07-09,19,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-418613,Erk Aslan,2026,TUR-1,genclerbirligi,MID,2008-11-07,18,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-422219,Bilal Sari,2026,TUR-1,genclerbirligi,DEF,2008-07-09,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5334033,Emir Arslan,2026,TUR-1,genclerbirligi,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5334872,Batın Efe Sarsmaz,2026,TUR-1,genclerbirligi,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5334873,Ramazan Önder,2026,TUR-1,genclerbirligi,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335104,Ebrima Jatta,2026,TUR-1,genclerbirligi,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335105,Abdoulie Jatta,2026,TUR-1,genclerbirligi,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335106,Mahmut Ceyhun Alyurt,2026,TUR-1,genclerbirligi,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-195086,Noah Sonko Sundberg,2026,TUR-1,goztepe,DEF,1996-06-06,30,720,True,0,0,live,2026-12-24T18:54:05Z
+espn-258926,Luka Gugeshashvili,2026,TUR-1,goztepe,GK,1999-04-29,27,360,True,0,0,live,2026-12-24T18:54:05Z
+espn-266196,Mehmet Ozturk,2026,TUR-1,goztepe,GK,2005-05-09,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-271737,Efkan Bekiroglu,2026,TUR-1,goztepe,MID,1995-09-14,31,320,True,3,0,live,2026-12-24T18:54:05Z
+espn-282642,Faustino Anjorin,2026,TUR-1,goztepe,MID,2001-11-23,25,340,True,0,1,live,2026-12-24T18:54:05Z
+espn-284251,Arda Ozcimen,2026,TUR-1,goztepe,GK,2002-01-08,24,1100,True,0,0,live,2026-12-24T18:54:05Z
+espn-285141,Santos,2026,TUR-1,goztepe,DEF,1993-04-04,33,320,True,0,0,live,2026-12-24T18:54:05Z
+espn-290184,Alexis Antunes,2026,TUR-1,goztepe,MID,2000-07-31,26,940,True,1,3,live,2026-12-24T18:54:05Z
+espn-290465,Gökdeniz Bayrakdar,2026,TUR-1,goztepe,FWD,2001-11-23,25,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-297074,Juan,2026,TUR-1,goztepe,FWD,2002-03-07,24,1100,True,9,2,live,2026-12-24T18:54:05Z
+espn-303072,Rhaldney,2026,TUR-1,goztepe,MID,1998-11-20,28,1160,True,1,0,live,2026-12-24T18:54:05Z
+espn-3115665,Berke Sarıgül,2026,TUR-1,goztepe,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-319440,Malcom Bokele,2026,TUR-1,goztepe,DEF,2000-02-12,26,1200,True,0,1,live,2026-12-24T18:54:05Z
+espn-320217,Novatus Miroshi,2026,TUR-1,goztepe,DEF,2002-09-02,24,880,True,2,0,live,2026-12-24T18:54:05Z
+espn-324812,Furkan Bayir,2026,TUR-1,goztepe,DEF,2000-02-09,26,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-325022,Arda Okan Kurtulan,2026,TUR-1,goztepe,FWD,2002-11-19,24,1280,True,1,0,live,2026-12-24T18:54:05Z
+espn-330006,Sinclair Armstrong,2026,TUR-1,goztepe,FWD,2003-06-22,23,480,True,2,0,live,2026-12-24T18:54:05Z
+espn-330711,Taha Altikardes,2026,TUR-1,goztepe,DEF,2003-08-22,23,1280,True,0,0,live,2026-12-24T18:54:05Z
+espn-335913,Alex Matos,2026,TUR-1,goztepe,MID,2004-10-03,22,580,True,1,0,live,2026-12-24T18:54:05Z
+espn-355150,Richard Akonnor,2026,TUR-1,goztepe,DEF,2004-02-06,22,1140,True,0,0,live,2026-12-24T18:54:05Z
+espn-358165,Janderson,2026,TUR-1,goztepe,FWD,1999-05-06,27,800,True,0,2,live,2026-12-24T18:54:05Z
+espn-361901,André Henrique,2026,TUR-1,goztepe,FWD,2001-12-17,25,900,True,6,2,live,2026-12-24T18:54:05Z
+espn-369432,Ibrahim Sabra,2026,TUR-1,goztepe,FWD,2006-02-01,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-387299,Turaç Böke,2026,TUR-1,goztepe,FWD,1999-06-21,27,120,True,0,0,live,2026-12-24T18:54:05Z
+espn-387304,Ogün Bayrak,2026,TUR-1,goztepe,DEF,1998-10-10,28,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-387319,Ege Yildirim,2026,TUR-1,goztepe,DEF,2007-04-18,19,520,True,0,0,live,2026-12-24T18:54:05Z
+espn-414338,Nevzat Üzel,2026,TUR-1,goztepe,GK,2007-03-07,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335110,Boran Eligüzel,2026,TUR-1,goztepe,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335113,Kaan Atalay,2026,TUR-1,goztepe,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-142975,Omer Bayram,2026,TUR-1,kasimpasa,DEF,1991-07-27,35,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-154362,Kamil Ahmet Corekci,2026,TUR-1,kasimpasa,DEF,1992-02-01,34,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-159052,Cláudio Winck,2026,TUR-1,kasimpasa,DEF,1994-04-15,32,1200,True,3,3,live,2026-12-24T18:54:05Z
+espn-178360,Andreas Gianniotis,2026,TUR-1,kasimpasa,GK,1992-12-18,34,1350,True,0,0,live,2026-12-24T18:54:05Z
+espn-188053,Kerem Demirbay,2026,TUR-1,kasimpasa,MID,1993-07-03,33,1040,True,0,2,live,2026-12-24T18:54:05Z
+espn-191946,Haris Hajradinovic,2026,TUR-1,kasimpasa,MID,1994-02-18,32,720,True,2,4,live,2026-12-24T18:54:05Z
+espn-219463,Fousseni Diabate,2026,TUR-1,kasimpasa,FWD,1995-10-18,31,180,True,1,0,live,2026-12-24T18:54:05Z
+espn-266003,Guven Yalcin,2026,TUR-1,kasimpasa,FWD,1999-01-18,27,660,True,2,0,live,2026-12-24T18:54:05Z
+espn-273170,Mortadha Ben Ouanes,2026,TUR-1,kasimpasa,MID,1994-07-02,32,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-276799,Ali Yavuz Kol,2026,TUR-1,kasimpasa,FWD,2001-01-29,25,860,True,0,1,live,2026-12-24T18:54:05Z
+espn-282674,Kevin Mouanga,2026,TUR-1,kasimpasa,DEF,2000-07-24,26,260,True,0,0,live,2026-12-24T18:54:05Z
+espn-288482,Adrian Benedyczak,2026,TUR-1,kasimpasa,FWD,2000-11-24,26,1280,True,9,2,live,2026-12-24T18:54:05Z
+espn-298404,Andri Fannar Baldursson,2026,TUR-1,kasimpasa,MID,2002-01-10,24,840,True,0,0,live,2026-12-24T18:54:05Z
+espn-307848,Matei Ilie,2026,TUR-1,kasimpasa,DEF,2002-12-11,24,1280,True,0,0,live,2026-12-24T18:54:05Z
+espn-3105801,Ahmet Kaan Öztürk,2026,TUR-1,kasimpasa,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3114977,Emi̇Rhan Boz,2026,TUR-1,kasimpasa,MID,,,200,True,0,0,live,2026-12-24T18:54:05Z
+espn-3114978,Mecit Sercan Deniz,2026,TUR-1,kasimpasa,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3124930,Muhammed Emin Bektaş,2026,TUR-1,kasimpasa,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3127715,Ahmet Salih Arıcı,2026,TUR-1,kasimpasa,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-317718,Jesurun Rak-Sakyi,2026,TUR-1,kasimpasa,FWD,2002-10-05,24,760,True,1,2,live,2026-12-24T18:54:05Z
+espn-323039,Godfried Frimpong,2026,TUR-1,kasimpasa,DEF,1999-04-21,27,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-324810,Atakan Mujde,2026,TUR-1,kasimpasa,MID,2003-10-25,23,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-364830,Marcus Rafferty,2026,TUR-1,kasimpasa,MID,2004-10-01,22,520,True,1,1,live,2026-12-24T18:54:05Z
+espn-366757,Ali Yanar,2026,TUR-1,kasimpasa,GK,1998-05-15,28,90,True,0,0,live,2026-12-24T18:54:05Z
+espn-367548,Emirhan Yi&#287;It,2026,TUR-1,kasimpasa,FWD,2006-04-30,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-369974,Ayberk Karapo,2026,TUR-1,kasimpasa,DEF,2004-07-21,22,1020,True,0,0,live,2026-12-24T18:54:05Z
+espn-372924,Sinan Alkas,2026,TUR-1,kasimpasa,FWD,2006-11-07,20,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-378208,Thiemoko Diarra,2026,TUR-1,kasimpasa,FWD,2003-04-19,23,400,True,1,1,live,2026-12-24T18:54:05Z
+espn-378253,Elson Mendes Da Silva,2026,TUR-1,kasimpasa,MID,2005-09-18,21,1080,True,1,1,live,2026-12-24T18:54:05Z
+espn-388677,Yaman Suakar,2026,TUR-1,kasimpasa,MID,2009-02-25,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-389319,Sant Kazanci,2026,TUR-1,kasimpasa,GK,2008-12-18,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-389320,Aegean Albayrak,2026,TUR-1,kasimpasa,GK,2007-08-20,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-396866,Bahtiyar Aras Ozden,2026,TUR-1,kasimpasa,MID,2008-10-28,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-406539,Jakob Jessen,2026,TUR-1,kasimpasa,DEF,2004-03-05,22,560,True,0,0,live,2026-12-24T18:54:05Z
+espn-410358,Adem Arous,2026,TUR-1,kasimpasa,DEF,2004-07-17,22,940,True,2,1,live,2026-12-24T18:54:05Z
+espn-418731,Ahmet Taha Dagbasi,2026,TUR-1,kasimpasa,DEF,2005-04-01,21,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335114,Mehmet Burak Reçber,2026,TUR-1,kasimpasa,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335115,Siaka Adama Diomande,2026,TUR-1,kasimpasa,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335116,Robert Atsup,2026,TUR-1,kasimpasa,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335117,Ali Berr Durmuş,2026,TUR-1,kasimpasa,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335118,Mehmet Efe Türkoğlu,2026,TUR-1,kasimpasa,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335331,Hüsnü Burak Albayrak,2026,TUR-1,kasimpasa,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-142521,Daniel Agyei,2026,TUR-1,kocaelispor,FWD,1997-06-01,29,860,True,3,0,live,2026-12-24T18:54:05Z
+espn-154532,Massadio Haidara,2026,TUR-1,kocaelispor,DEF,1992-12-02,34,480,True,1,0,live,2026-12-24T18:54:05Z
+espn-182097,Bruno Petkovic,2026,TUR-1,kocaelispor,FWD,1994-09-16,32,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-187744,Onurcan Piri,2026,TUR-1,kocaelispor,GK,1994-09-28,32,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-223325,Florian Ayé,2026,TUR-1,kocaelispor,FWD,1997-01-19,29,800,True,3,1,live,2026-12-24T18:54:05Z
+espn-246924,Anfernee Dijksteel,2026,TUR-1,kocaelispor,DEF,1996-10-27,30,1200,True,0,1,live,2026-12-24T18:54:05Z
+espn-256895,Rigoberto Rivas,2026,TUR-1,kocaelispor,FWD,1998-07-31,28,760,True,0,2,live,2026-12-24T18:54:05Z
+espn-261307,Tayfur Bingöl,2026,TUR-1,kocaelispor,DEF,1993-01-11,33,540,True,0,0,live,2026-12-24T18:54:05Z
+espn-269467,Makana Baku,2026,TUR-1,kocaelispor,MID,1998-04-08,28,980,True,2,0,live,2026-12-24T18:54:05Z
+espn-272027,Show,2026,TUR-1,kocaelispor,MID,1999-03-06,27,880,True,1,1,live,2026-12-24T18:54:05Z
+espn-287207,Metehan Altunbas,2026,TUR-1,kocaelispor,FWD,2003-01-07,23,500,True,2,0,live,2026-12-24T18:54:05Z
+espn-290462,Onur Öztonga,2026,TUR-1,kocaelispor,DEF,2000-01-06,26,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-292252,Berkan Kutlu,2026,TUR-1,kocaelispor,MID,1998-01-25,28,1280,True,6,4,live,2026-12-24T18:54:05Z
+espn-295169,Ugur Kaan Yildiz,2026,TUR-1,kocaelispor,DEF,2002-08-06,24,1100,True,0,1,live,2026-12-24T18:54:05Z
+espn-295863,Tobias Gulliksen,2026,TUR-1,kocaelispor,MID,2003-07-09,23,280,True,1,0,live,2026-12-24T18:54:05Z
+espn-310848,Emir Ortakaya,2026,TUR-1,kocaelispor,DEF,2004-06-22,22,740,True,0,0,live,2026-12-24T18:54:05Z
+espn-3127489,Talha Polat,2026,TUR-1,kocaelispor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-324323,Matej Maglica,2026,TUR-1,kocaelispor,DEF,1998-09-25,28,700,True,2,0,live,2026-12-24T18:54:05Z
+espn-324657,Tanguy Zoukrou,2026,TUR-1,kocaelispor,DEF,2003-05-07,23,420,True,0,0,live,2026-12-24T18:54:05Z
+espn-365331,Mahamadou Susoho,2026,TUR-1,kocaelispor,MID,2005-01-20,21,1060,True,0,0,live,2026-12-24T18:54:05Z
+espn-384295,Gonçalo Santos Sousa,2026,TUR-1,kocaelispor,FWD,2006-06-30,20,1140,True,0,2,live,2026-12-24T18:54:05Z
+espn-406835,Muharrem Cinan,2026,TUR-1,kocaelispor,DEF,1998-05-13,28,260,True,0,0,live,2026-12-24T18:54:05Z
+espn-406842,Bedirhan Yildiz,2026,TUR-1,kocaelispor,FWD,2005-01-30,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-406849,Ege Bilim,2026,TUR-1,kocaelispor,MID,2006-04-14,20,80,True,0,0,live,2026-12-24T18:54:05Z
+espn-408090,Serhat Öztasdelen,2026,TUR-1,kocaelispor,GK,2004-12-09,22,1440,True,0,0,live,2026-12-24T18:54:05Z
+espn-415162,Haydar Karatas,2026,TUR-1,kocaelispor,MID,2007-03-13,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-415387,Hulisi Destici,2026,TUR-1,kocaelispor,MID,2008-08-06,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-419590,Deniz Ceylan,2026,TUR-1,kocaelispor,DEF,2008-10-29,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-419831,Arda Özyar,2026,TUR-1,kocaelispor,FWD,2007-04-16,19,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-5325903,Fati̇Hhan Demi̇R,2026,TUR-1,kocaelispor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-165892,Arthur Masuaku,2026,TUR-1,konyaspor,DEF,1993-11-07,33,1080,True,0,1,live,2026-12-24T18:54:05Z
+espn-177065,Deniz Turuc,2026,TUR-1,konyaspor,FWD,1993-01-29,33,1140,True,1,5,live,2026-12-24T18:54:05Z
+espn-206999,Jean-Luc Dompé,2026,TUR-1,konyaspor,FWD,1995-08-12,31,560,True,1,1,live,2026-12-24T18:54:05Z
+espn-218104,Enis Bardhi,2026,TUR-1,konyaspor,MID,1995-07-02,31,340,True,0,0,live,2026-12-24T18:54:05Z
+espn-218616,Ahmet Oguz,2026,TUR-1,konyaspor,DEF,1993-01-16,33,400,True,0,0,live,2026-12-24T18:54:05Z
+espn-222395,Marko Jevtovic,2026,TUR-1,konyaspor,MID,1993-07-24,33,900,True,1,0,live,2026-12-24T18:54:05Z
+espn-229690,Yhoan Andzouana,2026,TUR-1,konyaspor,DEF,1996-12-13,30,680,True,0,1,live,2026-12-24T18:54:05Z
+espn-233720,Chidozie Awaziem,2026,TUR-1,konyaspor,DEF,1997-01-01,29,600,True,2,0,live,2026-12-24T18:54:05Z
+espn-238896,Diogo Gonçalves,2026,TUR-1,konyaspor,MID,1997-02-06,29,800,True,0,1,live,2026-12-24T18:54:05Z
+espn-243816,Mostafa Mohamed,2026,TUR-1,konyaspor,FWD,1997-11-28,29,300,True,1,0,live,2026-12-24T18:54:05Z
+espn-273223,Jackson Muleka,2026,TUR-1,konyaspor,FWD,1999-10-04,27,1220,True,2,0,live,2026-12-24T18:54:05Z
+espn-274270,Adil Demirbag,2026,TUR-1,konyaspor,DEF,1997-12-10,29,560,True,0,0,live,2026-12-24T18:54:05Z
+espn-275956,Bahadir Han Güngördü,2026,TUR-1,konyaspor,GK,1996-01-16,30,1170,True,0,0,live,2026-12-24T18:54:05Z
+espn-277382,Ugurcan Yazgili,2026,TUR-1,konyaspor,DEF,1999-04-09,27,1000,True,0,0,live,2026-12-24T18:54:05Z
+espn-287077,Ebrima Colley,2026,TUR-1,konyaspor,FWD,2000-02-01,26,500,True,1,0,live,2026-12-24T18:54:05Z
+espn-296563,Melih Ibrahimoglu,2026,TUR-1,konyaspor,MID,2000-07-17,26,1200,True,1,0,live,2026-12-24T18:54:05Z
+espn-3143889,Alpha Kabinet Fofana,2026,TUR-1,konyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143890,Ayberk Bayramoğlu,2026,TUR-1,konyaspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143891,Ramazan Özkan,2026,TUR-1,konyaspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-317076,Enis Destan,2026,TUR-1,konyaspor,FWD,2002-06-15,24,560,True,1,0,live,2026-12-24T18:54:05Z
+espn-324814,Rayyan Baniya,2026,TUR-1,konyaspor,DEF,1999-02-18,27,920,True,0,0,live,2026-12-24T18:54:05Z
+espn-355367,Arif Bosluk,2026,TUR-1,konyaspor,DEF,2003-06-06,23,260,True,0,0,live,2026-12-24T18:54:05Z
+espn-356185,Deniz Ertas,2026,TUR-1,konyaspor,GK,2005-03-20,21,310,True,0,0,live,2026-12-24T18:54:05Z
+espn-365038,Emir Bars,2026,TUR-1,konyaspor,FWD,2005-04-11,21,240,True,1,1,live,2026-12-24T18:54:05Z
+espn-371495,Da Mata,2026,TUR-1,konyaspor,DEF,2006-03-13,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-392695,Egemen Aydin,2026,TUR-1,konyaspor,GK,2007-05-12,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-395436,Efe Seçil,2026,TUR-1,konyaspor,MID,2009-01-25,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-396075,Rajmund Tóth,2026,TUR-1,konyaspor,MID,2004-04-09,22,960,True,1,0,live,2026-12-24T18:54:05Z
+espn-404753,Emir Gündogdu,2026,TUR-1,konyaspor,GK,2009-10-16,17,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-406834,Mücahit Ibrahimoglu,2026,TUR-1,konyaspor,MID,2005-03-09,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-418703,Ata Yanik,2026,TUR-1,konyaspor,DEF,2009-05-15,17,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-419550,Omer Çobanoglu,2026,TUR-1,konyaspor,MID,2007-07-04,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-419894,Muhammed Var,2026,TUR-1,konyaspor,FWD,2008-01-31,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-419896,Eren Dogan,2026,TUR-1,konyaspor,MID,2008-11-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-419897,Tuncay Elgün,2026,TUR-1,konyaspor,FWD,2007-03-02,19,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-174010,Ali Sowe,2026,TUR-1,rizespor,FWD,1994-06-14,32,1020,True,6,0,live,2026-12-24T18:54:05Z
+espn-218618,Taylan Antalyali,2026,TUR-1,rizespor,MID,1995-01-08,31,1160,True,0,0,live,2026-12-24T18:54:05Z
+espn-226180,Qazim Laçi,2026,TUR-1,rizespor,MID,1996-01-19,30,1120,True,4,2,live,2026-12-24T18:54:05Z
+espn-228546,Moussa Diakité,2026,TUR-1,rizespor,MID,2003-11-04,23,460,True,0,0,live,2026-12-24T18:54:05Z
+espn-245506,Tayyib Talha Sanuc,2026,TUR-1,rizespor,DEF,1999-12-17,27,260,True,1,0,live,2026-12-24T18:54:05Z
+espn-260782,Attila Mocsi,2026,TUR-1,rizespor,DEF,2000-05-29,26,880,True,0,0,live,2026-12-24T18:54:05Z
+espn-261595,Yahia Fofana,2026,TUR-1,rizespor,GK,2000-08-21,26,990,True,0,1,live,2026-12-24T18:54:05Z
+espn-266162,Modibo Sagnan,2026,TUR-1,rizespor,DEF,1999-04-14,27,920,True,0,0,live,2026-12-24T18:54:05Z
+espn-266562,Ahmed Kutucu,2026,TUR-1,rizespor,FWD,2000-03-01,26,820,True,0,0,live,2026-12-24T18:54:05Z
+espn-267008,Valentin Mihaila,2026,TUR-1,rizespor,FWD,2000-02-02,26,240,True,0,0,live,2026-12-24T18:54:05Z
+espn-286948,Gennaro Borrelli,2026,TUR-1,rizespor,FWD,2000-03-10,26,400,True,5,0,live,2026-12-24T18:54:05Z
+espn-291634,Dal Varesanovic,2026,TUR-1,rizespor,MID,2001-05-23,25,240,True,0,0,live,2026-12-24T18:54:05Z
+espn-292144,Zafer Görgen,2026,TUR-1,rizespor,GK,2000-06-21,26,450,True,0,0,live,2026-12-24T18:54:05Z
+espn-299572,Ibrahim Olawoyin,2026,TUR-1,rizespor,FWD,1997-12-01,29,1220,True,1,3,live,2026-12-24T18:54:05Z
+espn-303122,Khusniddin Alikulov,2026,TUR-1,rizespor,DEF,1999-04-04,27,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-303790,Can Bozdogan,2026,TUR-1,rizespor,MID,2001-04-05,25,60,True,0,1,live,2026-12-24T18:54:05Z
+espn-306808,Mithat Pala,2026,TUR-1,rizespor,MID,2000-08-15,26,1280,True,0,2,live,2026-12-24T18:54:05Z
+espn-3126864,Umut Erdem,2026,TUR-1,rizespor,DEF,,,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-3127782,Mustafa Coşkun Tosun,2026,TUR-1,rizespor,FWD,,,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-3128768,Hasan Yağız Döne,2026,TUR-1,rizespor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-328463,Adedire Mebude,2026,TUR-1,rizespor,FWD,2004-05-28,22,980,True,0,3,live,2026-12-24T18:54:05Z
+espn-365404,Emrecan Bulut,2026,TUR-1,rizespor,FWD,2002-11-26,24,740,True,4,3,live,2026-12-24T18:54:05Z
+espn-365752,Emirhan Yilmaz,2026,TUR-1,rizespor,MID,2004-04-22,22,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-367665,Taha Sahin,2026,TUR-1,rizespor,DEF,2000-10-22,26,160,True,0,0,live,2026-12-24T18:54:05Z
+espn-373422,Siaka Bakayoko,2026,TUR-1,rizespor,DEF,2005-05-26,21,760,True,0,0,live,2026-12-24T18:54:05Z
+espn-375314,Iustin Doicaru,2026,TUR-1,rizespor,FWD,2007-02-07,19,280,True,1,1,live,2026-12-24T18:54:05Z
+espn-388794,Zakaria Ariss,2026,TUR-1,rizespor,DEF,2004-06-17,22,1140,True,0,0,live,2026-12-24T18:54:05Z
+espn-400055,Efe Dogan,2026,TUR-1,rizespor,GK,2004-08-20,22,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-410908,Bayram Capoglu,2026,TUR-1,rizespor,MID,2008-07-28,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-413227,Emir Coban,2026,TUR-1,rizespor,MID,2008-05-01,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-413228,Yakup Ayan,2026,TUR-1,rizespor,MID,2008-04-23,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335088,Ahmet Efe Atalay,2026,TUR-1,rizespor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335089,Yunus Emre Kolay,2026,TUR-1,rizespor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335194,Berkay Kuk,2026,TUR-1,rizespor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5338402,Mustafa Arat,2026,TUR-1,rizespor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-217643,Okan Kocuk,2026,TUR-1,samsunspor,GK,1995-07-27,31,900,True,0,0,live,2026-12-24T18:54:05Z
+espn-252392,Elliot Watt,2026,TUR-1,samsunspor,MID,2000-03-11,26,1040,True,0,0,live,2026-12-24T18:54:05Z
+espn-261298,Emre Kilinc,2026,TUR-1,samsunspor,MID,1994-08-23,32,740,True,1,2,live,2026-12-24T18:54:05Z
+espn-267519,Mohamed Bayo,2026,TUR-1,samsunspor,FWD,1998-06-04,28,900,True,5,1,live,2026-12-24T18:54:05Z
+espn-272734,Celil Yuksel,2026,TUR-1,samsunspor,MID,1998-01-01,28,640,True,1,0,live,2026-12-24T18:54:05Z
+espn-273301,Fatih Kaya,2026,TUR-1,samsunspor,FWD,1999-11-13,27,260,True,1,1,live,2026-12-24T18:54:05Z
+espn-277119,Strahinja Erakovic,2026,TUR-1,samsunspor,DEF,2001-01-22,25,840,True,0,0,live,2026-12-24T18:54:05Z
+espn-277435,Yalcin Kayan,2026,TUR-1,samsunspor,MID,1999-01-30,27,600,True,0,0,live,2026-12-24T18:54:05Z
+espn-282774,Bilal Biyazit,2026,TUR-1,samsunspor,GK,1999-04-08,27,540,True,0,0,live,2026-12-24T18:54:05Z
+espn-283431,Elayis Tavsan,2026,TUR-1,samsunspor,FWD,2001-04-30,25,140,True,1,0,live,2026-12-24T18:54:05Z
+espn-290726,Tanguy Coulibaly,2026,TUR-1,samsunspor,FWD,2001-02-18,25,820,True,4,4,live,2026-12-24T18:54:05Z
+espn-305194,Logi Tomasson,2026,TUR-1,samsunspor,DEF,2000-09-13,26,1280,True,2,1,live,2026-12-24T18:54:05Z
+espn-307519,Afonso Sousa,2026,TUR-1,samsunspor,MID,2000-05-03,26,620,True,1,1,live,2026-12-24T18:54:05Z
+espn-311429,Samed Onur,2026,TUR-1,samsunspor,MID,2002-07-15,24,760,True,0,0,live,2026-12-24T18:54:05Z
+espn-323272,Josafat Mendes,2026,TUR-1,samsunspor,DEF,2002-12-31,23,1120,True,1,2,live,2026-12-24T18:54:05Z
+espn-338308,Yunus Emre Çift,2026,TUR-1,samsunspor,DEF,2003-09-01,23,300,True,0,0,live,2026-12-24T18:54:05Z
+espn-345372,Kouadou Assoumou,2026,TUR-1,samsunspor,FWD,2002-10-17,24,80,True,0,1,live,2026-12-24T18:54:05Z
+espn-345934,Gabriele Guarino,2026,TUR-1,samsunspor,DEF,2004-04-14,22,680,True,0,0,live,2026-12-24T18:54:05Z
+espn-364674,Igor Drapinski,2026,TUR-1,samsunspor,DEF,2004-05-31,22,660,True,0,0,live,2026-12-24T18:54:05Z
+espn-365745,Bedirhan Çetin,2026,TUR-1,samsunspor,DEF,2006-06-29,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-365761,Enes Albak,2026,TUR-1,samsunspor,DEF,2005-05-16,21,20,True,0,0,live,2026-12-24T18:54:05Z
+espn-377770,Haluk Tan,2026,TUR-1,samsunspor,DEF,2005-04-27,21,240,True,0,0,live,2026-12-24T18:54:05Z
+espn-387789,Antoine Sekongo,2026,TUR-1,samsunspor,MID,2004-06-13,22,920,True,2,2,live,2026-12-24T18:54:05Z
+espn-397294,Efe Töruz,2026,TUR-1,samsunspor,GK,2006-09-08,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-399469,Oskar Øhlenschlaeger,2026,TUR-1,samsunspor,FWD,2004-04-19,22,300,True,0,0,live,2026-12-24T18:54:05Z
+espn-408771,Efe Üstün,2026,TUR-1,samsunspor,GK,2008-05-07,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-416478,Muhammet Akyüz,2026,TUR-1,samsunspor,MID,2008-12-19,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-417378,Saikuba Jarju,2026,TUR-1,samsunspor,FWD,2007-12-09,19,540,True,0,2,live,2026-12-24T18:54:05Z
+espn-5327548,Yusufefe Yurtsever,2026,TUR-1,samsunspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335132,Daniel Mbaïtoloum,2026,TUR-1,samsunspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335133,Ahmet Enes Özer,2026,TUR-1,samsunspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335134,Timur Bülbül,2026,TUR-1,samsunspor,GK,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335135,Emir Işık,2026,TUR-1,samsunspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335136,Berk Metin Erdoğan,2026,TUR-1,samsunspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335274,Yener Ege Öztop,2026,TUR-1,samsunspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5335275,Ayaz Kurtuluş,2026,TUR-1,samsunspor,MID,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-150541,Stefan Savic,2026,TUR-1,trabzonspor,MID,1991-01-08,35,1200,True,1,0,live,2026-12-24T18:54:05Z
+espn-169512,Okay Yokuslu,2026,TUR-1,trabzonspor,MID,1994-03-09,32,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-173896,Mohamed Salah,2026,TUR-1,trabzonspor,FWD,1992-06-15,34,1220,True,11,4,live,2026-12-24T18:54:05Z
+espn-176287,Fabinho,2026,TUR-1,trabzonspor,MID,1993-10-23,33,1040,True,0,0,live,2026-12-24T18:54:05Z
+espn-177084,Ozan Tufan,2026,TUR-1,trabzonspor,MID,1995-03-23,31,860,True,2,3,live,2026-12-24T18:54:05Z
+espn-208789,Ruslan Malinovskyi,2026,TUR-1,trabzonspor,MID,1993-05-04,33,220,True,0,0,live,2026-12-24T18:54:05Z
+espn-215340,André Onana,2026,TUR-1,trabzonspor,GK,1996-04-02,30,1440,True,0,0,live,2026-12-24T18:54:05Z
+espn-221738,Paul Onuachu,2026,TUR-1,trabzonspor,FWD,1994-05-28,32,880,True,3,1,live,2026-12-24T18:54:05Z
+espn-224357,Mehmet Umut Nayir,2026,TUR-1,trabzonspor,FWD,1993-06-28,33,60,True,0,0,live,2026-12-24T18:54:05Z
+espn-265917,Batista Mendy,2026,TUR-1,trabzonspor,MID,2000-01-12,26,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-270325,Mustafa Eskihellac,2026,TUR-1,trabzonspor,DEF,1997-05-05,29,840,True,0,2,live,2026-12-24T18:54:05Z
+espn-301348,Cenk Özkacar,2026,TUR-1,trabzonspor,DEF,2000-10-06,26,260,True,0,0,live,2026-12-24T18:54:05Z
+espn-303000,Aral Simsir,2026,TUR-1,trabzonspor,MID,2002-06-19,24,680,True,1,1,live,2026-12-24T18:54:05Z
+espn-304683,Benjamin Bouchouari,2026,TUR-1,trabzonspor,MID,2001-11-13,25,100,True,0,0,live,2026-12-24T18:54:05Z
+espn-305542,Ernest Muçi,2026,TUR-1,trabzonspor,MID,2001-03-19,25,1120,True,4,6,live,2026-12-24T18:54:05Z
+espn-305565,Melih Kabasakal,2026,TUR-1,trabzonspor,MID,1996-02-18,30,680,True,1,0,live,2026-12-24T18:54:05Z
+espn-31006,Ahmet Yildirim,2026,TUR-1,trabzonspor,GK,2006-11-01,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3112088,Mustafa Kuzey Akçay,2026,TUR-1,trabzonspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143989,Murat Mert Lakot,2026,TUR-1,trabzonspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143990,Alperen Çakıroğlu,2026,TUR-1,trabzonspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143991,Esad Turan Uzun,2026,TUR-1,trabzonspor,DEF,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-3143993,Ahmet Cemi̇L Güren,2026,TUR-1,trabzonspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-315227,Tim Jabol-Folcarelli,2026,TUR-1,trabzonspor,MID,1999-12-06,27,200,True,0,0,live,2026-12-24T18:54:05Z
+espn-321113,Cihan Canak,2026,TUR-1,trabzonspor,FWD,2005-01-24,21,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-322807,Samet Akaydin,2026,TUR-1,trabzonspor,DEF,1994-03-13,32,40,True,0,0,live,2026-12-24T18:54:05Z
+espn-323056,Metehan Mimaroglu,2026,TUR-1,trabzonspor,FWD,1994-07-07,32,160,True,0,1,live,2026-12-24T18:54:05Z
+espn-326671,Arsenii Batahov,2026,TUR-1,trabzonspor,DEF,2002-03-05,24,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-332394,Sidny Lopes Cabral,2026,TUR-1,trabzonspor,DEF,2002-09-18,24,860,True,0,0,live,2026-12-24T18:54:05Z
+espn-364585,Franculino Djú,2026,TUR-1,trabzonspor,FWD,2004-06-28,22,380,True,4,2,live,2026-12-24T18:54:05Z
+espn-365027,Onuralp Çevikkan,2026,TUR-1,trabzonspor,GK,2006-01-02,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-365810,Wagner Pina,2026,TUR-1,trabzonspor,DEF,2002-11-03,24,1140,True,1,3,live,2026-12-24T18:54:05Z
+espn-391744,Chibuike Nwaiwu,2026,TUR-1,trabzonspor,DEF,2003-07-23,23,1200,True,1,1,live,2026-12-24T18:54:05Z
+espn-403175,Yigithan Çubukcu,2026,TUR-1,trabzonspor,MID,2008-09-09,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-403336,Erol Çolak,2026,TUR-1,trabzonspor,GK,2006-01-02,20,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-410523,Ali Habesoglu,2026,TUR-1,trabzonspor,FWD,2004-07-29,22,200,True,1,0,live,2026-12-24T18:54:05Z
+espn-410817,Noah Saviolo,2026,TUR-1,trabzonspor,FWD,2004-03-07,22,820,True,2,2,live,2026-12-24T18:54:05Z
+espn-417813,Oguzhan Ertem,2026,TUR-1,trabzonspor,MID,2008-08-01,18,0,True,0,0,live,2026-12-24T18:54:05Z
+espn-5325770,Hakan Yılmaz,2026,TUR-1,trabzonspor,FWD,,,0,True,0,0,live,2026-12-24T18:54:05Z
