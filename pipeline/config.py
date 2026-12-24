@@ -39,17 +39,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.942),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.757),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.755),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.86),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.705),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.041),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.471),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.633),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.521),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.625),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.555),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.555),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.66),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.538),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.194),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.47),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.588),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.59),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 0.753, split_after=33),
+           386_480_000, 1.182, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -215,16 +215,31 @@ ATTACK_SPLIT = {"GK": 0.0, "CB": 0.10, "LB": 0.30, "RB": 0.30, "DM": 0.30, "CM":
                 "LW": 0.85, "RW": 0.85, "ST": 0.95}
 
 # --- Piyasa değeri ---
-# değer = VALUE_BASE_EUR * exp((player_elo - 1700) / VALUE_ELO_SCALE) * yaş * mevki * süre
-#         * çok yönlülük * UEFA * ligin market_factor'ı; eşiğin üstü sıkıştırılır
+# değer = VALUE_BASE_EUR * exp((değer Elo'su - 1700) / VALUE_ELO_SCALE) * üst kuyruk * yaş * mevki * süre
+#         * çok yönlülük * UEFA * hücum/yaş primi * ligin market_factor'ı; eşiğin üstü sıkıştırılır.
+# Değer Elo'su, player_elo'ya parlak oyuncunun lig ve süre kaybının bir kısmını geri ekler. Katsayılar,
+# Aralık 2026 Transfermarkt değerlerine (dünya ilk 100, Süper Lig ilk 10, Süper Lig kadroları) göre seçildi.
 VALUE_BASE_ELO = 1700.0
 VALUE_BASE_EUR = 42_000_000
-VALUE_ELO_SCALE = 150.0
-VALUE_KNEE_EUR = 70_000_000
-VALUE_KNEE_POWER = 0.75
+VALUE_ELO_SCALE = 110.0
+VALUE_KNEE_EUR = 60_000_000
+VALUE_KNEE_POWER = 0.40
+# Parlaklık (0-1): mevki ortalamasının üstündeki skor ve savunma katkısı / bu kadar Elo
+VALUE_TALENT_ELO = 120.0
+# En güçlü ligle ortalama Elo farkının parlak oyuncuya geri verilen payı; ikincisi düzenli UEFA oynayana eklenir
+VALUE_LEAGUE_RELIEF, VALUE_LEAGUE_RELIEF_UEFA = 0.05, 0.10
+# Parlak oyuncunun eksik süresinden kaybettiği Elo'nun geri verilen payı; süre payı buradan yüksekse kayıp yoktur
+VALUE_ABSENCE_RELIEF, VALUE_ABSENCE_SHARE = 0.35, 0.75
+# Mevkisinin ilk %5'ine ve %1'ine giren oyuncuda her 100 Elo için ek üstel artış; 27 yaştan sonra azalır
+VALUE_TAIL = ((0.95, 0.25), (0.99, 0.25))
+VALUE_TAIL_AGES = (27, 31)                    # ilk yaşa kadar tam, ikincide sıfır
+VALUE_ATTACK_POSITIONS = ("ST", "LW", "RW", "AM")
+VALUE_ATTACK_PREMIUM = 0.20                   # parlaklığı tam olan genç hücumcuya
+VALUE_ATTACK_AGES = (17, 20, 27, 30)          # 20-27 arasında tam, iki yanda sıfıra iner
 VALUE_POSITION = {"GK": 0.65, "CB": 0.95, "LB": 0.85, "RB": 0.85, "DM": 1.0, "CM": 1.05, "AM": 1.1,
                   "LW": 1.15, "RW": 1.15, "ST": 1.15}
-VALUE_MIN_MINUTES_FACTOR = 0.20
+VALUE_MIN_MINUTES_FACTOR = 0.10
+VALUE_FULL_SHARE = 0.50                       # süre çarpanı bu payda 1.0'a ulaşır
 VERSATILITY_PREMIUM = (0.0, 0.03, 0.05)  # 0, 1 ve 2 yan mevki
 UEFA_FULL_MINUTES = 540                  # son 365 günde bu kadar UEFA dakikası primin tamamını getirir
 NEUTRAL_AGE = 25                         # doğum tarihi bilinmeyen oyuncu

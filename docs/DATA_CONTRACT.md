@@ -204,7 +204,12 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
 
 `impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Değer eksi olabilir: yedeği o an daha formdadır.
 
-`market_value_eur` = Elo × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × ligin piyasa çarpanı.
+`market_value_eur` = Elo × üst kuyruk × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı.
+
+- **Elo:** değer Elo ile üstel artar. Mevkisinin ortalamasından belirgin biçimde iyi üreten oyuncuda ("parlak"), liginin en güçlü ligden zayıflığının %5'i, düzenli UEFA maçı oynuyorsa %15'e kadarı geri verilir; az süre almasının Elo'suna etkisi de kısmen geri eklenir. Bu düzeltmeler yalnızca değerlemededir, `player_elo` değişmez.
+- **Üst kuyruk:** mevkisinin ilk %5'ine ve ilk %1'ine giren oyuncuda artış her eşikte dikleşir. 27 yaşından sonra azalır, 31'de biter.
+- **Hücum/yaş primi:** 20-27 yaşındaki parlak `ST`, `LW`, `RW` ve `AM` oyuncusunda en çok %20.
+- 60 milyon euronun üstü sıkıştırılır, lig toplamları Transfermarkt'ın Eylül 2026 toplamlarına ayarlanır.
 
 ```json schema=league
 {

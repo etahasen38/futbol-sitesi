@@ -60,7 +60,7 @@ export function SiteFooter({ lastUpdated }: { lastUpdated?: string }) {
             </section>
             <section>
               <h3>Piyasa değeri</h3>
-              <p>Oyuncu Elo'su, takıma etki, yaş, mevki ve ligin düzeyinden tahmin edilir. Ölçek, liglerin Eylül 2026'daki Transfermarkt toplam değerlerine göre ayarlanmıştır; tek tek oyuncu değerleri oradan alınmaz ve gerçek bonservis bedelinden belirgin biçimde sapabilir. Yaşı bilinmeyen oyuncu 25 yaşında sayılır. Grafiklerdeki geçmiş, bugünkü modelle geriye dönük hesaplanır; o gün yayımlanmış değerler değildir.</p>
+              <p>Oyuncu Elo'su, yaş, mevki, oynanan süre ve ligin düzeyinden tahmin edilir. Mevkisinin en iyilerinde değer giderek hızlanarak artar; 20-27 yaşındaki üretken hücumculara prim eklenir; zayıf ligde parlayan oyuncu liginin düzeyinden daha az etkilenir. Ölçek, Transfermarkt'ın 2026'daki lig, kadro ve oyuncu değerlerine bakılarak ayarlanmıştır; tek tek oyuncu değerleri oradan alınmaz ve gerçek bonservis bedelinden belirgin biçimde sapabilir. Yaşı bilinmeyen oyuncu 25 yaşında sayılır. Grafiklerdeki geçmiş, bugünkü modelle geriye dönük hesaplanır; o gün yayımlanmış değerler değildir.</p>
             </section>
             <section>
               <h3>Lig olasılıkları ve simülatör</h3>

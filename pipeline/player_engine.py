@@ -44,6 +44,10 @@ def age_factor(age) -> np.ndarray:
     return np.select([age < 24, age <= 27, age <= 29], [young, 1.0, late], old)
 
 
+def ramp(age, *points: float, values: tuple[float, ...]) -> np.ndarray:
+    return np.interp(np.where(np.isnan(age), config.NEUTRAL_AGE, age), points, values)
+
+
 def slot_position(formation: str, place: int) -> str | None:
     """Dizilişteki yer -> mevki; yedekten giren (place=0) için None."""
     slots = config.FORMATION_SLOTS.get(formation)
@@ -187,6 +191,7 @@ class PlayerModel:
         usual = r[r["season"] == config.CURRENT_SEASON].dropna(subset=["position"])
         count = usual.groupby(["team_id", "position"]).size() / usual.groupby("team_id")["event_id"].nunique()
         self.slots = {k: max(1, round(v)) for k, v in count.items()}
+        self._tail: pd.DataFrame | None = None
 
     def _team_total(self, code, day):
         return self.team_cum[np.searchsorted(self.team_key, code * DAY_BASE + day, side="right")]
@@ -226,28 +231,58 @@ class PlayerModel:
         attack = (total["contribution"] + k * rate) / (nineties + k) - rate
         defense = (total["expected"] - total["conceded"]) / (total["expected"] + config.DEFENSE_PRIOR_GOALS)
         level = base + config.TEAM_WEIGHT * (elo - base)
-        player_elo = level + config.ROLE_WEIGHT * (share - 0.5) + soft_cap(
-            config.ATTACK_WEIGHT * attack + config.DEFENSE_WEIGHT * defense
-            * p["primary"].map(config.DEFENSE_SHARE).to_numpy(), config.PERFORMANCE_CAP)
+        performance = soft_cap(config.ATTACK_WEIGHT * attack + config.DEFENSE_WEIGHT * defense
+                               * p["primary"].map(config.DEFENSE_SHARE).to_numpy(), config.PERFORMANCE_CAP)
+        player_elo = level + config.ROLE_WEIGHT * (share - 0.5) + performance
 
         year_ago = np.maximum(np.searchsorted(self.row_key, self.pid * DAY_BASE + day - 365, side="right"), self.first)
         uefa = np.where(last > year_ago, self.cum["uefa"][last] - self.cum["uefa"][year_ago], 0)
         uefa_minutes = np.where(last > year_ago, self.cum["uefa_minutes"][last] - self.cum["uefa_minutes"][year_ago], 0)
         out = pd.DataFrame({
             "seen": seen, "share": share, "minutes": total["minutes"], "team_elo": elo, "level": level,
-            "league": league, "player_elo": player_elo,
+            "league": league, "league_gap": now.max() - base, "performance": performance, "player_elo": player_elo,
             "uefa_factor": 1 + uefa / np.maximum(uefa_minutes, config.UEFA_FULL_MINUTES)}, index=p.index)
         out["raw_value"] = self._raw_value(out, day)
         factor = out["league"].map({c: lg.market_factor for c, lg in config.LEAGUES.items()})
         out["market_value_eur"] = finish_value(out["raw_value"] * factor)
         return out
 
+    @staticmethod
+    def _talent(s: pd.DataFrame) -> pd.Series:
+        return (s["performance"] / config.VALUE_TALENT_ELO).clip(0, 1)
+
+    def _value_elo(self, s: pd.DataFrame) -> pd.Series:
+        """Değerlemede kullanılan Elo: parlak oyuncuyu zayıf lig ve kaçan maçlar tam olarak aşağı çekmez."""
+        cup_share = (s["uefa_factor"] - 1) / max(c.value_factor - 1 for c in config.CUPS.values())
+        league = s["league_gap"] * (config.VALUE_LEAGUE_RELIEF + config.VALUE_LEAGUE_RELIEF_UEFA * cup_share)
+        absence = config.ROLE_WEIGHT * (config.VALUE_ABSENCE_SHARE - s["share"]).clip(lower=0)
+        return s["player_elo"] + self._talent(s) * (league + config.VALUE_ABSENCE_RELIEF * absence)
+
+    def _tail_factor(self, value_elo: pd.Series, s: pd.DataFrame, age: np.ndarray, day: int) -> pd.Series:
+        """Mevkisinin en iyilerinde değeri üstel olarak açar. Eşikler bugünkü dağılımdan gelir ve bütün geçmişte
+        aynıdır; yoksa grafikler dağılımla birlikte oynardı."""
+        primary = self.players["primary"]
+        if self._tail is None:
+            if day != self.today:
+                self.snapshot(self.today)
+            else:
+                groups = value_elo[s["seen"]].groupby(primary[s["seen"]])
+                self._tail = pd.DataFrame({q: groups.quantile(q) for q, _ in config.VALUE_TAIL})
+        extra = sum(slope * (value_elo - primary.map(self._tail[q])).clip(lower=0) / 100
+                    for q, slope in config.VALUE_TAIL)
+        return np.exp(extra.fillna(0) * ramp(age, *config.VALUE_TAIL_AGES, values=(1, 0)))
+
     def _raw_value(self, s: pd.DataFrame, day: int) -> pd.Series:
         p, low = self.players, config.VALUE_MIN_MINUTES_FACTOR
+        age, value_elo = (day - self.birth_day) / 365.25, self._value_elo(s)
+        attacker = p["primary"].isin(config.VALUE_ATTACK_POSITIONS)
+        premium = 1 + (config.VALUE_ATTACK_PREMIUM * attacker * self._talent(s)
+                       * ramp(age, *config.VALUE_ATTACK_AGES, values=(0, 1, 1, 0)))
         versatility = 1 + p["secondary"].map(len).map(dict(enumerate(config.VERSATILITY_PREMIUM)))
-        return (config.VALUE_BASE_EUR * np.exp((s["player_elo"] - config.VALUE_BASE_ELO) / config.VALUE_ELO_SCALE)
-                * age_factor((day - self.birth_day) / 365.25) * p["primary"].map(config.VALUE_POSITION)
-                * (low + (1 - low) * s["share"]) * versatility * s["uefa_factor"])
+        return (config.VALUE_BASE_EUR * np.exp((value_elo - config.VALUE_BASE_ELO) / config.VALUE_ELO_SCALE)
+                * self._tail_factor(value_elo, s, age, day) * premium
+                * age_factor(age) * p["primary"].map(config.VALUE_POSITION)
+                * (low + (1 - low) * (s["share"] / config.VALUE_FULL_SHARE).clip(upper=1)) * versatility * s["uefa_factor"])
 
     # --- Mevki bazlı yedek ve impact_elo ---
 

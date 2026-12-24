@@ -272,6 +272,43 @@ def test_scorer_is_rated_higher_and_ages_matter():
     assert p.at[310, "market_value_eur"] < p.at[210, "market_value_eur"]
 
 
+def value_parts(model, **changes):
+    """Bugünkü durumun `changes` ile değiştirilmiş kopyasındaki ham değerler, oyuncu numarasına göre."""
+    s = model.snapshot(model.today).assign(**changes)
+    return pd.Series(model._raw_value(s, model.today).to_numpy(), index=model.pid)
+
+
+def test_top_of_a_position_grows_faster_than_exponential():
+    model = make_model()
+    model.snapshot(model.today)
+    model._tail.loc["ST"] = [1600.0, 1700.0]
+    value = [value_parts(model, player_elo=e, performance=0.0)[109] for e in (1400, 1500, 1600, 1700, 1800)]
+    steps = np.diff(np.log(value))
+    assert steps[0] == pytest.approx(steps[1]) and steps[1] < steps[2] < steps[3]
+
+
+def test_league_and_absence_hold_back_talent_less():
+    model = make_model()
+    model.snapshot(model.today)
+    model._tail[:] = 9999.0
+    def ratio(talent, **change):
+        return (value_parts(model, performance=talent, **change) / value_parts(model, performance=talent))[109]
+    assert ratio(0.0, league_gap=300.0) == pytest.approx(1)
+    assert ratio(120.0, league_gap=300.0, uefa_factor=1.0) > 1
+    # UEFA'da oynayan, primin kendisi dışında da lig farkını daha çok kapatır
+    assert ratio(120.0, league_gap=300.0, uefa_factor=1.1) > 1.1 * ratio(120.0, league_gap=300.0, uefa_factor=1.0)
+    assert ratio(120.0, share=0.45) > ratio(0.0, share=0.45)
+
+
+def test_young_productive_attacker_premium():
+    model = make_model(births={109: "2002-06-01", 209: "1996-01-01", 104: "2002-06-01"})
+    model.snapshot(model.today)
+    model._tail[:] = 9999.0
+    gain = (value_parts(model, performance=120.0, league_gap=0.0, share=0.9)
+            / value_parts(model, performance=0.0, league_gap=0.0, share=0.9))
+    assert gain[109] == pytest.approx(1.2) and gain[209] == pytest.approx(1) and gain[104] == pytest.approx(1)
+
+
 def test_versatility_and_uefa_premiums():
     model = make_model()
     base = model.snapshot(model.today)["raw_value"].to_numpy()

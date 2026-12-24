@@ -16,7 +16,7 @@ from elo_engine import expected_score, run_pool
 from fetch_history import load_matches
 
 LEAGUES = list(config.LEAGUES)
-# Transfermarkt Süper Lig kadro değerleri (milyon euro, 21 Aralık 2026). Ayarda kullanılmadı, yalnızca denetim.
+# Transfermarkt Süper Lig kadro değerleri (milyon euro, 21 Aralık 2026). Değer katsayıları seçilirken de bunlara bakıldı.
 SQUAD_VALUES = {"galatasaray": 364.5, "besiktas": 260.9, "fenerbahce": 250.6, "trabzonspor": 183.2, "goztepe": 67.2,
                 "basaksehir": 64.4, "corum": 54.5, "samsunspor": 48.7, "rizespor": 45.8, "kasimpasa": 45.7,
                 "amedspor": 41.9, "konyaspor": 32.4, "alanyaspor": 32.1, "kocaelispor": 30.5,
@@ -135,15 +135,13 @@ def test_attack_and_defense_impact(players):
 
 
 def test_value_bands(players):
-    """Hedef bantlar: PL süperstarı 140-180, elit PL oyuncusu 55-100, Süper Lig yıldızı 20-45 milyon euro."""
-    for code in ("ENG-1", "TUR-1"):
+    """Hedef: Avrupa'nın en iyi 100 oyuncusu 50-190, Süper Lig yıldızları 35-80 milyon euro."""
+    for code in ("ENG-1", "ESP-1", "TUR-1"):
         show(f"{code} değer ilk 10", players[players["league"] == code].nlargest(10, "value_m")[
             ["name", "team_id", "primary_position", "age", "player_elo", "value_m"]])
-    pl = players[players["league"] == "ENG-1"].nlargest(40, "value_m")["value_m"].to_numpy()
-    sl = players[players["league"] == "TUR-1"].nlargest(3, "value_m")["value_m"]
-    assert 130 <= pl[0] <= 185 and (pl > 115).sum() <= 3
-    assert 45 <= pl[-1] and pl[10] <= 100
-    assert sl.between(20, 45).all()
+    top = players.nlargest(100, "value_m")["value_m"].to_numpy()
+    assert 130 <= top[0] <= 190 and 80 <= top[19] <= 115 and 50 <= top[-1] <= 75
+    assert players[players["league"] == "TUR-1"].nlargest(3, "value_m")["value_m"].between(35, 80).all()
 
 
 @pytest.mark.parametrize("league", LEAGUES)
@@ -159,6 +157,8 @@ def test_squad_values_track_transfermarkt(players):
     show("Süper Lig kadro değeri (milyon euro)", pd.DataFrame(
         {"takım": model.index, "model": model.round(1).values, "transfermarkt": real.values}))
     assert np.corrcoef(np.log(model), np.log(real))[0, 1] > 0.75
+    big = real[real > 150].index
+    assert (model[big] / real[big]).between(0.65, 1.4).all()
 
 
 def test_recent_matches_are_consistent(players):
