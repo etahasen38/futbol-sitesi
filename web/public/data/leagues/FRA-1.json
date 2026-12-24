@@ -3,7 +3,7 @@
 "name":"Ligue 1",
 "country":"France",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"paris-saint-germain","played":14,"won":11,"drawn":2,"lost":1,"goals_for":31,"goals_against":12,"goal_difference":19,"points":35,"expected_points":82.3,"title_prob":0.9968,"top4_prob":1.0,"relegation_prob":0.0},
 {"position":2,"team_id":"marseille","played":14,"won":9,"drawn":0,"lost":5,"goals_for":29,"goals_against":18,"goal_difference":11,"points":27,"expected_points":61.4,"title_prob":0.0026,"top4_prob":0.803,"relegation_prob":0.0},

@@ -25,7 +25,7 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401878084,2026,UEL-Q,second-round,2026-07-30T17:00:00Z,fc-midtjylland,besiktas,FINISHED,0,2,False,False,False,
 401896230,2026,UEL-Q,second-round,2026-07-30T17:00:00Z,pafos,hajduk-split,FINISHED,4,0,False,True,False,
 401896228,2026,UEL-Q,second-round,2026-07-30T17:45:00Z,paok,dynamo-kyiv,FINISHED,2,0,False,False,False,
-401896227,2026,UEL-Q,second-round,2026-07-30T18:00:00Z,cska-sofia,fk-qarabag,FINISHED,0,0,False,True,False,
+401896227,2026,UEL-Q,second-round,2026-07-30T18:00:00Z,cska-sofia,fk-qarabag,FINISHED,0,0,False,True,False,home
 401878082,2026,UEL-Q,second-round,2026-07-30T18:30:00Z,anderlecht,hammarby-if,FINISHED,3,1,False,False,False,
 401892169,2026,UEL-Q,second-round,2026-07-30T18:30:00Z,ferencvaros,fc-twente,FINISHED,2,2,False,False,False,
 401878083,2026,UEL-Q,second-round,2026-07-30T19:00:00Z,benfica,st-gallen,FINISHED,5,0,False,False,False,

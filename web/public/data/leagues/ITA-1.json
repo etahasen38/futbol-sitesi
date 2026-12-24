@@ -3,7 +3,7 @@
 "name":"Serie A",
 "country":"Italy",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"lazio","played":16,"won":13,"drawn":3,"lost":0,"goals_for":40,"goals_against":15,"goal_difference":25,"points":42,"expected_points":82.9,"title_prob":0.3599,"top4_prob":0.9367,"relegation_prob":0.0},
 {"position":2,"team_id":"internazionale","played":16,"won":11,"drawn":4,"lost":1,"goals_for":48,"goals_against":25,"goal_difference":23,"points":37,"expected_points":83.8,"title_prob":0.4461,"top4_prob":0.9597,"relegation_prob":0.0},

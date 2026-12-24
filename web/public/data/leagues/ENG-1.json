@@ -3,7 +3,7 @@
 "name":"Premier League",
 "country":"England",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"arsenal","played":16,"won":11,"drawn":4,"lost":1,"goals_for":28,"goals_against":14,"goal_difference":14,"points":37,"expected_points":83.8,"title_prob":0.8852,"top4_prob":0.9985,"relegation_prob":0.0},
 {"position":2,"team_id":"man-city","played":16,"won":9,"drawn":4,"lost":3,"goals_for":32,"goals_against":21,"goal_difference":11,"points":31,"expected_points":71.9,"title_prob":0.0702,"top4_prob":0.8637,"relegation_prob":0.0},

@@ -3,7 +3,7 @@
 "name":"Bundesliga",
 "country":"Germany",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"bayer-leverkusen","played":14,"won":10,"drawn":1,"lost":3,"goals_for":36,"goals_against":20,"goal_difference":16,"points":31,"expected_points":69.2,"title_prob":0.1679,"top4_prob":0.9278,"relegation_prob":0.0},
 {"position":2,"team_id":"sc-freiburg","played":14,"won":9,"drawn":3,"lost":2,"goals_for":30,"goals_against":15,"goal_difference":15,"points":30,"expected_points":63.2,"title_prob":0.0241,"top4_prob":0.6396,"relegation_prob":0.0},

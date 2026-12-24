@@ -44,12 +44,12 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401891534,2026,UCL-Q,second-round,2026-07-28T15:00:00Z,kups-kuopio,sabah-fk,FINISHED,0,2,False,False,False,
 401891562,2026,UCL-Q,second-round,2026-07-28T16:00:00Z,lincoln-red-imps,mjallby-aif,FINISHED,0,0,False,False,False,
 401877835,2026,UCL-Q,second-round,2026-07-28T18:00:00Z,dinamo-zagreb,fc-thun,FINISHED,3,2,False,True,False,
-401891861,2026,UCL-Q,second-round,2026-07-28T18:15:00Z,nk-celje,egnatia,FINISHED,2,2,False,True,False,
+401891861,2026,UCL-Q,second-round,2026-07-28T18:15:00Z,nk-celje,egnatia,FINISHED,2,2,False,True,False,home
 401877765,2026,UCL-Q,second-round,2026-07-28T18:45:00Z,heart-of-midlothian,sk-sturm-graz,FINISHED,0,2,False,False,False,
 401891668,2026,UCL-Q,second-round,2026-07-28T19:00:00Z,shamrock-rovers,ararat-armenia,FINISHED,2,1,False,False,False,
-401891862,2026,UCL-Q,second-round,2026-07-29T15:00:00Z,kairat-almaty,omonia-nicosia,FINISHED,1,0,False,True,False,
+401891862,2026,UCL-Q,second-round,2026-07-29T15:00:00Z,kairat-almaty,omonia-nicosia,FINISHED,1,0,False,True,False,home
 401891844,2026,UCL-Q,second-round,2026-07-29T16:00:00Z,kauno-zalgiris,ki-klaksvik,FINISHED,1,0,False,False,False,
-401877766,2026,UCL-Q,second-round,2026-07-29T17:00:00Z,lech-poznan,agf,FINISHED,1,4,False,True,False,
+401877766,2026,UCL-Q,second-round,2026-07-29T17:00:00Z,lech-poznan,agf,FINISHED,1,4,False,True,False,away
 401891533,2026,UCL-Q,second-round,2026-07-29T17:30:00Z,hapoel-beer,vikingur-reykjavik,FINISHED,2,0,False,False,False,
 401891787,2026,UCL-Q,second-round,2026-07-29T17:30:00Z,universitatea-craiova,levski-sofia,FINISHED,2,2,False,False,False,
 401877767,2026,UCL-Q,second-round,2026-07-29T18:00:00Z,gornik-zabrze,fenerbahce,FINISHED,1,1,False,False,False,

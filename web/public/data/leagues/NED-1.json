@@ -3,7 +3,7 @@
 "name":"Eredivisie",
 "country":"Netherlands",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"psv-eindhoven","played":17,"won":13,"drawn":2,"lost":2,"goals_for":55,"goals_against":18,"goal_difference":37,"points":41,"expected_points":82.0,"title_prob":0.9303,"top4_prob":1.0,"relegation_prob":0.0},
 {"position":2,"team_id":"ajax-amsterdam","played":17,"won":10,"drawn":6,"lost":1,"goals_for":42,"goals_against":17,"goal_difference":25,"points":36,"expected_points":70.8,"title_prob":0.0405,"top4_prob":0.9659,"relegation_prob":0.0},

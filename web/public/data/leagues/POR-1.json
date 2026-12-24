@@ -3,7 +3,7 @@
 "name":"Liga Portugal",
 "country":"Portugal",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"fc-porto","played":15,"won":14,"drawn":1,"lost":0,"goals_for":38,"goals_against":12,"goal_difference":26,"points":43,"expected_points":86.7,"title_prob":0.6701,"top4_prob":1.0,"relegation_prob":0.0},
 {"position":2,"team_id":"benfica","played":15,"won":13,"drawn":1,"lost":1,"goals_for":46,"goals_against":14,"goal_difference":32,"points":40,"expected_points":83.6,"title_prob":0.3118,"top4_prob":1.0,"relegation_prob":0.0},

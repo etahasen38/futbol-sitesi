@@ -3,7 +3,7 @@
 "name":"La Liga",
 "country":"Spain",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"barcelona","played":18,"won":17,"drawn":0,"lost":1,"goals_for":71,"goals_against":18,"goal_difference":53,"points":51,"expected_points":101.7,"title_prob":0.9495,"top4_prob":1.0,"relegation_prob":0.0},
 {"position":2,"team_id":"real-madrid","played":18,"won":14,"drawn":1,"lost":3,"goals_for":47,"goals_against":14,"goal_difference":33,"points":43,"expected_points":90.7,"title_prob":0.0504,"top4_prob":0.9999,"relegation_prob":0.0},

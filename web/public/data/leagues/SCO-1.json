@@ -3,7 +3,7 @@
 "name":"Scottish Premiership",
 "country":"Scotland",
 "season":2026,
-"last_updated":"2026-12-24T23:35:42Z",
+"last_updated":"2026-12-24T23:41:36Z",
 "standings":[
 {"position":1,"team_id":"rangers","played":18,"won":14,"drawn":3,"lost":1,"goals_for":37,"goals_against":15,"goal_difference":22,"points":45,"expected_points":86.4,"title_prob":0.5331,"top4_prob":1.0,"relegation_prob":0.0},
 {"position":2,"team_id":"celtic","played":18,"won":14,"drawn":1,"lost":3,"goals_for":44,"goals_against":16,"goal_difference":28,"points":43,"expected_points":85.1,"title_prob":0.442,"top4_prob":1.0,"relegation_prob":0.0},
