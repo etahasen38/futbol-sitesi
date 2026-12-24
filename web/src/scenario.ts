@@ -1,6 +1,6 @@
 import type { Index, League } from './data'
 import { signed } from './format'
-import { squadChanges, type Change, type Modifications, type SimResult, type TeamResult } from './sim/engine'
+import { squadChanges, type Change, type Modifications, type SimResult, type Squad, type TeamResult } from './sim/engine'
 import type { Player } from './types'
 
 export const NO_CHANGES: Modifications = { removedPlayerIds: [], transferredPlayers: [] }
@@ -33,7 +33,7 @@ export interface TeamSummary {
   change: Change
 }
 
-export function summarize(mods: Modifications, players: Player[], index: Index): TeamSummary[] {
+export function summarize(mods: Modifications, players: Player[], index: Index, squads: Squad[]): TeamSummary[] {
   const byId = new Map(players.map((p) => [p.id, p]))
   const moves = new Map<string, string[]>()
   const add = (team: string, text: string) => moves.set(team, [...(moves.get(team) ?? []), text])
@@ -43,9 +43,9 @@ export function summarize(mods: Modifications, players: Player[], index: Index):
     add(p.team_id, `−${p.name}`)
     add(toTeamId, `+${p.name}`)
   }
-  const changes = squadChanges(players, mods)
+  const changes = squadChanges(players, mods, squads)
   return [...moves].map(([teamId, list]) => ({
-    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), change: changes.get(teamId)!,
+    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), change: changes.get(teamId)!.change,
   }))
 }
 

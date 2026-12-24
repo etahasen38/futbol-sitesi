@@ -13,6 +13,7 @@ LINEUPS_DIR = CACHE_DIR / "lineups"    # {yarışma}/{yıl-ay}.csv
 TEAMS_CSV = CACHE_DIR / "teams.csv"
 PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
+NATIONAL_DIR = CACHE_DIR / "national"  # matches/{takvim yılı}.csv, teams.csv, squads.csv
 INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller; sarı kartlar 2026/27'den başlar
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
@@ -152,6 +153,43 @@ SIMULATION_SEED = 2026
 # Federasyonun sildiği puanlar elle girilir: {"takim-kimligi": 3}
 POINT_DEDUCTIONS: dict[str, int] = {}
 
+# --- UEFA turnuvaları ---
+# On lig dışındaki takımların lig verisi olmadığı için goller yalnızca Elo'dan bulunur:
+# hücum = exp(UEFA_ELO_TO_GOALS * (Elo - turnuva ortalaması)), savunma = 1 / hücum. Katsayı ve eşit güçteki iki
+# takımın ev ve deplasman golü, 2024/25'ten beri oynanan 1.355 UEFA maçından Poisson regresyonuyla kestirildi.
+UEFA_ELO_TO_GOALS = 0.0019
+UEFA_GOALS = {"UCL": (1.85, 1.40), "UEL": (1.55, 1.21), "UECL": (1.53, 1.05)}
+UEFA_TEAMS, UEFA_TOP8, UEFA_PLAYOFF = 36, 8, 24   # ilk 8 son 16'ya, 9-24 play-off'a kalır
+UEFA_LEAGUE_STAGE = "league-phase"
+UEFA_KNOCKOUTS = ("knockout-round-playoffs", "round-of-16", "quarterfinals", "semifinals", "final")
+EXTRA_TIME_SHARE = 1 / 3         # uzatmada beklenen gol, 90 dakikanınkinin bu kadarı
+
+# --- Milli takımlar ---
+# Kulüp Elo'sundan ayrı bir ölçektir: ilk yılların sonuçlarından kestirilir, UEFA ülkelerinin ortalaması sabitlenir.
+NATIONAL_YEARS = 5               # bu kadar yıl önceki 1 Ocak'tan bugüne
+NATIONAL_CALIBRATION_YEARS = 2
+NATIONAL_ANCHOR = ("UEFA", 1600.0)
+NATIONAL_PRIOR_SD = 300.0        # ülkelerin kendi konfederasyonlarının ortalamasından sapması
+NATIONAL_K_BASE = 16.0           # 2024-2026 milli maçlarındaki tahmin hatasına göre seçildi
+# ESPN kodu: (K çarpanı, konfederasyon; belirsizse None, final turnuvası mı)
+NATIONAL_COMPETITIONS: dict[str, tuple[float, str | None, bool]] = {
+    "fifa.world": (3.0, None, True), "fifa.wcq.ply": (2.0, None, True), "global.finalissima": (2.0, None, True),
+    "uefa.euro": (2.5, None, True), "conmebol.america": (2.5, None, True), "caf.nations": (2.5, None, True),
+    "afc.asian.cup": (2.5, None, True), "concacaf.gold": (2.5, None, True),
+    "uefa.nations": (2.0, "UEFA", False), "uefa.euroq": (2.0, "UEFA", False), "fifa.worldq.uefa": (2.0, "UEFA", False),
+    "fifa.worldq.conmebol": (2.0, "CONMEBOL", False),
+    "caf.nations_qual": (2.0, "CAF", False), "fifa.worldq.caf": (2.0, "CAF", False),
+    "fifa.worldq.afc": (2.0, "AFC", False), "afc.cupq": (2.0, "AFC", False),
+    "concacaf.nations.league": (2.0, "CONCACAF", False), "fifa.worldq.concacaf": (2.0, "CONCACAF", False),
+    "fifa.worldq.ofc": (2.0, "OFC", False), "fifa.friendly": (1.0, None, False)}
+NATIONAL_TOP = 80
+# Son kadro sırayla buralarda aranır; ilk dolu olan kullanılır.
+NATIONAL_ROSTERS = ("fifa.friendly", "uefa.nations", "concacaf.nations.league", "fifa.world")
+NATIONAL_SQUAD_SIZE = 26
+NATIONAL_SQUAD_MIN = {"GK": 3, "CB": 4, **dict.fromkeys(("LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"), 2)}
+NATIONAL_SLOTS = {"CB": 2}       # 4-2-3-1; yazılmayan mevkilerde bir kişi
+NATIONAL_SECONDARY_PENALTY = 25.0  # yan mevkisinde oynayan milli oyuncunun Elo kaybı
+
 # --- Mevkiler ---
 POSITIONS = ("GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST")
 # ESPN'in dizilişteki 1-11 yer numarası -> mevki. Aynı dizilişte aynı numara hep aynı yerdir.
@@ -207,6 +245,7 @@ PERFORMANCE_CAP = 220.0   # skor + savunma katkısının yumuşak sınırı
 # --- impact_elo ---
 # impact = süre payı * (player_elo - yedeğin Elo'su) * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT, sonra sınır
 SECONDARY_BACKUP_WEIGHT = 0.85   # yan mevkisi uyan yedeğin, yedek tabanının üstündeki Elo'su bu oranda sayılır
+NO_BACKUP_PENALTY = 15.0         # mevkide yedek yoksa (ya da daha kötüyse) yerine sıradan yedekten bu kadar zayıf biri oynar
 IMPACT_PRIOR_MINUTES = 600
 IMPACT_WEIGHT = 0.5
 IMPACT_LEVEL_SCALE = 400.0       # seviye = exp((takım Elo'su - 1700) / 400)
@@ -215,6 +254,15 @@ IMPACT_MIN, IMPACT_MAX = -15.0, 45.0
 # impact_elo'nun hücuma giden payı; kalanı savunmaya gider.
 ATTACK_SPLIT = {"GK": 0.0, "CB": 0.10, "LB": 0.30, "RB": 0.30, "DM": 0.30, "CM": 0.50, "AM": 0.80,
                 "LW": 0.85, "RW": 0.85, "ST": 0.95}
+
+# --- Mevki gücü (positional_strength) ---
+# ham = STARTER_WEIGHT * ilk 11'dekilerin ortalama Elo'su + kalanı * sıradaki yedeğin Elo'su
+# skor = 50 + (ham - POSITION_SCORE_ELO) / POSITION_SCORE_STEP, 0-100 arasında. Ölçek sabittir: on ligde bir mevkinin
+# asıl oyuncuları ortalama 1555, en iyileri 1950 Elo'dadır. web/src/sim/strength.ts aynı sayıları kullanır.
+STARTER_WEIGHT = 0.80
+POSITION_SCORE_ELO, POSITION_SCORE_STEP = 1560.0, 8.0
+POSITION_LINES = {"GK": ("GK",), "DEF": ("CB", "LB", "RB"), "MID": ("DM", "CM", "AM"), "ATT": ("LW", "RW", "ST")}
+DEPTH_RESERVES = 6               # What-If için mevki başına yazılan en çok yedek
 
 # --- Dış ligden gelen oyuncular (is_external_uefa) ---
 # Cache'te ilk kez kapsam dışı bir takımın UEFA maçında görünen oyuncunun lig geçmişi bilinmez. Kapsamdaki

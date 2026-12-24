@@ -16,7 +16,7 @@ def sandbox(tmp_path, monkeypatch):
     league = config.League("T1", "TUR-1", "Test Lig", "Türkiye", "tur.1", 2, 0, "head_to_head", 100_000_000, 1.0)
     cup = config.CUPS["UCL"]
     monkeypatch.setattr(config, "CACHE_DIR", tmp_path / "cache")
-    for name in ("MATCHES_DIR", "LINEUPS_DIR", "TEAMS_CSV", "PLAYERS_CSV", "SQUADS_CSV"):
+    for name in ("MATCHES_DIR", "LINEUPS_DIR", "TEAMS_CSV", "PLAYERS_CSV", "SQUADS_CSV", "NATIONAL_DIR"):
         monkeypatch.setattr(config, name, tmp_path / "cache" / getattr(config, name).name)
     monkeypatch.setattr(config, "OUTPUT_DIR", tmp_path / "out")
     monkeypatch.setattr(config, "CURRENT_SEASON", 2026)

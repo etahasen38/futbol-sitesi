@@ -28,7 +28,7 @@ def season_path(competition: str, season: int) -> Path:
 
 
 def read_matches(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, dtype={"home_goals": "Int64", "away_goals": "Int64"})[espn.MATCH_COLUMNS]
+    return pd.read_csv(path, dtype={"home_goals": "Int64", "away_goals": "Int64"}).reindex(columns=espn.MATCH_COLUMNS)
 
 
 def load_matches() -> pd.DataFrame:

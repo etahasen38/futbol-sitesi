@@ -1,6 +1,6 @@
 # Veri Kontratı
 
-Sürüm: 2.0
+Sürüm: 3.0
 
 `pipeline/` bu dosyaları üretir, `web/` yalnızca okur. İkisi arasındaki tek arayüz bu belgedir. Şema değişecekse önce bu belge güncellenir.
 
@@ -9,6 +9,8 @@ Sürüm: 2.0
 | `meta.json` | Güncelleme zamanı, lig listesi, toplamlar | Açılışta |
 | `search_index.json` | Bütün takım ve oyuncular, arama için en az alan | Açılışta |
 | `uefa_rankings.json` | Avrupa geneli ilk 100 takım ve ilk 100 oyuncu | Avrupa sayfasında |
+| `uefa_tournaments.json` | UCL, UEL ve UECL: puan durumu, olasılıklar, takımlar, maçlar | Turnuva sayfasında (henüz arayüzde yok) |
+| `national_teams.json` | En güçlü 80 milli takım: Elo, geçmiş, 26 kişilik kadro | Milli takım sayfasında (henüz arayüzde yok) |
 | `leagues/{lig}.json` | Bir ligin puan durumu, takımları, fikstürü, oyuncuları | O lig açılınca |
 | `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Arayüz artık okumaz; kaldırılabilir |
 
@@ -46,7 +48,7 @@ Sürüm: 2.0
   "additionalProperties": false,
   "required": ["schema_version", "last_updated", "season", "first_season", "leagues", "uefa_competitions", "total_teams", "total_players", "total_matches"],
   "properties": {
-    "schema_version": {"const": "2.0"},
+    "schema_version": {"const": "3.0"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
     "first_season": {"type": "integer"},
@@ -171,7 +173,283 @@ Yalnızca kapsamdaki on ligin takım ve oyuncuları sıralanır. Takımlar `elo`
 }
 ```
 
-## 5. leagues/{lig}.json
+## 5. uefa_tournaments.json
+
+Üç turnuvanın lig aşaması ve 10.000 simülasyonla bulunan olasılıkları. Kurası çekilmemiş turnuva listede yoktur (sezon başı).
+
+**standings**: UEFA'nın eşitlik sırasıyla: puan, averaj, atılan gol, deplasman golü, galibiyet, deplasman galibiyeti, rakiplerin toplam puanı. Disiplin puanı ve kulüp katsayısı veride olmadığı için hesaba katılmaz; bunlara kalan eşitlik kurayla, lig aşaması bittiyse tablodaki sırayla bozulur. `top8_prob` + `playoff_prob` (9-24) + `eliminated_prob` (25-36) = 1. `final_prob` finale çıkma, `title_prob` şampiyonluk olasılığıdır.
+
+**Eleme turları**: play-off ve son 16 eşleşmeleri UEFA'nın sıraya bağlı ikililerinden kurayla çekilir (9/10 ile 23/24, …, 15/16 ile 17/18; sonra 1/2 ile 15-18'in galibi, …, 7/8 ile 9/10/23/24'ün galibi). Üst sıradaki takım rövanşı evinde oynar; onu eleyen yerini devralır. Beraberlikte uzatma, sonra yazı tura (penaltılar). Kurası çekilmiş turda gerçek eşleşmeler ve oynanmış maçlar kullanılır.
+
+**teams**: `attack_rating` ve `defense_rating` yalnızca Elo'dan gelir ve turnuva içidir: `hücum = exp(0.0019 × (elo − turnuva ortalaması))`, `savunma = 1 / hücum`. Beklenen gol, 7. bölümdeki formülün `goal_averages` ile aynısıdır; finalde iki tarafın ortalaması kullanılır. On lig dışındaki takımlarda oyuncu verisi yoktur: `league` ve `positional_strength` `null` olur. What-If için takımın oyuncuları ve `depth_chart`'ı `leagues/{league}.json` dosyasından alınır.
+
+**fixtures**: lig aşaması ve takımları belli olan eleme maçları. `extra_time` = uzatmaya gitti; `advances` = penaltılarla turu geçen taraf, diğer maçlarda `null`.
+
+```json schema=uefa_tournaments
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "positional_strength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines", "positions"],
+      "properties": {
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "DEF", "MID", "ATT"],
+          "properties": {"GK": {"$ref": "#/$defs/score"}, "DEF": {"$ref": "#/$defs/score"}, "MID": {"$ref": "#/$defs/score"}, "ATT": {"$ref": "#/$defs/score"}}
+        },
+        "positions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"],
+          "properties": {
+            "GK": {"$ref": "#/$defs/position"},
+            "CB": {"$ref": "#/$defs/position"},
+            "LB": {"$ref": "#/$defs/position"},
+            "RB": {"$ref": "#/$defs/position"},
+            "DM": {"$ref": "#/$defs/position"},
+            "CM": {"$ref": "#/$defs/position"},
+            "AM": {"$ref": "#/$defs/position"},
+            "LW": {"$ref": "#/$defs/position"},
+            "RW": {"$ref": "#/$defs/position"},
+            "ST": {"$ref": "#/$defs/position"}
+          }
+        }
+      }
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "starters", "depth", "slots"],
+      "properties": {
+        "score": {"$ref": "#/$defs/score"},
+        "starters": {"$ref": "#/$defs/score"},
+        "depth": {"$ref": "#/$defs/score"},
+        "slots": {"type": "integer", "minimum": 0}
+      }
+    },
+    "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "season", "tournaments"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "season": {"type": "integer"},
+    "tournaments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "goal_averages", "league_phase_complete", "standings", "teams", "fixtures"],
+        "properties": {
+          "id": {"enum": ["UCL", "UEL", "UECL"]},
+          "name": {"type": "string", "minLength": 1},
+          "goal_averages": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["home", "away"],
+            "properties": {"home": {"type": "number", "exclusiveMinimum": 0}, "away": {"type": "number", "exclusiveMinimum": 0}}
+          },
+          "league_phase_complete": {"type": "boolean"},
+          "standings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["position", "team_id", "played", "won", "drawn", "lost", "goals_for", "goals_against", "goal_difference", "points", "expected_points", "top8_prob", "playoff_prob", "eliminated_prob", "final_prob", "title_prob"],
+              "properties": {
+                "position": {"type": "integer", "minimum": 1},
+                "team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "played": {"type": "integer", "minimum": 0},
+                "won": {"type": "integer", "minimum": 0},
+                "drawn": {"type": "integer", "minimum": 0},
+                "lost": {"type": "integer", "minimum": 0},
+                "goals_for": {"type": "integer", "minimum": 0},
+                "goals_against": {"type": "integer", "minimum": 0},
+                "goal_difference": {"type": "integer"},
+                "points": {"type": "integer", "minimum": 0},
+                "expected_points": {"type": "number", "minimum": 0},
+                "top8_prob": {"type": "number", "minimum": 0, "maximum": 1},
+                "playoff_prob": {"type": "number", "minimum": 0, "maximum": 1},
+                "eliminated_prob": {"type": "number", "minimum": 0, "maximum": 1},
+                "final_prob": {"type": "number", "minimum": 0, "maximum": 1},
+                "title_prob": {"type": "number", "minimum": 0, "maximum": 1}
+              }
+            }
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "league", "elo", "attack_rating", "defense_rating", "positional_strength"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "name": {"type": "string", "minLength": 1},
+                "league": {"type": ["string", "null"], "pattern": "^[A-Z]{3}-[1-9]$"},
+                "elo": {"type": "number", "exclusiveMinimum": 0},
+                "attack_rating": {"type": "number", "exclusiveMinimum": 0},
+                "defense_rating": {"type": "number", "exclusiveMinimum": 0},
+                "positional_strength": {"anyOf": [{"$ref": "#/$defs/positional_strength"}, {"type": "null"}]}
+              }
+            }
+          },
+          "fixtures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "stage", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "extra_time", "advances"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "stage": {"enum": ["league-phase", "knockout-round-playoffs", "round-of-16", "quarterfinals", "semifinals", "final"]},
+                "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+                "home_team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "away_team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "status": {"enum": ["FINISHED", "SCHEDULED"]},
+                "home_goals": {"type": ["integer", "null"], "minimum": 0},
+                "away_goals": {"type": ["integer", "null"], "minimum": 0},
+                "extra_time": {"type": "boolean"},
+                "advances": {"enum": ["home", "away", null]}
+              },
+              "if": {"properties": {"status": {"const": "FINISHED"}}},
+              "then": {"properties": {"home_goals": {"type": "integer"}, "away_goals": {"type": "integer"}}},
+              "else": {"properties": {"home_goals": {"type": "null"}, "away_goals": {"type": "null"}}}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 6. national_teams.json
+
+En yüksek Elo'lu 80 milli takım. Elo, son beş takvim yılının ve bu yılın ESPN'deki A milli maçlarından hesaplanır. **Kulüp Elo'suyla aynı ölçekte değildir**; UEFA ülkelerinin ilk iki yıldaki ortalaması 1600 alınır. Maç ağırlığı: Dünya Kupası 3, kıta şampiyonaları 2,5, elemeler ve Uluslar Ligi 2, hazırlık maçları 1. Son iki yılda oynamamış ya da 15'ten az maçı olan ülke sıralanmaz.
+
+| Alan | Açıklama |
+|---|---|
+| `squad` | **Modelin seçimi, gerçek aday kadro değildir.** Uyruğu uyan oyuncuların Elo'ya göre en iyi 26'sı: en az 3 GK, 4 CB, diğer mevkilerde 2'şer, kalanı en iyiler. Yalnızca kapsamdaki on ligde oynayanlar bulunur; oyuncu azsa 26'dan kısa olur |
+| Uyruk | ESPN'deki vatandaşlık. Oyuncu bir milli takımın ESPN'deki son kadrosundaysa o takım geçerlidir |
+| `called_up` | Oyuncu, milli takımın ESPN'deki son kadrosunda var |
+| `call_ups`, `call_ups_covered` | Son kadrodaki oyuncu sayısı ve bunların kaçının bizim verimizde olduğu. Oran düşükse `squad`, `squad_value_eur` ve `positional_strength` takımı olduğundan zayıf gösterir. Kadro yayımlanmamışsa ikisi de 0 |
+| `player_pool` | Verimizde o ülkeyi seçebilecek oyuncu sayısı |
+| `squad_value_eur` | `squad` içindekilerin toplamı |
+| `positional_strength` | Kulüplerle aynı ölçek, 4-2-3-1'e göre. Uygun oyuncusu olmayan mevki ve hat `null` olur |
+| `elo_history` | Maç oynanan her ayın son maçından sonraki Elo |
+
+```json schema=national_teams
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "positional_strength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines", "positions"],
+      "properties": {
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "DEF", "MID", "ATT"],
+          "properties": {"GK": {"$ref": "#/$defs/score"}, "DEF": {"$ref": "#/$defs/score"}, "MID": {"$ref": "#/$defs/score"}, "ATT": {"$ref": "#/$defs/score"}}
+        },
+        "positions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"],
+          "properties": {
+            "GK": {"$ref": "#/$defs/position"},
+            "CB": {"$ref": "#/$defs/position"},
+            "LB": {"$ref": "#/$defs/position"},
+            "RB": {"$ref": "#/$defs/position"},
+            "DM": {"$ref": "#/$defs/position"},
+            "CM": {"$ref": "#/$defs/position"},
+            "AM": {"$ref": "#/$defs/position"},
+            "LW": {"$ref": "#/$defs/position"},
+            "RW": {"$ref": "#/$defs/position"},
+            "ST": {"$ref": "#/$defs/position"}
+          }
+        }
+      }
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "starters", "depth", "slots"],
+      "properties": {
+        "score": {"$ref": "#/$defs/score"},
+        "starters": {"$ref": "#/$defs/score"},
+        "depth": {"$ref": "#/$defs/score"},
+        "slots": {"type": "integer", "minimum": 0}
+      }
+    },
+    "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "teams"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "teams": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "id", "name", "confederation", "elo", "matches", "squad_value_eur", "player_pool", "call_ups", "call_ups_covered", "positional_strength", "elo_history", "squad"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "name": {"type": "string", "minLength": 1},
+          "confederation": {"enum": ["UEFA", "CONMEBOL", "CAF", "AFC", "CONCACAF", "OFC"]},
+          "elo": {"type": "number", "exclusiveMinimum": 0},
+          "matches": {"type": "integer", "minimum": 0},
+          "squad_value_eur": {"type": "integer", "minimum": 0},
+          "player_pool": {"type": "integer", "minimum": 0},
+          "call_ups": {"type": "integer", "minimum": 0},
+          "call_ups_covered": {"type": "integer", "minimum": 0},
+          "positional_strength": {"$ref": "#/$defs/positional_strength"},
+          "elo_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["date", "elo"],
+              "properties": {"date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, "elo": {"type": "number", "exclusiveMinimum": 0}}
+            }
+          },
+          "squad": {
+            "type": "array",
+            "maxItems": 26,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "team_id", "league", "position", "player_elo", "market_value_eur", "called_up"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "name": {"type": "string", "minLength": 1},
+                "team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "league": {"type": "string", "pattern": "^[A-Z]{3}-[1-9]$"},
+                "position": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]},
+                "player_elo": {"type": "number", "exclusiveMinimum": 0},
+                "market_value_eur": {"type": "integer", "minimum": 0},
+                "called_up": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 7. leagues/{lig}.json
 
 **standings**: bugünkü sıra ve sezon sonu simülasyonu (10.000 sezon). `expected_points` sezon sonu ortalama puandır. `relegation_prob` yalnızca doğrudan düşme sıralarını kapsar, play-off sırasını kapsamaz. İskoçya'da 33. haftadan sonraki bölünme de simüle edilir.
 
@@ -182,10 +460,28 @@ ev_golü        = ligin maç başı ev golü ortalaması        × ev.attack_rat
 deplasman_golü = ligin maç başı deplasman golü ortalaması × deplasman.attack_rating × ev.defense_rating
 ```
 
-What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hücum değişimi `Δh`, çıkan ve gelen oyuncuların `attack_impact_elo` toplamıdır (çıkan eksi, gelen artı); savunma değişimi `Δs` aynı biçimde `defense_impact_elo`'dan gelir:
+What-If simülatörü kadro değişikliğini bunun üstüne ekler. `Δh` takımın hücum, `Δs` savunma değişimidir (Elo):
 
 - `ev_golü × exp(0.0035 × (Δh_ev − Δs_deplasman))`
 - `deplasman_golü × exp(0.0035 × (Δh_deplasman − Δs_ev))`
+
+`Δh` ve `Δs`, `depth_chart` üzerinden mevki mevki hesaplanır ve oyuncunun mevkisine göre hücum ile savunmaya bölünür:
+
+- **Tek oyuncu çıkınca** değişim, eksi `attack_impact_elo` ve `defense_impact_elo`'dur.
+- **Aynı mevkiden birkaç oyuncu çıkınca** her asıl oyuncunun yerini sıradaki yedek alır; bir yedek yalnızca bir boşluğu doldurur, yedek kalmayınca `emergency_elo` kullanılır. Bu yüzden etkilerin toplamından fazlası kaybedilir.
+- **Gelen oyuncunun** katkısı, yeni takımında yerini aldığı oyuncuya göre hesaplanır: `impact_weight` × `level` × (Elo farkı). İlk 11'e giremiyorsa yalnızca yedeği iyileştirdiği kadar (bunun %20'si) sayılır.
+
+**positional_strength**: 10 mevkinin ve 4 hattın 0-100 skoru.
+
+```text
+ham    = 0.80 × ilk 11'dekilerin ortalama Elo'su + 0.20 × sıradaki yedeğin Elo'su
+score  = 50 + (ham − 1560) / 8        (0-100 arasında; 8 Elo = 1 puan)
+hat    = hattaki mevkilerin `slots` ağırlıklı ortalaması; DEF = CB, LB, RB · MID = DM, CM, AM · ATT = LW, RW, ST
+```
+
+Ölçek bütün mevkilerde ve liglerde aynıdır: 50, on ligin ortalama ilk 11 oyuncusudur. `starters` ve `depth`, ilk 11'in ve sıradaki yedeğin aynı ölçekteki skorudur. `slots`, takımın bu sezon o mevkide genelde kaç kişi oynattığıdır; 0 ise takım o mevkiyi kullanmıyordur, skor yine de oraya en uygun oyuncularla hesaplanır ama hatta katılmaz.
+
+**depth_chart**: bu skorların ve What-If'in girdisi. `starters` ve `reserves` oyuncuların o mevkideki Elo'larıdır, en iyisi başta (en çok 6 yedek; bu sezon ve geçen sezon hiç oynamamış oyuncu yedek sayılmaz). `level`, aynı Elo farkının güçlü takımda daha çok iş görmesini sağlayan çarpandır.
 
 **fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur.
 
@@ -200,12 +496,13 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
 | `minutes_uefa` | Bu sezon UEFA maçlarında, elemeler dahil |
 | `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
 | `attack_impact_elo`, `defense_impact_elo` | `impact_elo`'nun mevkiye göre bölünmüş hali; toplamları `impact_elo`'dur |
+| `impact_weight` | Süre payı × dakika/(dakika + 600) × 0.5. What-If, kadro değişince etkiyi bununla yeniden hesaplar |
 | `season_stats` | Bu sezonun lig ve UEFA maçları birlikte (elemeler dahil). `ga` = gol + asist; `*_per_90` ve `avg_minutes` hiç oynamayanda `null`. `clean_sheets` yalnızca `GK`, `CB`, `LB`, `RB` için doludur: takımının gol yemediği ve oyuncunun en az 60 dakika oynadığı maçlar. `by_competition` aynı sayıları `league` ve `uefa` olarak ayırır |
 | `season_stats.percentiles` | On ligde aynı asıl mevkideki, bu sezon en az 270 dakika oynamış oyuncular arasındaki yer: en düşük 0, en yüksek 99. Oyuncunun kendisi 270 dakikanın altındaysa `null` |
 | `history` | Ay sonu ve bugünkü `elo` ile `market_value_eur`. Hiç oynamamış oyuncuda yalnızca bugün vardır |
 | `recent_matches` | Bu sezon oynadığı son 6 maç, en yenisi başta. `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
 
-`impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Değer eksi olabilir: yedeği o an daha formdadır.
+`impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Uygun yedek yoksa ya da daha kötüyse yerine sıradan yedekten 15 Elo zayıf biri oynar (`emergency_elo`). Değer eksi olabilir: yedeği o an daha formdadır.
 
 Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı. `market_value_eur` bu hedefi yavaşça izler.
 
@@ -223,6 +520,92 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 ```json schema=league
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "positional_strength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines", "positions"],
+      "properties": {
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "DEF", "MID", "ATT"],
+          "properties": {"GK": {"$ref": "#/$defs/score"}, "DEF": {"$ref": "#/$defs/score"}, "MID": {"$ref": "#/$defs/score"}, "ATT": {"$ref": "#/$defs/score"}}
+        },
+        "positions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"],
+          "properties": {
+            "GK": {"$ref": "#/$defs/position"},
+            "CB": {"$ref": "#/$defs/position"},
+            "LB": {"$ref": "#/$defs/position"},
+            "RB": {"$ref": "#/$defs/position"},
+            "DM": {"$ref": "#/$defs/position"},
+            "CM": {"$ref": "#/$defs/position"},
+            "AM": {"$ref": "#/$defs/position"},
+            "LW": {"$ref": "#/$defs/position"},
+            "RW": {"$ref": "#/$defs/position"},
+            "ST": {"$ref": "#/$defs/position"}
+          }
+        }
+      }
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "starters", "depth", "slots"],
+      "properties": {
+        "score": {"$ref": "#/$defs/score"},
+        "starters": {"$ref": "#/$defs/score"},
+        "depth": {"$ref": "#/$defs/score"},
+        "slots": {"type": "integer", "minimum": 0}
+      }
+    },
+    "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "depth_chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emergency_elo", "level", "positions"],
+      "properties": {
+        "emergency_elo": {"type": "number", "exclusiveMinimum": 0},
+        "level": {"type": "number", "exclusiveMinimum": 0},
+        "positions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"],
+          "properties": {
+            "GK": {"$ref": "#/$defs/depth_position"},
+            "CB": {"$ref": "#/$defs/depth_position"},
+            "LB": {"$ref": "#/$defs/depth_position"},
+            "RB": {"$ref": "#/$defs/depth_position"},
+            "DM": {"$ref": "#/$defs/depth_position"},
+            "CM": {"$ref": "#/$defs/depth_position"},
+            "AM": {"$ref": "#/$defs/depth_position"},
+            "LW": {"$ref": "#/$defs/depth_position"},
+            "RW": {"$ref": "#/$defs/depth_position"},
+            "ST": {"$ref": "#/$defs/depth_position"}
+          }
+        }
+      }
+    },
+    "depth_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slots", "starters", "reserves"],
+      "properties": {
+        "slots": {"type": "integer", "minimum": 0},
+        "starters": {"type": "array", "items": {"$ref": "#/$defs/depth_player"}},
+        "reserves": {"type": "array", "items": {"$ref": "#/$defs/depth_player"}, "maxItems": 6}
+      }
+    },
+    "depth_player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "elo"],
+      "properties": {"id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}, "elo": {"type": "number", "exclusiveMinimum": 0}}
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "country", "season", "last_updated", "standings", "teams", "fixtures", "players"],
@@ -276,7 +659,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "elo", "elo_delta_7d", "attack_rating", "defense_rating", "total_market_value_eur", "avg_age", "squad_size", "elo_history"],
+        "required": ["id", "name", "elo", "elo_delta_7d", "attack_rating", "defense_rating", "total_market_value_eur", "avg_age", "squad_size", "positional_strength", "depth_chart", "elo_history"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
           "name": {"type": "string", "minLength": 1},
@@ -287,6 +670,8 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "total_market_value_eur": {"type": "integer", "minimum": 0},
           "avg_age": {"type": ["number", "null"]},
           "squad_size": {"type": "integer", "minimum": 0},
+          "positional_strength": {"$ref": "#/$defs/positional_strength"},
+          "depth_chart": {"$ref": "#/$defs/depth_chart"},
           "elo_history": {
             "type": "array",
             "items": {
@@ -342,6 +727,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "impact_elo",
           "attack_impact_elo",
           "defense_impact_elo",
+          "impact_weight",
           "market_value_eur",
           "value_delta_7d",
           "season_stats",
@@ -366,6 +752,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
           "attack_impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
           "defense_impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
+          "impact_weight": {"type": "number", "minimum": 0, "maximum": 0.5},
           "market_value_eur": {"type": "integer", "minimum": 0},
           "value_delta_7d": {"type": ["integer", "null"]},
           "season_stats": {
@@ -451,7 +838,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 }
 ```
 
-## 6. Eski dosyalar
+## 8. Eski dosyalar
 
 Arayüz v2.0'dan beri bunları okumaz; pipeline kaldırılana kadar üretmeyi sürdürür. Şemaları 1.3 sürümüyle aynıdır, değerleri yeni modelden gelir. `position` on mevkinin gruplanmış halidir: `GK`; `DEF` = `CB`, `LB`, `RB`; `MID` = `DM`, `CM`, `AM`; `FWD` = `LW`, `RW`, `ST`. Dosyalar kaldırılınca bu bölüm de silinir.
 
@@ -533,7 +920,7 @@ Arayüz v2.0'dan beri bunları okumaz; pipeline kaldırılana kadar üretmeyi s�
 }
 ```
 
-## 7. Dosyalar arası kurallar
+## 9. Dosyalar arası kurallar
 
 JSON Schema bunları denetleyemez; pipeline yazmadan önce kontrol eder ve biri bozulursa dosyaların hiçbirini güncellemez.
 
@@ -542,3 +929,5 @@ JSON Schema bunları denetleyemez; pipeline yazmadan önce kontrol eder ve biri 
 3. Her ligde `title_prob` toplamı 1, `top4_prob` toplamı 4, `relegation_prob` toplamı doğrudan düşen takım sayısıdır (±0.01). Her takımda `title_prob` ≤ `top4_prob`.
 4. `attack_impact_elo` + `defense_impact_elo` = `impact_elo`. Asıl mevki yan mevkilerde yer almaz.
 5. `search_index.json` ile lig dosyaları aynı takım ve oyuncuları içerir; `meta.json` toplamları bunlarla aynıdır.
+6. UEFA turnuvalarında 36 takım vardır; `top8_prob` toplamı 8, `playoff_prob` 16, `eliminated_prob` 12, `final_prob` 2, `title_prob` 1'dir (±0.01). `played`, biten lig aşaması maçlarına eşittir.
+7. Takımların `depth_chart` oyuncuları ile milli kadrolardaki oyuncular `search_index.json`'da vardır.

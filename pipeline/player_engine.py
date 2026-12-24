@@ -314,9 +314,17 @@ class PlayerModel:
 
         Takım o mevkide n kişi oynatıyorsa en çok süre alan n oyuncu asıldır; yedek, takımın hiçbir
         mevkisinde asıl olmayanlardan seçilir (başka mevkinin aslı oraya kayarsa kendi yeri boş kalır).
-        Yan mevkisi uyan yedeğin tabanın üstündeki farkı 0.85 ile sayılır. Uygun yedek yoksa taban
-        kullanılır: takımın sıradan bir yedeğinin seviyesi.
+        Yan mevkisi uyan yedeğin tabanın (takımın sıradan yedeğinin seviyesi) üstündeki farkı 0.85 ile
+        sayılır. Uygun yedek yoksa yerine tabandan NO_BACKUP_PENALTY kadar zayıf biri oynar.
         """
+        floor, bench = self.bench(s)[1:]
+        out = floor - config.NO_BACKUP_PENALTY
+        for i, key in zip(out.index, zip(self.players["team_id"], self.players["primary"])):
+            out[i] = max([out[i], *(elo for elo, j in bench.get(key, ()) if j != i)])
+        return out
+
+    def bench(self, s: pd.DataFrame) -> tuple[pd.Series, pd.Series, dict[tuple[str, str], list[tuple[float, int]]]]:
+        """(asıl mı, yedek tabanı, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
         p = self.players
         floor = s["level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
         order = s["share"].groupby([p["team_id"], p["primary"]]).rank(method="first", ascending=False)
@@ -330,21 +338,21 @@ class PlayerModel:
             for position in p.at[i, "secondary"]:
                 part = floor[i] + config.SECONDARY_BACKUP_WEIGHT * (elo - floor[i])
                 bench.setdefault((team, position), []).append((part, i))
-        out = floor.copy()
-        for i, key in zip(p.index, zip(p["team_id"], p["primary"])):
-            best = max((elo for elo, j in bench.get(key, ()) if j != i), default=floor[i])
-            out[i] = max(floor[i], best)
-        return out
+        return (order <= slots) & s["seen"], floor, bench
+
+    @staticmethod
+    def team_level(team_elo):
+        """Aynı Elo farkı güçlü takımda daha çok iş görür."""
+        return np.exp((team_elo - config.ANCHOR_ELO) / config.IMPACT_LEVEL_SCALE).clip(*config.IMPACT_LEVEL_RANGE)
 
     def impact(self, s: pd.DataFrame) -> pd.DataFrame:
         replacement = self.replacement_elo(s)
         shrink = s["minutes"] / (s["minutes"] + config.IMPACT_PRIOR_MINUTES)
-        strength = np.exp((s["team_elo"] - config.ANCHOR_ELO) / config.IMPACT_LEVEL_SCALE).clip(
-            *config.IMPACT_LEVEL_RANGE)
-        impact = soft_limit(s["share"] * (s["player_elo"] - replacement) * shrink * strength * config.IMPACT_WEIGHT,
+        weight = s["share"] * shrink * config.IMPACT_WEIGHT
+        impact = soft_limit(weight * self.team_level(s["team_elo"]) * (s["player_elo"] - replacement),
                             config.IMPACT_MIN, config.IMPACT_MAX).round(1)
         attack = (impact * self.players["primary"].map(config.ATTACK_SPLIT)).round(1)
-        return pd.DataFrame({"replacement_elo": replacement, "impact_elo": impact,
+        return pd.DataFrame({"replacement_elo": replacement, "impact_weight": weight, "impact_elo": impact,
                              "attack_impact_elo": attack, "defense_impact_elo": (impact - attack).round(1)})
 
     # --- Sonuç tablosu ---

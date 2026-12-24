@@ -14,13 +14,17 @@ import pandas as pd
 import config
 import fetch_daily
 import fetch_history
+import fetch_national
 import outputs
 from common import setup_logging
 from contract import ContractError, check_outputs
 from elo_engine import build_teams, month_ends, run_pool, team_history
+from national_engine import build_national
 from player_engine import PlayerModel, market_factors
 from simulate import simulate_league
+from strength import team_charts
 from teams import TeamRegistry
+from uefa import simulate_cup
 
 log = logging.getLogger("pipeline.run")
 
@@ -48,10 +52,18 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
     files = {"meta": outputs.meta_file(teams, players, len(run.games), stamp),
              "search_index": outputs.search_index(teams, players, name_of),
              "uefa_rankings": outputs.uefa_rankings(teams, players, name_of, stamp)}
+    charts = team_charts(model, model.snapshot(model.today))
+    league_of = dict(zip(teams["team_id"], teams["league"]))
+    cups = [outputs.uefa_tournament(cup, *result, run.final, league_of, charts, name_of) for code, cup in config.CUPS.items()
+            if not cup.qualifier and (result := simulate_cup(code, matches, run.final))]
+    files["uefa_tournaments"] = {"last_updated": stamp, "season": config.CURRENT_SEASON, "tournaments": cups}
+    files["national_teams"] = {"last_updated": stamp, "teams": build_national(
+        fetch_national.load_national_matches(), fetch_national.load_national_teams(), fetch_national.load_call_ups(),
+        players, outputs.player_id)}
     for code, lg in config.LEAGUES.items():
         files[f"leagues/{code}"] = outputs.league_file(
             lg, teams[teams["league"] == code], fixtures[fixtures["competition"] == code],
-            players[players["league"] == code], team_histories, histories, recent, stats, name_of, stamp)
+            players[players["league"] == code], charts, team_histories, histories, recent, stats, name_of, stamp)
     return files | outputs.legacy_files(teams, players, fixtures, name_of, stamp)
 
 
@@ -66,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
         if fetch_history.main([]) or fetch_daily.main([]):
             log.error("Gerekli veri eksik; JSON dosyaları değiştirilmedi.")
             return 1
+        if fetch_national.main([]):  # milli takım kaynağı bozuksa kulüp verisi yine de güncellenir
+            log.warning("Milli maç verisi yok; national_teams.json boş yazılacak.")
     now = datetime.now(timezone.utc)
     today = pd.Timestamp(now.date())
     try:

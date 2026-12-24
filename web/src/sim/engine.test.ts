@@ -43,22 +43,27 @@ it('maç olasılıkları bire tamamlanır, eşit takımlarda simetriktir', () =>
 })
 
 describe('squadChanges', () => {
-  const p: SimPlayer = { id: 'p', team_id: 'a', attack_impact_elo: 20, defense_impact_elo: 5 }
+  const p: SimPlayer = {
+    id: 'p', team_id: 'a', primary_position: 'AM', secondary_positions: [], player_elo: 1700,
+    impact_elo: 25, attack_impact_elo: 20, defense_impact_elo: 5, impact_weight: 0.3,
+  }
+  // Derinlik tablosu verilmeyen takımlarda etkiler düz toplanır.
+  const plain = (mods: Modifications) => new Map([...squadChanges([p], mods, [])].map(([id, s]) => [id, s.change]))
   it('çıkarılan oyuncunun iki etkisi ayrı ayrı düşer', () => {
-    expect([...squadChanges([p], { ...none, removedPlayerIds: ['p'] })]).toEqual([['a', { attack: -20, defense: -5 }]])
+    expect([...plain({ ...none, removedPlayerIds: ['p'] })]).toEqual([['a', { attack: -20, defense: -5 }]])
   })
   it('transfer bir takımdan düşer, diğerine aynı miktarı ekler', () => {
-    const c = squadChanges([p], { ...none, transferredPlayers: [{ playerId: 'p', toTeamId: 'b' }] })
+    const c = plain({ ...none, transferredPlayers: [{ playerId: 'p', toTeamId: 'b' }] })
     expect(c.get('a')).toEqual({ attack: -20, defense: -5 })
     expect(c.get('b')).toEqual({ attack: 20, defense: 5 })
   })
   it('hem çıkarılan hem gönderilen oyuncu bir kez sayılır, kendi takımına transfer etkisizdir', () => {
-    expect([...squadChanges([p], { removedPlayerIds: ['p', 'p'], transferredPlayers: [{ playerId: 'p', toTeamId: 'b' }] })])
+    expect([...plain({ removedPlayerIds: ['p', 'p'], transferredPlayers: [{ playerId: 'p', toTeamId: 'b' }] })])
       .toEqual([['a', { attack: -20, defense: -5 }]])
-    expect(squadChanges([p], { ...none, transferredPlayers: [{ playerId: 'p', toTeamId: 'a' }] }).size).toBe(0)
+    expect(plain({ ...none, transferredPlayers: [{ playerId: 'p', toTeamId: 'a' }] }).size).toBe(0)
   })
   it('bilinmeyen oyuncu hata verir', () => {
-    expect(() => squadChanges([p], { ...none, removedPlayerIds: ['yok'] })).toThrow('Bilinmeyen oyuncu')
+    expect(() => plain({ ...none, removedPlayerIds: ['yok'] })).toThrow('Bilinmeyen oyuncu')
   })
 })
 
@@ -101,7 +106,7 @@ describe.each(Object.keys(LEAGUES))('runWhatIf %s', (code) => {
   it('santrfor çıkınca en çok hücum, stoper ya da kaleci çıkınca en çok savunma zayıflar', () => {
     const strongest = (positions: string[]) => players.filter((p) => positions.includes(p.primary_position))
       .sort((a, b) => b.impact_elo - a.impact_elo).slice(0, 5)
-    const change = (p: Player) => squadChanges(players, { ...none, removedPlayerIds: [p.id] }).get(p.team_id)!
+    const change = (p: Player) => squadChanges(players, { ...none, removedPlayerIds: [p.id] }, teams).get(p.team_id)!.change
     for (const p of strongest(['ST'])) expect(change(p).attack, p.name).toBeLessThan(change(p).defense)
     for (const p of strongest(['CB', 'GK'])) expect(change(p).defense, p.name).toBeLessThan(change(p).attack)
   })

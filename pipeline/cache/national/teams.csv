@@ -1,0 +1,220 @@
+espn_id,id,name
+162,italy,Italy
+164,spain,Spain
+202,argentina,Argentina
+203,mexico,Mexico
+204,bolivia,Bolivia
+205,brazil,Brazil
+206,canada,Canada
+207,chile,Chile
+208,colombia,Colombia
+209,ecuador,Ecuador
+210,paraguay,Paraguay
+211,peru,Peru
+212,uruguay,Uruguay
+213,venezuela,Venezuela
+214,costa-rica,Costa Rica
+215,honduras,Honduras
+444,estonia,Estonia
+445,cyprus,Cyprus
+447,faroe-islands,Faroe Islands
+448,england,England
+449,netherlands,Netherlands
+450,czechia,Czechia
+451,south-korea,South Korea
+452,bosnia-herzegovina,Bosnia-Herzegovina
+453,malta,Malta
+454,russia,Russia
+455,greece,Greece
+456,latvia,Latvia
+457,ukraine,Ukraine
+458,finland,Finland
+459,belgium,Belgium
+460,lithuania,Lithuania
+461,israel,Israel
+462,bulgaria,Bulgaria
+463,north-macedonia,North Macedonia
+464,norway,Norway
+465,turkiye,Türkiye
+466,sweden,Sweden
+467,south-africa,South Africa
+468,slovakia,Slovakia
+469,iran,Iran
+470,iceland,Iceland
+471,poland,Poland
+472,slovenia,Slovenia
+473,romania,Romania
+474,austria,Austria
+475,switzerland,Switzerland
+476,republic-of-ireland,Republic of Ireland
+477,croatia,Croatia
+478,france,France
+479,denmark,Denmark
+480,hungary,Hungary
+481,germany,Germany
+482,portugal,Portugal
+483,moldova,Moldova
+578,wales,Wales
+579,armenia,Armenia
+580,scotland,Scotland
+581,azerbaijan,Azerbaijan
+582,luxembourg,Luxembourg
+583,belarus,Belarus
+584,georgia,Georgia
+585,albania,Albania
+586,northern-ireland,Northern Ireland
+587,andorra,Andorra
+588,san-marino,San Marino
+589,liechtenstein,Liechtenstein
+624,algeria,Algeria
+627,japan,Japan
+628,australia,Australia
+653,angola,Angola
+654,senegal,Senegal
+655,saudi-arabia,Saudi Arabia
+656,cameroon,Cameroon
+657,nigeria,Nigeria
+658,china,China
+659,tunisia,Tunisia
+660,united-states,United States
+841,kuwait,Kuwait
+1038,jamaica,Jamaica
+1928,hong-kong,Hong Kong
+2405,malaysia,Malaysia
+2570,uzbekistan,Uzbekistan
+2597,cape-verde,Cape Verde
+2619,kazakhstan,Kazakhstan
+2620,egypt,Egypt
+2621,libya,Libya
+2627,trinidad-and-tobago,Trinidad and Tobago
+2637,barbados,Barbados
+2638,antigua-and-barbuda,Antigua and Barbuda
+2640,bahamas,Bahamas
+2641,belize,Belize
+2642,aruba,Aruba
+2643,bermuda,Bermuda
+2644,british-virgin-islands,British Virgin Islands
+2645,us-virgin-islands,US Virgin Islands
+2646,cayman-islands,Cayman Islands
+2647,cuba,Cuba
+2649,dominican-republic,Dominican Republic
+2650,el-salvador,El Salvador
+2651,grenada,Grenada
+2652,guatemala,Guatemala
+2653,guyana,Guyana
+2654,haiti,Haiti
+2655,montserrat,Montserrat
+2658,nicaragua,Nicaragua
+2659,panama,Panama
+2661,st-lucia,St. Lucia
+2662,st-kitts-and-nevis,St. Kitts and Nevis
+2664,suriname,Suriname
+2665,turks-and-caicos-islands,Turks and Caicos Islands
+2666,new-zealand,New Zealand
+2728,martinique,Martinique
+2841,oman,Oman
+2844,benin,Benin
+2845,burkina-faso,Burkina Faso
+2847,guinea,Guinea
+2848,kenya,Kenya
+2849,mali,Mali
+2850,congo-dr,Congo DR
+2851,rwanda,Rwanda
+2869,morocco,Morocco
+2917,jordan,Jordan
+4205,liberia,Liberia
+4211,uganda,Uganda
+4214,zimbabwe,Zimbabwe
+4231,gabon,Gabon
+4245,botswana,Botswana
+4276,congo,Congo
+4277,zambia,Zambia
+4319,sudan,Sudan
+4325,malawi,Malawi
+4356,togo,Togo
+4375,iraq,Iraq
+4380,syria,Syria
+4381,bahrain,Bahrain
+4384,singapore,Singapore
+4385,india,India
+4388,lebanon,Lebanon
+4390,maldives,Maldives
+4396,thailand,Thailand
+4397,united-arab-emirates,United Arab Emirates
+4398,qatar,Qatar
+4469,ghana,Ghana
+4789,ivory-coast,Ivory Coast
+4860,north-korea,North Korea
+4861,solomon-islands,Solomon Islands
+4862,fiji,Fiji
+4863,tahiti,Tahiti
+4864,vanuatu,Vanuatu
+4883,tonga,Tonga
+4884,cook-islands,Cook Islands
+4885,papua-new-guinea,Papua New Guinea
+4886,american-samoa,American Samoa
+4887,samoa,Samoa
+4888,new-caledonia,New Caledonia
+4895,indonesia,Indonesia
+5518,cambodia,Cambodia
+5533,madagascar,Madagascar
+5534,mauritius,Mauritius
+5774,eritrea,Eritrea
+5775,djibouti,Djibouti
+5776,somalia,Somalia
+5777,ethiopia,Ethiopia
+5778,tanzania,Tanzania
+5779,burundi,Burundi
+5780,afghanistan,Afghanistan
+5781,pakistan,Pakistan
+5782,sri-lanka,Sri Lanka
+5783,bangladesh,Bangladesh
+5784,bhutan,Bhutan
+5785,nepal,Nepal
+5815,zanzibar,Zanzibar
+6014,yemen,Yemen
+6167,palestine,Palestine
+6640,lesotho,Lesotho
+6686,eswatini,Eswatini
+6722,macau,Macau
+6723,tajikistan,Tajikistan
+6724,kyrgyz-republic,Kyrgyz Republic
+6725,namibia,Namibia
+6726,seychelles,Seychelles
+6757,serbia,Serbia
+6770,myanmar,Myanmar
+6775,montenegro,Montenegro
+7347,philippines,Philippines
+7348,laos,Laos
+7349,vietnam,Vietnam
+7368,gambia,Gambia
+7507,turkmenistan,Turkmenistan
+7657,guadeloupe,Guadeloupe
+8600,sierra-leone,Sierra Leone
+8601,comoros,Comoros
+8602,guinea-bissau,Guinea-Bissau
+8663,mongolia,Mongolia
+8664,timor-leste,Timor-Leste
+8937,niger,Niger
+8938,equatorial-guinea,Equatorial Guinea
+8939,mozambique,Mozambique
+8940,mauritania,Mauritania
+8941,chad,Chad
+8942,anguilla,Anguilla
+10525,brunei-darussalam,Brunei Darussalam
+10528,central-african-republic,Central African Republic
+10529,guam,Guam
+10532,french-guiana,French Guiana
+10596,st-martin,St. Martin
+11678,curacao,Curaçao
+11766,puerto-rico,Puerto Rico
+11808,sao-tome-and-principe,Sao Tome and Principe
+13582,dominica,Dominica
+13584,st-vincent-and-the-grenadines,St. Vincent and the Grenadines
+14075,south-sudan,South Sudan
+14561,chinese-taipei,Chinese Taipei
+14948,northern-mariana-islands,Northern Mariana Islands
+16721,gibraltar,Gibraltar
+18243,sint-maarten,Sint Maarten
+18272,kosovo,Kosovo
+19314,bonaire,Bonaire

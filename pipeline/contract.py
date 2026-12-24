@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 import config
 
-SCHEMAS = {"meta", "search_index", "uefa_rankings", "league", "teams", "players", "fixtures"}
+SCHEMAS = {"meta", "search_index", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "teams", "players", "fixtures"}
 
 
 class ContractError(Exception):
@@ -47,8 +47,32 @@ def _check_table(name: str, league: config.League, table: list[dict], fixtures: 
     return errors
 
 
+def _check_cups(cups: list[dict]) -> list[str]:
+    errors = []
+    for cup in cups:
+        name, table = cup["id"], cup["standings"]
+        ids = {t["id"] for t in cup["teams"]}
+        errors += _duplicates(f"{name} takım", cup["teams"]) + _duplicates(f"{name} fikstür", cup["fixtures"])
+        if len(ids) != config.UEFA_TEAMS or {t["team_id"] for t in table} != ids:
+            errors.append(f"{name}: puan durumu ile takım listesi farklı")
+        played = dict.fromkeys(ids, 0)
+        for f in cup["fixtures"]:
+            sides = {f["home_team_id"], f["away_team_id"]}
+            if len(sides) != 2 or not sides <= ids:
+                errors.append(f"{name} maç {f['id']}: takım tutarsız")
+            elif f["status"] == "FINISHED" and f["stage"] == config.UEFA_LEAGUE_STAGE:
+                for t in sides:
+                    played[t] += 1
+        errors += [f"{name} {t['team_id']}: played {t['played']}" for t in table if t["played"] != played.get(t["team_id"])]
+        for field, total in (("top8_prob", config.UEFA_TOP8), ("playoff_prob", config.UEFA_PLAYOFF - config.UEFA_TOP8),
+                             ("eliminated_prob", config.UEFA_TEAMS - config.UEFA_PLAYOFF), ("final_prob", 2), ("title_prob", 1)):
+            if abs(sum(t[field] for t in table) - total) > 0.01:
+                errors.append(f"{name}: {field} toplamı {total} değil")
+    return errors
+
+
 def check_outputs(files: dict[str, list | dict]) -> None:
-    """Şemalar ile kontratın 7. bölümündeki dosyalar arası kurallar."""
+    """Şemalar ile kontratın 9. bölümündeki dosyalar arası kurallar."""
     schemas = {k: Draft202012Validator(v) for k, v in load_schemas().items()}
     errors = []
     for name, data in files.items():
@@ -80,6 +104,14 @@ def check_outputs(files: dict[str, list | dict]) -> None:
     counts = {k: sum(r["type"] == k for r in index) for k in ("team", "player")}
     if (meta["total_teams"], meta["total_players"]) != (counts["team"], counts["player"]):
         errors.append("meta sayıları search_index ile farklı")
+
+    errors += _check_cups(files["uefa_tournaments"]["tournaments"])
+    listed = {p["id"] for t in files["national_teams"]["teams"] for p in t["squad"]}
+    listed |= {p["id"] for code in config.LEAGUES for t in files[f"leagues/{code}"]["teams"]
+               for c in t["depth_chart"]["positions"].values() for p in c["starters"] + c["reserves"]}
+    if unknown := listed - {r["id"] for r in index if r["type"] == "player"}:
+        errors.append(f"search_index'te olmayan oyuncular: {sorted(unknown)[:5]}")
+    errors += _duplicates("national_teams", files["national_teams"]["teams"])
 
     league_of = {t["id"]: t["league"] for t in files["teams"]}
     errors += _duplicates("teams", files["teams"]) + _duplicates("players", files["players"])

@@ -50,12 +50,14 @@ def league_members(matches: pd.DataFrame) -> dict[int, dict[str, set[str]]]:
     return out
 
 
-def starting_elo(matches: pd.DataFrame, members: dict[str, set[str]]) -> tuple[dict[str, float], dict[str, float]]:
+def starting_elo(matches: pd.DataFrame, members: dict[str, set[str]], anchor: tuple[str, float] | None = None,
+                 prior_sd: float = config.TEAM_PRIOR_SD) -> tuple[dict[str, float], dict[str, float]]:
     """İlk sezonların bütün sonuçlarına en iyi uyan başlangıç: ({takım: Elo}, {lig: ortalama}).
 
     Takım = lig ortalaması + sapma. Lig ortalamalarını birbirine bağlayan tek veri UEFA maçlarıdır.
     Sapmalar normal dağılımlı kabul edilir; az maçı olan takım lig ortalamasına yakın kalır.
     """
+    anchor_group, anchor_elo = anchor or (config.ANCHOR_LEAGUE, config.ANCHOR_ELO)
     league_of = {t: lg for lg, teams in members.items() for t in teams}
     teams = sorted(set(matches["home_team_id"]) | set(matches["away_team_id"]))
     groups = sorted({league_of.get(t, OUTSIDE) for t in teams})
@@ -70,7 +72,7 @@ def starting_elo(matches: pd.DataFrame, members: dict[str, set[str]]) -> tuple[d
     scale = np.log(10) / 400
     offset = np.where(matches["neutral"], 0.0, config.HOME_ADVANTAGE) * scale
     score = 0.5 + 0.5 * np.sign((matches["home_goals"] - matches["away_goals"]).to_numpy(float))
-    sd = [config.OUTSIDE_PRIOR_SD if t not in league_of else config.TEAM_PRIOR_SD for t in teams]
+    sd = [config.OUTSIDE_PRIOR_SD if t not in league_of else prior_sd for t in teams]
     precision = np.concatenate([1 / (np.array(sd) * scale) ** 2, np.full(len(groups), 1e-3)])
     beta = np.zeros(size)
     for _ in range(30):  # Newton
@@ -82,8 +84,7 @@ def starting_elo(matches: pd.DataFrame, members: dict[str, set[str]]) -> tuple[d
         if np.abs(step).max() < 1e-8:
             break
     elo = beta / scale
-    shift = config.ANCHOR_ELO - elo[gi[config.ANCHOR_LEAGUE]] - np.mean(
-        [elo[ti[t]] for t in members[config.ANCHOR_LEAGUE]])
+    shift = anchor_elo - elo[gi[anchor_group]] - np.mean([elo[ti[t]] for t in members[anchor_group]])
     means = {g: float(elo[i] + shift) for g, i in gi.items()}
     means.setdefault(OUTSIDE, min(means.values()))
     return {t: float(elo[i] + means[league_of.get(t, OUTSIDE)]) for t, i in ti.items()}, means

@@ -10,10 +10,10 @@ from common import SourceError, get_json
 from teams import TeamRegistry
 
 MATCH_COLUMNS = ["event_id", "season", "competition", "stage", "date", "home_team_id", "away_team_id",
-                 "status", "home_goals", "away_goals", "neutral", "extra_time", "awarded"]
+                 "status", "home_goals", "away_goals", "neutral", "extra_time", "awarded", "advances"]
 LINEUP_COLUMNS = ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]
 INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals", "yellow_cards"]
-PLAYER_COLUMNS = ["player_id", "name", "birth_date", "group"]
+PLAYER_COLUMNS = ["player_id", "name", "birth_date", "group", "nationality"]
 SQUAD_COLUMNS = ["team_id", "player_id"]
 NOT_PLAYED = ("POSTPONED", "CANCELED", "CANCELLED", "ABANDONED", "SUSPENDED", "FORFEIT")
 GROUPS = {"G": "GK", "D": "DEF", "M": "MID", "F": "FWD"}
@@ -25,6 +25,12 @@ def _url(competition: str, path: str) -> str:
 
 
 # --- Maçlar ------------------------------------------------------------------
+
+def shootout_winner(sides: dict[str, dict]) -> str | None:
+    """İki maçlı turda "advance" doludur; tek maçlık finalde yalnızca "winner" gelir."""
+    key = "advance" if any(c.get("advance") is not None for c in sides.values()) else "winner"
+    return next((s for s in ("home", "away") if sides[s].get(key)), None)
+
 
 def parse_events(events: list[dict], competition: str, season: int, registry: TeamRegistry) -> pd.DataFrame:
     rows = []
@@ -53,6 +59,8 @@ def parse_events(events: list[dict], competition: str, season: int, registry: Te
             "neutral": bool(game.get("neutralSite")) or stage == "final",
             "extra_time": any(w in status["name"] for w in ("AET", "PEN")),
             "awarded": False,
+            # Penaltılarla biten maçta turu geçen taraf; skor yalnızca 120 dakikayı gösterir.
+            "advances": shootout_winner(sides) if "PEN" in status["name"] else None,
         })
     df = pd.DataFrame(rows, columns=MATCH_COLUMNS).astype({"home_goals": "Int64", "away_goals": "Int64"})
     return df.drop_duplicates("event_id", keep="last").sort_values(["date", "event_id"]).reset_index(drop=True)
@@ -120,11 +128,11 @@ def fetch_lineups(competition: str, event_id: int, extra_time: bool,
 # --- Takım kadroları ---------------------------------------------------------
 
 def fetch_squad(competition: str, espn_id: int) -> list[tuple]:
-    """(oyuncu, ad, doğum tarihi, mevki grubu)"""
+    """(oyuncu, ad, doğum tarihi, mevki grubu, uyruk)"""
     data = get_json(_url(competition, f"/teams/{espn_id}/roster"))
     try:
         return [(int(a["id"]), a["displayName"], (a.get("dateOfBirth") or "")[:10] or None,
-                 GROUPS.get((a.get("position") or {}).get("abbreviation")))
+                 GROUPS.get((a.get("position") or {}).get("abbreviation")), a.get("citizenship"))
                 for a in data["athletes"]]
     except (KeyError, TypeError, ValueError) as e:
         raise SourceError(f"{competition} takım {espn_id}: ESPN kadro biçimi beklenenden farklı ({e!r})") from e

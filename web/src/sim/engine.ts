@@ -1,5 +1,8 @@
 import { LEAGUES, type LeagueRules } from '../leagues'
-import type { Fixture, Player, Team } from '../types'
+import type { DepthChart, Fixture, PositionalStrength, Team } from '../types'
+import { changeSquad, type Change, type SimPlayer, type SquadChange } from './strength'
+
+export type { Change, SimPlayer }
 
 export const DEFAULT_ITERATIONS = 5000
 
@@ -16,9 +19,9 @@ export interface Modifications {
   transferredPlayers: { playerId: string; toTeamId: string }[]
 }
 
-/** Oyuncunun simülasyonda kullanılan alanları */
-export type SimPlayer = Pick<Player, 'id' | 'team_id' | 'attack_impact_elo' | 'defense_impact_elo'>
-export type SimTeam = Pick<Team, 'id' | 'elo' | 'attack_rating' | 'defense_rating' | 'points' | keyof Outcome>
+/** Mevki derinliği bilinen takım. Yoksa oyuncuların etkileri düz toplanır. */
+export type Squad = { id: string; depth_chart?: DepthChart }
+export type SimTeam = Pick<Team, 'id' | 'elo' | 'attack_rating' | 'defense_rating' | 'points' | keyof Outcome> & Squad
 
 export interface SimInput {
   /** Yalnızca simüle edilen ligin takımları */
@@ -44,6 +47,8 @@ export interface TeamResult {
   baselineElo: number
   scenarioElo: number
   change: Change
+  /** Yalnızca kadrosu değişen takımda: mevki ve hat güçlerinin önceki ve sonraki hali */
+  strength: { before: PositionalStrength; after: PositionalStrength } | null
   baseline: Outcome
   scenario: Outcome
   /** senaryo - baseline */
@@ -73,11 +78,6 @@ export function goalAverages(fixtures: Fixture[]): GoalAverages {
 
 type Rated = Pick<Team, 'attack_rating' | 'defense_rating'>
 
-/** Kadro değişikliğinin takıma etkisi, Elo olarak. Eksi: takım zayıflar. */
-export interface Change {
-  attack: number
-  defense: number
-}
 const NONE: Change = { attack: 0, defense: 0 }
 
 /**
@@ -107,12 +107,12 @@ export function matchProbabilities(lambdaHome: number, lambdaAway: number) {
 }
 
 /** Kadro değişikliklerinin takımlara etkisi. Yalnızca değişen takımlar bulunur. */
-export function squadChanges(players: SimPlayer[], mods: Modifications): Map<string, Change> {
+export function squadChanges(players: SimPlayer[], mods: Modifications, squads: Squad[]): Map<string, SquadChange> {
   const byId = new Map(players.map((p) => [p.id, p]))
-  const changes = new Map<string, Change>()
-  const add = (team: string, p: SimPlayer, sign: 1 | -1) => {
-    const c = changes.get(team) ?? NONE
-    changes.set(team, { attack: c.attack + sign * p.attack_impact_elo, defense: c.defense + sign * p.defense_impact_elo })
+  const moves = new Map<string, { out: SimPlayer[]; incoming: SimPlayer[] }>()
+  const at = (team: string) => {
+    if (!moves.has(team)) moves.set(team, { out: [], incoming: [] })
+    return moves.get(team)!
   }
   const find = (id: string) => {
     const player = byId.get(id)
@@ -123,21 +123,22 @@ export function squadChanges(players: SimPlayer[], mods: Modifications): Map<str
   const removed = new Set(mods.removedPlayerIds)
   for (const id of removed) {
     const p = find(id)
-    add(p.team_id, p, -1)
+    at(p.team_id).out.push(p)
   }
   // Aynı oyuncu iki kez transfer edilirse sonuncusu, hem çıkarılıp hem transfer edilirse çıkarma geçerlidir.
   const transfers = new Map(mods.transferredPlayers.map((t) => [t.playerId, t.toTeamId]))
   for (const [id, toTeamId] of transfers) {
     const p = find(id)
     if (removed.has(id) || p.team_id === toTeamId) continue
-    add(p.team_id, p, -1)
-    add(toTeamId, p, 1)
+    at(p.team_id).out.push(p)
+    at(toTeamId).incoming.push(p)
   }
-  return changes
+  const charts = new Map(squads.map((s) => [s.id, s.depth_chart]))
+  return new Map([...moves].map(([team, { out, incoming }]) => [team, changeSquad(charts.get(team), out, incoming)]))
 }
 
 /** Küçük ve hızlı, tohumlu rastgele sayı üreteci (mulberry32). */
-function createRandom(seed: number) {
+export function createRandom(seed: number) {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) | 0
@@ -148,7 +149,7 @@ function createRandom(seed: number) {
 }
 
 /** cdf[k] = P(gol <= k) */
-function poissonCdf(lambda: number): Float64Array {
+export function poissonCdf(lambda: number): Float64Array {
   const cdf = new Float64Array(MAX_GOALS + 1)
   let p = Math.exp(-lambda)
   let sum = p
@@ -161,7 +162,7 @@ function poissonCdf(lambda: number): Float64Array {
   return cdf
 }
 
-function draw(cdf: Float64Array, u: number): number {
+export function draw(cdf: Float64Array, u: number): number {
   let k = 0
   while (k < MAX_GOALS && u > cdf[k]!) k++
   return k
@@ -343,7 +344,7 @@ export function simulateSeason(
   }]))
 }
 
-const clamp = (x: number) => Math.min(1, Math.max(0, x))
+export const clamp = (x: number) => Math.min(1, Math.max(0, x))
 
 /**
  * Baseline ve senaryoyu karşılaştırır.
@@ -357,7 +358,8 @@ export function runWhatIf(input: SimInput): SimResult {
   const rules = LEAGUES[league]
   if (!rules) throw new Error(`Bilinmeyen lig: ${league}`)
 
-  const changes = squadChanges(input.players, modifications)
+  const squads = squadChanges(input.players, modifications, teams)
+  const changes = new Map([...squads].map(([id, s]) => [id, s.change]))
   const changed = teams.some((t) => changes.has(t.id))
   const before = changed ? simulateSeason(teams, fixtures, new Map(), rules, iterations, seed) : null
   const after = changed ? simulateSeason(teams, fixtures, changes, rules, iterations, seed) : null
@@ -386,6 +388,7 @@ export function runWhatIf(input: SimInput): SimResult {
         baselineElo: t.elo,
         scenarioElo: t.elo + attack + defense,
         change: { attack, defense },
+        strength: squads.get(t.id)?.strength ?? null,
         baseline,
         scenario,
         delta: {

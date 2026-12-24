@@ -178,14 +178,15 @@ def update_squads(matches: pd.DataFrame, registry: TeamRegistry, names: dict[int
     # Oyuncu kütüğü yalnızca büyür: takımdan ayrılanın adı ve doğum tarihi kaybolmaz.
     known = {}
     if config.PLAYERS_CSV.exists():
-        for r in pd.read_csv(config.PLAYERS_CSV, dtype=object).fillna("").itertuples(index=False):
-            known[int(r.player_id)] = [r.name, r.birth_date, r.group]
+        old_players = pd.read_csv(config.PLAYERS_CSV, dtype=object).reindex(columns=espn.PLAYER_COLUMNS).fillna("")
+        for r in old_players.itertuples(index=False):
+            known[int(r.player_id)] = [r.name, r.birth_date, r.group, r.nationality]
     for pid, name in names.items():
-        known.setdefault(pid, [name, "", ""])[0] = name
+        known.setdefault(pid, [name, "", "", ""])[0] = name
     for rows in results.values():
-        for pid, name, born, group in rows:
-            before = known.get(pid, ["", "", ""])
-            known[pid] = [name, born or before[1], group or before[2]]
+        for pid, name, *facts in rows:
+            before = known.get(pid, ["", "", "", ""])
+            known[pid] = [name, *(new or old for new, old in zip(facts, before[1:]))]
     write_csv_atomic(pd.DataFrame([(p, *v) for p, v in sorted(known.items())], columns=espn.PLAYER_COLUMNS),
                      config.PLAYERS_CSV)
     for team, e in errors.items():

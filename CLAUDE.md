@@ -10,6 +10,9 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
   config.py          bütün ligler, kupalar ve model sabitleri
   espn.py, fetch_*.py  kaynaklar: ESPN (maç, kadro, kart), football-data.co.uk (skor denetimi)
   elo_engine.py      tek havuzda global takım Elo'su
+  strength.py        mevki derinliği (depth_chart) ve 10 mevki + 4 hat gücü
+  uefa.py            UCL/UEL/UECL puan durumu ve şampiyona kadar Monte Carlo
+  fetch_national.py, national_engine.py  milli maçlar, milli Elo, 26 kişilik kadrolar
   player_engine.py   oyuncu Elo'su, etki, piyasa değeri, sezon istatistikleri
   simulate.py        sezon sonu Monte Carlo (10.000)
   outputs.py, contract.py  JSON üretimi ve şema denetimi
@@ -18,7 +21,8 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
 web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index.css)
   public/data/       pipeline çıktısı; elle düzenlenmez
   src/pages, src/components
-  src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon)
+  src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon);
+                     strength.ts mevki güçleri, tournament.ts UEFA turnuvaları
   src/card/          Canvas ile 2x PNG kartları
   src/router.ts      hash adresleri; senaryo ve kıyaslama adreste durur
 docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
@@ -30,6 +34,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - v2.0 veri ve arayüz tamam: lig sayfası (puan durumu, güç tablosu, haftanın hareketleri), oyuncular, Avrupa sıralaması, oyuncu ve takım profilleri, kıyaslama, simülatör, PNG indirme, oyuncu sezon istatistikleri.
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
 - **Yayın:** Site Cloudflare Pages'te, alan adının kökünde (`base: '/'`). Ayarlar: dal `main`, kök dizin `web`, komut `npm run build`, çıktı `dist`.
+
+- v3.0 veri ve simülasyon motoru tamam, arayüzü yok: `positional_strength` ve `depth_chart` lig dosyalarında, `uefa_tournaments.json`, `national_teams.json`. Lig simülatörü mevki derinliğini kullanır; UEFA What-If (`runCupWhatIf`) hazır ama hiçbir sayfa çağırmaz.
 
 ### Doğrulanmadı
 
@@ -45,7 +51,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Kontrat.** `docs/DATA_CONTRACT.md`, `pipeline/` ile `web/` arasındaki tek arayüzdür ve şemalar doğrudan o dosyadan okunur. Alan eklerken sıra: kontrat → `outputs.py` → `web/src/types.ts`. Çıktı şemaya uymazsa hiçbir dosya yazılmaz.
 
-**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `uefa_rankings.json` Avrupa sayfasında, `leagues/{lig}.json` o lig açılınca yüklenir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
+**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `uefa_rankings.json` Avrupa sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca yüklenir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
 
@@ -56,6 +62,10 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - Kayıttaki ilk 15 maçta sınırlar uygulanmaz, `value_delta` `null` olur. 14 günden uzun oynamayanın değeri hedefe günde en çok ‰1 yaklaşır.
 - Bugünkü değer, `value_delta`, `value_delta_7d` ve `history` aynı yoldan (`_walk`) gelir; ayrı hesaplanmaz.
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
+
+**Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
+
+**Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.
 
 **Diğer kurallar**
 - Yaşı bilinmeyen oyuncu 25 yaşında sayılır, `age` `null` kalır.

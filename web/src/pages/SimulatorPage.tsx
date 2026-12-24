@@ -9,7 +9,7 @@ import { fileSlug, integer, signed } from '../format'
 import { leagueName } from '../leagues'
 import { link, readScenario, replace } from '../router'
 import { knownScenario, NO_CHANGES, playerIds, scenarioPlayers, scenarioTitle, summarize } from '../scenario'
-import { DEFAULT_ITERATIONS, type Modifications, type SimInput } from '../sim/engine'
+import { DEFAULT_ITERATIONS, type Modifications, type SimInput, type Squad } from '../sim/engine'
 import { useSimulation } from '../sim/useSimulation'
 import type { Player } from '../types'
 
@@ -20,12 +20,12 @@ function EloChange({ label, value }: { label: string; value: number }) {
   return <span className={`whitespace-nowrap ${!text ? 'text-soft' : value < 0 ? 'text-down' : 'text-up'}`}>{label} {text ?? '0'}</span>
 }
 
-function Simulator({ index, league, players, mods, dropped }: {
-  index: Index; league: League; players: Player[]; mods: Modifications; dropped: number
+function Simulator({ index, league, players, squads, mods, dropped }: {
+  index: Index; league: League; players: Player[]; squads: Squad[]; mods: Modifications; dropped: number
 }) {
   const [iterations, setIterations] = useState(DEFAULT_ITERATIONS)
   const [picked, setPicked] = useState('')
-  const summary = useMemo(() => summarize(mods, players, index), [mods, players, index])
+  const summary = useMemo(() => summarize(mods, players, index, squads), [mods, players, index, squads])
   // Açılışta senaryodaki takım, senaryo yoksa ligin en güçlüsü seçilidir.
   const own = new Set(league.teams.map((t) => t.id))
   const [first] = useState(() => summary.find((s) => own.has(s.teamId))?.teamId
@@ -35,7 +35,7 @@ function Simulator({ index, league, players, mods, dropped }: {
   const input = useMemo<SimInput>(() => ({
     league: league.id, fixtures: league.fixtures, modifications: mods, iterations,
     teams: league.teams.map(({ elo_history: _, ...team }) => team),
-    players: players.map(({ id, team_id, attack_impact_elo, defense_impact_elo }) => ({ id, team_id, attack_impact_elo, defense_impact_elo })),
+    players: players.map(({ history: _, recent_matches: __, season_stats: ___, ...player }) => player),
   }), [league, players, mods, iterations])
   const { result, ms, running, error } = useSimulation(input)
   const teamById = useMemo(() => new Map(league.teams.map((t) => [t.id, t])), [league])
@@ -106,6 +106,7 @@ export function SimulatorPage({ code, query, index }: { code: string; query: URL
   const { mods, dropped } = useMemo(() => knownScenario(readScenario(query), index), [query, index])
   const { leagues, ready, error } = useLeagues([code, ...playerIds(mods).map((id) => index.byId.get(id)!.league)])
   const players = useMemo(() => (ready ? scenarioPlayers(mods, index, leagues) : []), [ready, mods, index, leagues])
+  const squads = useMemo(() => (ready ? [...leagues.values()].flatMap((l) => l.teams) : []), [ready, leagues, mods])
   if (!ready) return <Notice error={error}>Simülatör yükleniyor…</Notice>
-  return <Simulator key={code} index={index} league={leagues.get(code)!} players={players} mods={mods} dropped={dropped} />
+  return <Simulator key={code} index={index} league={leagues.get(code)!} players={players} squads={squads} mods={mods} dropped={dropped} />
 }

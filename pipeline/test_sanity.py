@@ -25,7 +25,8 @@ SQUAD_VALUES = {"galatasaray": 364.5, "besiktas": 260.9, "fenerbahce": 250.6, "t
 
 @pytest.fixture(scope="module")
 def files():
-    names = ["meta", "search_index", "uefa_rankings", "teams", "players", "fixtures", *(f"leagues/{c}" for c in LEAGUES)]
+    names = ["meta", "search_index", "uefa_rankings", "uefa_tournaments", "national_teams", "teams", "players", "fixtures",
+             *(f"leagues/{c}" for c in LEAGUES)]
     paths = {n: config.OUTPUT_DIR / f"{n}.json" for n in names}
     assert all(p.exists() for p in paths.values()), "Önce run_pipeline.py çalıştır"
     return {n: json.loads(p.read_text(encoding="utf-8")) for n, p in paths.items()}
@@ -105,6 +106,44 @@ def test_team_history_covers_the_window(teams):
     first = teams["elo_history"].str[0].str["date"].min()
     assert first < f"{config.HISTORY_SEASONS[0]}-09-01"
     assert all(h[-1]["elo"] == e for h, e in zip(teams["elo_history"], teams["elo"]))
+
+
+# --- Mevki güçleri ---
+
+def test_positional_strength(teams):
+    s = pd.json_normalize(teams["positional_strength"].tolist())
+    lines = s[[f"lines.{k}" for k in config.POSITION_LINES]].set_axis(list(config.POSITION_LINES), axis=1)
+    show("En güçlü 10 takımın hatları", pd.concat([teams[["name", "elo"]], lines], axis=1).nlargest(10, "elo"))
+    scores = s[[f"positions.{p}.score" for p in config.POSITIONS]]
+    assert scores.notna().all(axis=None) and scores.mean().between(42, 55).all()
+    assert (scores.max() > 80).all() and (scores.isin([0, 100]).mean() < 0.02).all()
+    assert lines.mean(axis=1).corr(teams["elo"]) > 0.9
+    starters = [sum(c["slots"] for c in d["positions"].values()) for d in teams["depth_chart"]]
+    assert np.mean(starters) == pytest.approx(11, abs=1.5)
+
+
+# --- UEFA turnuvaları ve milli takımlar ---
+
+def test_uefa_tournaments(files):
+    for cup in files["uefa_tournaments"]["tournaments"]:
+        t = pd.DataFrame(cup["standings"]).merge(pd.DataFrame(cup["teams"]), left_on="team_id", right_on="id")
+        show(cup["name"], t.nlargest(8, "title_prob")[["position", "name", "elo", "points", "top8_prob", "playoff_prob",
+                                                       "eliminated_prob", "title_prob"]])
+        assert t["league"].isna().eq(t["positional_strength"].isna()).all()
+        assert t["elo"].corr(t["title_prob"]) > 0.4 and t["title_prob"].max() < 0.6 or t["title_prob"].max() == 1
+
+
+def test_national_teams(files):
+    t = pd.DataFrame(files["national_teams"]["teams"])
+    t["kadro (M€)"] = (t["squad_value_eur"] / 1e6).round()
+    t["oyuncu"] = t["squad"].str.len()
+    show("Milli takımlar", t.head(15)[["rank", "name", "elo", "oyuncu", "call_ups_covered", "call_ups", "kadro (M€)"]])
+    assert len(t) == config.NATIONAL_TOP and t["elo"].is_monotonic_decreasing
+    assert (t["confederation"] == "UEFA").sum() >= 25 and t["confederation"].nunique() >= 5
+    assert {"Spain", "France", "Argentina", "Brazil", "England"} <= set(t.head(12)["name"])
+    assert t.set_index("name").at["Türkiye", "oyuncu"] == config.NATIONAL_SQUAD_SIZE
+    players = [p["id"] for s in t["squad"] for p in s]
+    assert len(players) == len(set(players))
 
 
 # --- Oyuncular ---

@@ -1,6 +1,7 @@
 """Hesaplanan tabloları web'in okuduğu JSON yapısına çevirir ve yazar.
 
-Yeni dosyalar: meta.json, search_index.json, uefa_rankings.json, leagues/{lig}.json
+Yeni dosyalar: meta.json, search_index.json, uefa_rankings.json, uefa_tournaments.json, national_teams.json,
+leagues/{lig}.json
 Eski dosyalar: teams.json, players.json, fixtures.json (bugünkü web arayüzü için, LEGACY_LEAGUES)
 """
 from __future__ import annotations
@@ -12,6 +13,8 @@ import os
 import pandas as pd
 
 import config
+from strength import positional_strength
+from uefa import tournament_ratings
 
 log = logging.getLogger("pipeline.outputs")
 
@@ -22,7 +25,9 @@ TEAM_FIELDS = {"elo": 1, "elo_delta_7d": 1, "attack_rating": 3, "defense_rating"
                "total_market_value_eur": None, "avg_age": 1, "squad_size": None}
 PLAYER_FIELDS = {"age": None, "minutes_season": None, "goals_season": None, "assists_season": None,
                  "minutes_uefa": None, "player_elo": 1, "elo_delta_7d": 1, "impact_elo": 1, "attack_impact_elo": 1,
-                 "defense_impact_elo": 1, "market_value_eur": None, "value_delta_7d": None}
+                 "defense_impact_elo": 1, "impact_weight": 4, "market_value_eur": None, "value_delta_7d": None}
+UEFA_FIELDS = {**{k: v for k, v in STANDING_FIELDS.items() if k not in ("title_prob", "top4_prob", "relegation_prob")},
+               "top8_prob": 4, "playoff_prob": 4, "eliminated_prob": 4, "final_prob": 4, "title_prob": 4}
 FIXTURE_FIELDS = {"id": "text", "date": "text", "home_team_id": "text", "away_team_id": "text", "status": "text",
                   "home_goals": None, "away_goals": None}
 
@@ -58,13 +63,14 @@ def team_totals(players: pd.DataFrame) -> pd.DataFrame:
 
 
 def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFrame, players: pd.DataFrame,
-                team_histories: dict, histories: dict, recent: dict, stats: dict, name_of, stamp: str) -> dict:
+                charts: dict, team_histories: dict, histories: dict, recent: dict, stats: dict, name_of, stamp: str) -> dict:
     return {
         "id": league.contract_code, "name": league.name, "country": league.country,
         "season": config.CURRENT_SEASON, "last_updated": stamp,
         "standings": [pick(t, STANDING_FIELDS) for t in teams.sort_values("position").to_dict("records")],
         "teams": [{"id": t["team_id"], "name": name_of(t["team_id"]), **pick(t, TEAM_FIELDS),
-                   "elo_history": team_histories[t["team_id"]]}
+                   "positional_strength": positional_strength(charts[t["team_id"]]),
+                   "depth_chart": depth_chart(charts[t["team_id"]]), "elo_history": team_histories[t["team_id"]]}
                   for t in teams.sort_values("elo", ascending=False).to_dict("records")],
         "fixtures": [pick(f, FIXTURE_FIELDS) for f in fixtures.sort_values(["date", "id"]).to_dict("records")],
         "players": [{"id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
@@ -75,6 +81,31 @@ def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFra
                      "history": histories.get(p["player_id"], []), "recent_matches": recent.get(p["player_id"], [])}
                     for p in players.sort_values(["market_value_eur", "player_id"],
                                                  ascending=[False, True]).to_dict("records")]}
+
+
+def depth_chart(chart: dict) -> dict:
+    def rows(entries):
+        return [{"id": player_id(pid), "elo": elo} for pid, elo in entries]
+    return {**chart, "positions": {k: {"slots": c["slots"], "starters": rows(c["starters"]), "reserves": rows(c["reserves"])}
+                                   for k, c in chart["positions"].items()}}
+
+
+def uefa_tournament(cup: config.Cup, table: pd.DataFrame, games: pd.DataFrame, elo: dict, league_of: dict, charts: dict,
+                    name_of) -> dict:
+    """On lig dışındaki takımda `league` ve `positional_strength` null olur: oyuncu verisi yoktur."""
+    ratings = tournament_ratings({t: elo[t] for t in table["team_id"]})
+    goals = dict(zip(("home", "away"), config.UEFA_GOALS[cup.code]))
+    games = games.assign(id=fixture_ids(games), advances=games["advances"].where(games["advances"].notna(), None))
+    return {
+        "id": cup.code, "name": cup.name, "goal_averages": goals,
+        "league_phase_complete": bool((games.loc[games["stage"] == config.UEFA_LEAGUE_STAGE, "status"] == "FINISHED").all()),
+        "standings": [pick(t, UEFA_FIELDS) for t in table.to_dict("records")],
+        "teams": [{"id": t, "name": name_of(t), "league": league_of.get(t), "elo": round(elo[t], 1),
+                   "attack_rating": round(ratings[t][0], 4), "defense_rating": round(ratings[t][1], 4),
+                   "positional_strength": positional_strength(charts[t]) if t in charts else None}
+                  for t in sorted(table["team_id"], key=lambda t: -elo[t])],
+        "fixtures": [{**pick(f, FIXTURE_FIELDS), "stage": f["stage"], "extra_time": bool(f["extra_time"]),
+                      "advances": f["advances"]} for f in games.to_dict("records")]}
 
 
 def search_index(teams: pd.DataFrame, players: pd.DataFrame, name_of) -> list[dict]:
@@ -113,7 +144,7 @@ def meta_file(teams: pd.DataFrame, players: pd.DataFrame, matches: int, stamp: s
                         "team_count": len(t), "player_count": len(p), "avg_elo": round(float(t["elo"].mean()), 1),
                         "total_market_value_eur": int(p["market_value_eur"].sum())})
     leagues.sort(key=lambda x: -x["avg_elo"])
-    return {"schema_version": "2.0", "last_updated": stamp, "season": config.CURRENT_SEASON,
+    return {"schema_version": "3.0", "last_updated": stamp, "season": config.CURRENT_SEASON,
             "first_season": config.HISTORY_SEASONS[0], "leagues": leagues,
             "uefa_competitions": [{"id": c.code, "name": c.name, "k_factor": c.k_factor}
                                   for c in config.CUPS.values() if not c.qualifier],

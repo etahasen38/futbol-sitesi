@@ -67,7 +67,43 @@ interface TeamStats {
   squad_size: number
 }
 
+/** 0-100; 50 = on ligin ortalama ilk 11 oyuncusu. null yalnızca oyuncusu olmayan milli takım mevkilerinde */
+export type Score = number | null
+export const LINES = ['GK', 'DEF', 'MID', 'ATT'] as const
+export type Line = (typeof LINES)[number]
+
+export interface PositionStrength {
+  score: Score
+  /** İlk 11'in skoru */
+  starters: Score
+  /** Sıradaki yedeğin skoru */
+  depth: Score
+  /** Takımın bu mevkide genelde oynattığı kişi sayısı; 0: mevkiyi kullanmıyor */
+  slots: number
+}
+
+export interface PositionalStrength {
+  lines: Record<Line, Score>
+  positions: Record<Position, PositionStrength>
+}
+
+export interface DepthEntry {
+  id: string
+  /** Oyuncunun bu mevkideki Elo'su */
+  elo: number
+}
+
+export interface DepthChart {
+  /** Mevkide yedek kalmayınca oynayacak kişinin Elo'su */
+  emergency_elo: number
+  /** Aynı Elo farkının takımda ne kadar iş gördüğü */
+  level: number
+  positions: Record<Position, { slots: number; starters: DepthEntry[]; reserves: DepthEntry[] }>
+}
+
 export interface TeamRecord extends TeamStats {
+  positional_strength: PositionalStrength
+  depth_chart: DepthChart
   elo_history: { date: string; elo: number }[]
 }
 
@@ -129,6 +165,8 @@ export interface Player {
   impact_elo: number
   attack_impact_elo: number
   defense_impact_elo: number
+  /** Süre payı ve güven; What-If etkiyi yeni kadroya göre bununla hesaplar */
+  impact_weight: number
   market_value_eur: number
   value_delta_7d: number | null
   season_stats: SeasonStats
@@ -175,4 +213,81 @@ export interface UefaRankings {
     impact_elo: number
     market_value_eur: number
   }[]
+}
+
+export const CUP_STAGES = ['league-phase', 'knockout-round-playoffs', 'round-of-16', 'quarterfinals', 'semifinals', 'final'] as const
+export type CupStage = (typeof CUP_STAGES)[number]
+
+export interface CupFixture extends Fixture {
+  stage: CupStage
+  extra_time: boolean
+  /** Penaltılarla turu geçen taraf */
+  advances: 'home' | 'away' | null
+}
+
+export interface CupOutcome {
+  expected_points: number
+  top8_prob: number
+  playoff_prob: number
+  eliminated_prob: number
+  final_prob: number
+  title_prob: number
+}
+
+export interface CupTeam {
+  id: string
+  name: string
+  /** On ligden biri değilse null; oyuncu verisi yoktur */
+  league: string | null
+  elo: number
+  attack_rating: number
+  defense_rating: number
+  positional_strength: PositionalStrength | null
+}
+
+export interface Tournament {
+  id: 'UCL' | 'UEL' | 'UECL'
+  name: string
+  goal_averages: { home: number; away: number }
+  league_phase_complete: boolean
+  standings: (Omit<Standing, 'title_prob' | 'top4_prob' | 'relegation_prob'> & CupOutcome)[]
+  teams: CupTeam[]
+  fixtures: CupFixture[]
+}
+
+export interface UefaTournaments {
+  last_updated: string
+  season: number
+  tournaments: Tournament[]
+}
+
+export interface NationalTeam {
+  rank: number
+  id: string
+  name: string
+  confederation: 'UEFA' | 'CONMEBOL' | 'CAF' | 'AFC' | 'CONCACAF' | 'OFC'
+  /** Kulüp Elo'suyla aynı ölçekte değildir */
+  elo: number
+  matches: number
+  squad_value_eur: number
+  player_pool: number
+  call_ups: number
+  call_ups_covered: number
+  positional_strength: PositionalStrength
+  elo_history: { date: string; elo: number }[]
+  squad: {
+    id: string
+    name: string
+    team_id: string
+    league: string
+    position: Position
+    player_elo: number
+    market_value_eur: number
+    called_up: boolean
+  }[]
+}
+
+export interface NationalTeams {
+  last_updated: string
+  teams: NationalTeam[]
 }
