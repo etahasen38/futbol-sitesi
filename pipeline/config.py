@@ -13,6 +13,7 @@ LINEUPS_DIR = CACHE_DIR / "lineups"    # {yarışma}/{yıl-ay}.csv
 TEAMS_CSV = CACHE_DIR / "teams.csv"
 PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
+INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kırmızı kartlar ve kendi kalesine goller
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
 
@@ -39,17 +40,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.625),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.555),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.555),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.66),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.538),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.194),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.47),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.588),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.59),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.62),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.591),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.52),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.667),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.563),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.117),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.463),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.602),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.609),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 1.182, split_after=33),
+           386_480_000, 1.185, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -189,6 +190,7 @@ SECONDARY_MIN_MINUTES = 150   # ...ve en az bu kadar dakika
 # player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + süre + skor ve savunma katkısı
 # Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_DAYS önceki maç yarım sayılır.
 FORM_HALF_LIFE_DAYS = 180
+TEAM_FORM_MATCHES = 10    # takımın payı son bu kadar maçtaki Elo'sunun ortalamasıdır; tek sonuç oyuncuyu cezalandırmaz
 TEAM_WEIGHT = 0.50        # 1.0 olsaydı güçlü takımın her oyuncusu şişerdi
 ROLE_WEIGHT = 100.0       # takımının her dakikasını oynayan +50, hiç oynamayan -50
 ROLE_PRIOR_MATCHES = 3.0  # yeni oyuncunun süre payı bu kadar maçlık RESERVE_SHARE ile harmanlanır
@@ -250,6 +252,20 @@ VERSATILITY_PREMIUM = (0.0, 0.03, 0.05)  # 0, 1 ve 2 yan mevki
 UEFA_FULL_MINUTES = 540                  # son 365 günde bu kadar UEFA dakikası primin tamamını getirir
 NEUTRAL_AGE = 25                         # doğum tarihi bilinmeyen oyuncu
 VALUE_MIN_EUR = 50_000
+
+# --- Değerin ataleti ---
+# Yukarıdaki formül "hedef değer"i verir. Yayımlanan değer her maçta hedefle arasındaki log farkın VALUE_PULL kadarını
+# kapatır; gol ve asist takım sonucundan bağımsız olarak eklenir; toplam değişim sınırlanır.
+# İlk maçlarda oyuncu henüz tanınmaz: değer, son maçlara daha çok ağırlık veren bir ortalamadır ve maç başı değişim yazılmaz.
+VALUE_START_MATCHES, VALUE_START_GAIN = 15, 4
+VALUE_PULL = 0.12
+VALUE_GOAL_BONUS, VALUE_ASSIST_BONUS = 0.008, 0.005
+VALUE_SCORER_FLOOR = 0.001                      # gol ya da asist yapanın maçtaki en az artışı (kırmızı kart ve kendi kalesine gol hariç)
+VALUE_LEAGUE_LIMITS = (0.025, 0.035)            # lig maçında en çok düşüş ve artış oranı
+VALUE_UEFA_LIMITS = (0.03, 0.05)
+VALUE_MATCH_LIMIT_EUR = (2_000_000, 2_500_000)  # tek maçta en çok düşüş ve artış, oran ne olursa olsun
+VALUE_IDLE_DAYS = 14                            # bu kadar gündür oynamayanın değeri hedefe yavaşça yaklaşır:
+VALUE_IDLE_DAILY_LIMIT = 0.001                  # günde en çok binde 1
 
 # --- Çıktılar ---
 RECENT_MATCHES = 6

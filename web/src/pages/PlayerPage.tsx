@@ -75,7 +75,7 @@ function Profile({ player, league, updated }: { player: Player; league: League; 
             series={[{ name: 'Elo', color: 'var(--color-accent)', points: player.history.map((h) => ({ date: h.date, value: h.elo })) }]} />
         </Panel>
       </div>
-      <Panel title="Son maçlar" note="Δ, maç günü sonundaki değerle bir önceki günün farkıdır. Takımın sonucu da oyuncunun Elo'sunu etkiler.">
+      <Panel title="Son maçlar" note="Δ, maç günü sonundaki değerle bir önceki günün farkıdır. Piyasa değeri bir maçta en çok 2,5 milyon euro artar, 2 milyon euro düşer. Oyuncunun kayıtlardaki ilk 15 maçında değer değişimi gösterilmez.">
         <RecentMatches matches={player.recent_matches} />
       </Panel>
     </div>

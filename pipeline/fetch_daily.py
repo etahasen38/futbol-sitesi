@@ -88,8 +88,23 @@ def lineup_path(competition: str, date: str) -> Path:
 def load_lineups() -> pd.DataFrame:
     frames = [pd.read_csv(p, dtype={"formation": str}) for p in sorted(config.LINEUPS_DIR.glob("*/*.csv"))]
     if not frames:
-        return pd.DataFrame(columns=espn.LINEUP_COLUMNS)
-    return pd.concat(frames)[espn.LINEUP_COLUMNS]
+        return pd.DataFrame(columns=[*espn.LINEUP_COLUMNS, "punished"])
+    rows, bad = pd.concat(frames)[espn.LINEUP_COLUMNS], load_incidents()
+    punished = pd.MultiIndex.from_frame(rows[["event_id", "player_id"]]).isin(
+        pd.MultiIndex.from_frame(bad[["event_id", "player_id"]]))
+    return rows.assign(punished=punished)
+
+
+def load_incidents() -> pd.DataFrame:
+    if not config.INCIDENTS_CSV.exists():
+        return pd.DataFrame(columns=espn.INCIDENT_COLUMNS)
+    return pd.read_csv(config.INCIDENTS_CSV)
+
+
+def save_incidents(rows: list[tuple]) -> None:
+    df = pd.concat([load_incidents(), pd.DataFrame(rows, columns=espn.INCIDENT_COLUMNS)])
+    df = df.drop_duplicates(["event_id", "player_id"], keep="last").sort_values(["event_id", "player_id"])
+    write_csv_atomic(df, config.INCIDENTS_CSV)
 
 
 def wanted_lineups(matches: pd.DataFrame, cached: set[int]) -> pd.DataFrame:
@@ -114,15 +129,19 @@ def update_lineups(matches: pd.DataFrame, registry: TeamRegistry) -> tuple[int, 
         results, errors = get_many(list(batch), lambda e: espn.fetch_lineups(
             batch[e].competition, e, batch[e].extra_time, registry))
         new: dict[Path, list] = {}
-        for event, (rows, found) in results.items():
+        incidents: list[tuple] = []
+        for event, (rows, found, bad) in results.items():
             m = batch[event]
             if not rows:
                 if m.date > stale:
                     continue
                 rows = [(event, "", "", "", "", "", "", "")]
             names |= found
+            incidents += bad
             fetched += 1
             new.setdefault(lineup_path(m.competition, m.date), []).extend(rows)
+        if incidents:  # önce bu: kadrosu yazılmış maç bir daha istenmez
+            save_incidents(incidents)
         for path, rows in new.items():
             old = pd.read_csv(path, dtype=str, keep_default_na=False) if path.exists() else None
             df = pd.DataFrame(rows, columns=espn.LINEUP_COLUMNS).astype(str)

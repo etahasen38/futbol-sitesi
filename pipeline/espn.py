@@ -12,6 +12,7 @@ from teams import TeamRegistry
 MATCH_COLUMNS = ["event_id", "season", "competition", "stage", "date", "home_team_id", "away_team_id",
                  "status", "home_goals", "away_goals", "neutral", "extra_time", "awarded"]
 LINEUP_COLUMNS = ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]
+INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals"]
 PLAYER_COLUMNS = ["player_id", "name", "birth_date", "group"]
 SQUAD_COLUMNS = ["team_id", "player_id"]
 NOT_PLAYED = ("POSTPONED", "CANCELED", "CANCELLED", "ABANDONED", "SUSPENDED", "FORFEIT")
@@ -76,9 +77,10 @@ def _minute(play: dict) -> int:
     return int(found.group()) if found else 0
 
 
-def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegistry) -> tuple[list, dict]:
-    """Oynayan oyuncuların satırları ile {oyuncu: ad}. Kadro yayımlanmamışsa ikisi de boştur."""
-    rows, names = [], {}
+def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegistry) -> tuple[list, dict, list]:
+    """Oynayan oyuncuların satırları, {oyuncu: ad} ve kırmızı kart / kendi kalesine gol satırları.
+    Kadro yayımlanmamışsa üçü de boştur."""
+    rows, names, incidents = [], {}, []
     for side in summary.get("rosters") or []:
         team = registry.add(int(side["team"]["id"]), side["team"]["displayName"])
         for p in side.get("roster") or []:
@@ -100,10 +102,14 @@ def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegis
                          int(p.get("formationPlace") or 0) if p["starter"] else 0,
                          min(length, max(1, end - start)),
                          int(stats.get("totalGoals", 0)), int(stats.get("goalAssists", 0))))
-    return rows, names
+            own_goals = int(stats.get("ownGoals", 0))
+            if reds or own_goals:
+                incidents.append((event_id, pid, len(reds), own_goals))
+    return rows, names, incidents
 
 
-def fetch_lineups(competition: str, event_id: int, extra_time: bool, registry: TeamRegistry) -> tuple[list, dict]:
+def fetch_lineups(competition: str, event_id: int, extra_time: bool,
+                  registry: TeamRegistry) -> tuple[list, dict, list]:
     summary = get_json(_url(competition, "/summary"), {"event": event_id})
     try:
         return parse_lineups(summary, event_id, 120 if extra_time else 90, registry)

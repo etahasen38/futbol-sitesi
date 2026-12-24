@@ -376,6 +376,48 @@ def test_recent_matches_and_history():
     assert history[-1]["market_value_eur"] == now["market_value_eur"]
 
 
+def step(value, target, goals=0, assists=0, cup=False, punished=False):
+    """match_step'in euro karşılığı."""
+    m = pd.DataFrame([dict(goals=goals, assists=assists, cup=cup, punished=punished)])
+    return value * (np.exp(pe.match_step(np.log([value]), np.log([target]), m)[0]) - 1)
+
+
+def test_match_step_is_capped():
+    million = 1_000_000
+    assert step(10 * million, 90 * million) == pytest.approx(0.035 * 10 * million)
+    assert step(10 * million, million) == pytest.approx(-0.025 * 10 * million)
+    assert step(10 * million, 90 * million, cup=True) == pytest.approx(0.05 * 10 * million)
+    assert step(10 * million, million, cup=True) == pytest.approx(-0.03 * 10 * million)
+    assert step(150 * million, 300 * million, goals=3) == pytest.approx(2.5 * million)
+    assert step(150 * million, 50 * million, cup=True) == pytest.approx(-2 * million)
+    assert 1.4 * million < step(95 * million, 95 * million, goals=2) < 2.5 * million
+
+
+def test_scorer_never_loses_value_unless_punished():
+    assert step(9e7, 5e7) < 0
+    assert step(9e7, 5e7, goals=1) > 0 and step(9e7, 5e7, assists=1) > 0
+    assert step(9e7, 5e7, goals=1, punished=True) < 0
+
+
+def test_published_value_follows_the_steps(monkeypatch):
+    monkeypatch.setattr(config, "VALUE_START_MATCHES", 5)
+    model = make_model(scorers=(109,))
+    path, settled = model._walk({c: lg.market_factor for c, lg in config.LEAGUES.items()})
+    ratio = path[1:] / path[:-1] - 1
+    known = settled[:-1]                       # ilk değerleme dönemi sınırların dışındadır
+    assert known.any() and not known.all()
+    assert ratio[known].max() <= 0.035 + 1e-9 and ratio[known].min() >= -0.025 - 1e-9
+    deltas = [m["value_delta"] for m in model.recent_matches(str.upper)[109] if m["value_delta"] is not None]
+    assert deltas and min(deltas) >= 0
+    assert model.build()["market_value_eur"].tolist() == pe.round_value(path[-1]).tolist()
+
+
+def test_newcomer_has_no_value_delta_yet():
+    model = make_model(scorers=(109,))         # herkesin maç sayısı ilk değerleme dönemini bitirmeye yetmez
+    assert all(m["value_delta"] is None for m in model.recent_matches(str.upper)[109])
+    assert pd.isna(model.build().set_index("player_id").at[109, "value_delta_7d"])
+
+
 def test_transferred_player_takes_the_new_team():
     run_lineups = make_model().rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals",
                                      "assists"]].copy()

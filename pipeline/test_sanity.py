@@ -181,6 +181,16 @@ def test_recent_matches_are_consistent(players):
     assert move.median() < 15 and move.quantile(0.99) < 90
 
 
+def test_single_match_value_moves_are_small(players):
+    rows = [(p.name, m["goals"] + m["assists"], m["value_delta"], p.market_value_eur) for p in
+            players[["name", "recent_matches", "market_value_eur"]].itertuples(index=False)
+            for m in p.recent_matches if m["value_delta"] is not None]
+    d = pd.DataFrame(rows, columns=["oyuncu", "katkı", "değişim", "değer"])
+    show("Tek maçta en çok artan ve düşen", pd.concat([d.nlargest(5, "değişim"), d.nsmallest(5, "değişim")]))
+    assert d["değişim"].max() <= config.VALUE_MATCH_LIMIT_EUR[1] and d["değişim"].min() >= -config.VALUE_MATCH_LIMIT_EUR[0]
+    assert (d.loc[d["katkı"] > 0, "değişim"] < 0).mean() < 0.01   # yalnızca kırmızı kart ve kendi kalesine gol
+
+
 # --- Veri ---
 
 def test_cache_is_complete():

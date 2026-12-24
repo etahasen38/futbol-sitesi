@@ -10,7 +10,7 @@ export interface CompareRow {
 
 /** Son maçlardaki toplam değişim; hiç maç yoksa null. */
 export const trend = (p: Player, key: 'elo_delta' | 'value_delta') =>
-  p.recent_matches.length ? p.recent_matches.reduce((sum, m) => sum + (m[key] ?? 0), 0) : null
+  p.recent_matches.some((m) => m[key] !== null) ? p.recent_matches.reduce((sum, m) => sum + (m[key] ?? 0), 0) : null
 
 const signedEuro = (x: number | null) =>
   x === null ? '—' : x === 0 ? '€0' : `${x > 0 ? '+' : '−'}${euroMillions(Math.abs(x))}`

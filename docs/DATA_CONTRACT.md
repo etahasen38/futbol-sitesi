@@ -201,16 +201,22 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
 | `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
 | `attack_impact_elo`, `defense_impact_elo` | `impact_elo`'nun mevkiye göre bölünmüş hali; toplamları `impact_elo`'dur |
 | `history` | Ay sonu ve bugünkü `elo` ile `market_value_eur`. Hiç oynamamış oyuncuda yalnızca bugün vardır |
-| `recent_matches` | Bu sezon oynadığı son 6 maç, en yenisi başta. `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null` |
+| `recent_matches` | Bu sezon oynadığı son 6 maç, en yenisi başta. `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
 
 `impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Değer eksi olabilir: yedeği o an daha formdadır.
 
-`market_value_eur` = Elo × üst kuyruk × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı.
+Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı. `market_value_eur` bu hedefi yavaşça izler.
 
 - **Elo:** değer Elo ile üstel artar. Mevkisinin ortalamasından belirgin biçimde iyi üreten oyuncuda ("parlak"), liginin en güçlü ligden zayıflığının %5'i, düzenli UEFA maçı oynuyorsa %15'e kadarı geri verilir; az süre almasının Elo'suna etkisi de kısmen geri eklenir. Bu düzeltmeler yalnızca değerlemededir, `player_elo` değişmez.
 - **Üst kuyruk:** mevkisinin ilk %5'ine ve ilk %1'ine giren oyuncuda artış her eşikte dikleşir. 27 yaşından sonra azalır, 31'de biter.
 - **Hücum/yaş primi:** 20-27 yaşındaki parlak `ST`, `LW`, `RW` ve `AM` oyuncusunda en çok %20.
 - 60 milyon euronun üstü sıkıştırılır, lig toplamları Transfermarkt'ın Eylül 2026 toplamlarına ayarlanır.
+- **Atalet:** her maçta değer, hedefle arasındaki farkın %12'sini kapatır. Gol +%0,8, asist +%0,5 ekler; bu pay takım sonucuna bağlı değildir. Bir maçtaki toplam değişim lig maçında en çok +%3,5 / −%2,5, UEFA maçında +%5 / −%3 olur ve hiçbir maçta +2,5 / −2 milyon euroyu geçmez.
+- **Gol/asist koruması:** gol ya da asist yapan oyuncunun değeri o maçta düşmez. Kırmızı kart gören ya da kendi kalesine atan bu korumadan yararlanmaz.
+- **İlk değerleme:** kayıtlardaki ilk 15 maçında değer, hedeflerin son maçlara ağırlık veren ortalamasıdır ve yukarıdaki sınırlar uygulanmaz. Bu dönemde `value_delta` ve `value_delta_7d` `null` olur.
+- 14 günden uzun süre oynamayan oyuncunun değeri hedefe günde en çok binde 1 yaklaşır.
+
+`player_elo` içindeki takım payı takımın son 10 maçtaki ortalama Elo'sundan gelir; tek bir sonuç oyuncunun Elo'sunu sert değiştirmez.
 
 ```json schema=league
 {

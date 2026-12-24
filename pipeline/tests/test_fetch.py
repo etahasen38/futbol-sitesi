@@ -200,7 +200,7 @@ def test_match_statuses():
 
 
 def test_lineup_minutes_goals_and_unused_subs():
-    rows, names = espn.parse_lineups({"rosters": [lineup(1, 100, goals=2)]}, 5, 90, TeamRegistry())
+    rows, names, _ = espn.parse_lineups({"rosters": [lineup(1, 100, goals=2)]}, 5, 90, TeamRegistry())
     by_player = {r[2]: r for r in rows}
     assert by_player[100][5] == 60 and by_player[111][5] == 30 and by_player[101][5] == 90
     assert by_player[108][6] == 2 and 112 not in by_player
@@ -210,8 +210,23 @@ def test_lineup_minutes_goals_and_unused_subs():
 def test_red_card_and_stoppage_time_minutes():
     side = lineup(1, 100)
     side["roster"][1]["plays"] = [{"clock": {"displayValue": "45'+2'"}, "redCard": True}]
-    rows, _ = espn.parse_lineups({"rosters": [side]}, 5, 90, TeamRegistry())
+    side["roster"][2]["stats"] = [{"name": "ownGoals", "value": 1.0}]
+    rows, _, incidents = espn.parse_lineups({"rosters": [side]}, 5, 90, TeamRegistry())
     assert {r[2]: r[5] for r in rows}[101] == 45
+    assert incidents == [(5, 101, 1, 0), (5, 102, 0, 1)]
+
+
+def test_incidents_mark_lineup_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "LINEUPS_DIR", tmp_path / "lineups")
+    monkeypatch.setattr(config, "INCIDENTS_CSV", tmp_path / "incidents.csv")
+    path = fetch_daily.lineup_path("TUR-1", "2026-09-01")
+    path.parent.mkdir(parents=True)
+    pd.DataFrame([(5, "a", p, "4-3-3", 1, 90, 0, 0) for p in (1, 2)], columns=espn.LINEUP_COLUMNS).to_csv(path, index=False)
+    assert not fetch_daily.load_lineups()["punished"].any()
+    fetch_daily.save_incidents([(5, 2, 1, 0)])
+    fetch_daily.save_incidents([(5, 2, 1, 0), (6, 1, 0, 1)])
+    assert len(fetch_daily.load_incidents()) == 2
+    assert fetch_daily.load_lineups()["punished"].tolist() == [False, True]
 
 
 def make_season(n=8):
