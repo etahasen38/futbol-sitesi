@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  // Göreli yol: site bir alt dizinde (ör. GitHub Pages) yayınlansa da veriler bulunur.
-  base: './',
+  // Site alan adının kökünde yayınlanır (Cloudflare). Alt klasörde yayınlanırsa dosyalar bulunamaz.
+  base: '/',
   plugins: [react(), tailwindcss()],
 })

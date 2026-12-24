@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LeagueTable } from './components/LeagueTable'
 import { PlayersTable } from './components/PlayersTable'
+import { SiteFooter } from './components/SiteFooter'
 import { NO_CHANGES, Simulator } from './components/Simulator'
 import { LEAGUES } from './leagues'
 import type { Modifications } from './sim/engine'
@@ -36,7 +37,13 @@ function Site({ data }: { data: Data }) {
     <>
       <header className="border-b border-line bg-panel">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 pb-3">
-          <h1 className="text-xl font-semibold">Futbol Elo</h1>
+          <h1 className="flex items-center gap-2.5 text-xl font-semibold">
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-7">
+              <rect width="16" height="16" rx="3" className="fill-raised" />
+              <path d="M3 12l4-5 3 2 3-5" fill="none" strokeWidth="2" className="stroke-accent" />
+            </svg>
+            TransferLab
+          </h1>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p className="text-xs text-soft">
               Son güncelleme:{' '}
@@ -69,6 +76,7 @@ function Site({ data }: { data: Data }) {
         {tab === 'oyuncular' && <PlayersTable key={league} teams={data.teams} players={data.players} league={league} />}
         {tab === 'simulator' && <Simulator data={data} league={league} mods={mods} onMods={setMods} />}
       </main>
+      <SiteFooter />
     </>
   )
 }
