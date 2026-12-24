@@ -5,7 +5,7 @@ export const DEFAULT_ITERATIONS = 5000
 
 /**
  * Kadro değişikliğinin yarattığı Elo farkının gollere etkisi: log(lambda_home / lambda_away)
- * her Elo puanında bu kadar değişir. 2022-2026 arası iki ligin maçlarından tahmin edildi.
+ * her Elo puanında bu kadar değişir. 2022-2026 arası Süper Lig ve Premier League maçlarından tahmin edildi.
  */
 export const LOG_GOAL_RATIO_PER_ELO = 0.0035
 
@@ -16,9 +16,15 @@ export interface Modifications {
   transferredPlayers: { playerId: string; toTeamId: string }[]
 }
 
+/** Oyuncunun simülasyonda kullanılan alanları */
+export type SimPlayer = Pick<Player, 'id' | 'team_id' | 'attack_impact_elo' | 'defense_impact_elo'>
+export type SimTeam = Pick<Team, 'id' | 'elo' | 'attack_rating' | 'defense_rating' | 'points' | keyof Outcome>
+
 export interface SimInput {
-  teams: Team[]
-  players: Player[]
+  /** Yalnızca simüle edilen ligin takımları */
+  teams: SimTeam[]
+  /** Senaryoda adı geçen oyuncular; başka ligden de olabilir */
+  players: SimPlayer[]
   fixtures: Fixture[]
   league: string
   modifications: Modifications
@@ -37,6 +43,7 @@ export interface TeamResult {
   teamId: string
   baselineElo: number
   scenarioElo: number
+  change: Change
   baseline: Outcome
   scenario: Outcome
   /** senaryo - baseline */
@@ -66,24 +73,47 @@ export function goalAverages(fixtures: Fixture[]): GoalAverages {
 
 type Rated = Pick<Team, 'attack_rating' | 'defense_rating'>
 
+/** Kadro değişikliğinin takıma etkisi, Elo olarak. Eksi: takım zayıflar. */
+export interface Change {
+  attack: number
+  defense: number
+}
+const NONE: Change = { attack: 0, defense: 0 }
+
 /**
- * DATA_CONTRACT.md'deki beklenen gol formülü; üstüne kadro değişikliğinin Elo farkı eklenir.
- * `eloShift` = ev sahibinin Elo değişimi - deplasmanın Elo değişimi.
+ * DATA_CONTRACT.md'deki beklenen gol formülü. Hücum değişimi takımın attığı golü, savunma değişimi
+ * yediği golü etkiler; toplam etki tek Elo farkı kullanılsaydı olacağı kadardır.
  */
-export function expectedGoals(home: Rated, away: Rated, averages: GoalAverages, eloShift = 0) {
-  const factor = Math.exp((LOG_GOAL_RATIO_PER_ELO * eloShift) / 2)
+export function expectedGoals(home: Rated, away: Rated, averages: GoalAverages, homeChange = NONE, awayChange = NONE) {
+  const factor = (own: Change, other: Change) => Math.exp(LOG_GOAL_RATIO_PER_ELO * (own.attack - other.defense))
   return {
-    lambda_home: averages.home * home.attack_rating * away.defense_rating * factor,
-    lambda_away: (averages.away * away.attack_rating * home.defense_rating) / factor,
+    lambda_home: averages.home * home.attack_rating * away.defense_rating * factor(homeChange, awayChange),
+    lambda_away: averages.away * away.attack_rating * home.defense_rating * factor(awayChange, homeChange),
   }
 }
 
-/** Kadro değişikliklerinin takım Elo'larına etkisi: {takım: Elo farkı}. */
-export function eloChanges(players: Player[], teams: Team[], mods: Modifications): Map<string, number> {
+/** Ev sahibi galibiyeti, beraberlik ve deplasman galibiyeti olasılıkları */
+export function matchProbabilities(lambdaHome: number, lambdaAway: number) {
+  const home = poissonCdf(lambdaHome)
+  const away = poissonCdf(lambdaAway)
+  const at = (cdf: Float64Array, k: number) => cdf[k]! - (k ? cdf[k - 1]! : 0)
+  let win = 0
+  let draw = 0
+  for (let k = 0; k <= MAX_GOALS; k++) {
+    draw += at(home, k) * at(away, k)
+    if (k) win += at(home, k) * away[k - 1]!
+  }
+  return { home: win, draw, away: Math.max(0, 1 - win - draw) }
+}
+
+/** Kadro değişikliklerinin takımlara etkisi. Yalnızca değişen takımlar bulunur. */
+export function squadChanges(players: SimPlayer[], mods: Modifications): Map<string, Change> {
   const byId = new Map(players.map((p) => [p.id, p]))
-  const teamIds = new Set(teams.map((t) => t.id))
-  const changes = new Map<string, number>()
-  const add = (team: string, elo: number) => changes.set(team, (changes.get(team) ?? 0) + elo)
+  const changes = new Map<string, Change>()
+  const add = (team: string, p: SimPlayer, sign: 1 | -1) => {
+    const c = changes.get(team) ?? NONE
+    changes.set(team, { attack: c.attack + sign * p.attack_impact_elo, defense: c.defense + sign * p.defense_impact_elo })
+  }
   const find = (id: string) => {
     const player = byId.get(id)
     if (!player) throw new Error(`Bilinmeyen oyuncu: ${id}`)
@@ -93,16 +123,15 @@ export function eloChanges(players: Player[], teams: Team[], mods: Modifications
   const removed = new Set(mods.removedPlayerIds)
   for (const id of removed) {
     const p = find(id)
-    add(p.team_id, -p.impact_elo)
+    add(p.team_id, p, -1)
   }
   // Aynı oyuncu iki kez transfer edilirse sonuncusu, hem çıkarılıp hem transfer edilirse çıkarma geçerlidir.
   const transfers = new Map(mods.transferredPlayers.map((t) => [t.playerId, t.toTeamId]))
   for (const [id, toTeamId] of transfers) {
     const p = find(id)
-    if (!teamIds.has(toTeamId)) throw new Error(`Bilinmeyen takım: ${toTeamId}`)
     if (removed.has(id) || p.team_id === toTeamId) continue
-    add(p.team_id, -p.impact_elo)
-    add(toTeamId, p.impact_elo)
+    add(p.team_id, p, -1)
+    add(toTeamId, p, 1)
   }
   return changes
 }
@@ -138,11 +167,11 @@ function draw(cdf: Float64Array, u: number): number {
   return k
 }
 
-/** Bir ligin kalan maçlarını `iterations` kez oynatır. `changes`: kadro değişikliğinin takım Elo'suna etkisi. */
+/** Bir ligin kalan maçlarını `iterations` kez oynatır. `changes`: kadro değişikliklerinin takımlara etkisi. */
 export function simulateSeason(
-  teams: Team[],
-  fixtures: Fixture[],
-  changes: Map<string, number>,
+  teams: SimTeam[],
+  allFixtures: Fixture[],
+  changes: Map<string, Change>,
   rules: LeagueRules,
   iterations: number,
   seed: number,
@@ -150,22 +179,30 @@ export function simulateSeason(
   const n = teams.length
   const index = new Map(teams.map((t, i) => [t.id, i]))
   const headToHead = rules.tiebreak === 'head_to_head'
+  const byWins = rules.tiebreak === 'wins'
+  const fixtures = [...allFixtures].sort((a, b) => a.date.localeCompare(b.date))
 
-  // Oynanmış maçlar her simülasyonda aynıdır. Puan, silinen puanları içerdiği için teams.json'dan gelir.
+  // Oynanmış maçlar her simülasyonda aynıdır. Puan, silinen puanları içerdiği için puan durumundan gelir.
   const basePoints = Int32Array.from(teams, (t) => t.points)
   const baseGd = new Int32Array(n)
   const baseGf = new Int32Array(n)
+  const baseWins = new Int32Array(n)
   const basePairPts = new Int32Array(n * n) // [takım * n + rakip]: aralarındaki maçlarda alınan puan
   const basePairGd = new Int32Array(n * n)
 
   const points = new Int32Array(n)
   const gd = new Int32Array(n)
   const gf = new Int32Array(n)
+  const wins = new Int32Array(n)
   const pairPts = new Int32Array(n * n)
   const pairGd = new Int32Array(n * n)
 
   const averages = goalAverages(fixtures)
-  const remaining: { h: number; a: number; homeCdf: Float64Array; awayCdf: Float64Array }[] = []
+  const cdfs = (h: number, a: number) => {
+    const goals = expectedGoals(teams[h]!, teams[a]!, averages, changes.get(teams[h]!.id), changes.get(teams[a]!.id))
+    return { h, a, homeCdf: poissonCdf(goals.lambda_home), awayCdf: poissonCdf(goals.lambda_away) }
+  }
+  const remaining: ReturnType<typeof cdfs>[] = []
   for (const f of fixtures) {
     const h = index.get(f.home_team_id)!
     const a = index.get(f.away_team_id)!
@@ -176,17 +213,37 @@ export function simulateSeason(
       baseGd[a]! += ag - hg
       baseGf[h]! += hg
       baseGf[a]! += ag
+      baseWins[h]! += Number(hg > ag)
+      baseWins[a]! += Number(ag > hg)
       basePairPts[h * n + a]! += hg > ag ? 3 : hg === ag ? 1 : 0
       basePairPts[a * n + h]! += ag > hg ? 3 : hg === ag ? 1 : 0
       basePairGd[h * n + a]! += hg - ag
       basePairGd[a * n + h]! += ag - hg
     } else {
-      const { lambda_home, lambda_away } = expectedGoals(
-        teams[h]!, teams[a]!, averages,
-        (changes.get(f.home_team_id) ?? 0) - (changes.get(f.away_team_id) ?? 0))
-      remaining.push({ h, a, homeCdf: poissonCdf(lambda_home), awayCdf: poissonCdf(lambda_away) })
+      remaining.push(cdfs(h, a))
     }
   }
+
+  // Bölünen lig: üst ve alt yarı kendi içinde birer maç daha yapar, alt yarı üst yarıyı geçemez.
+  const beforeSplit = rules.splitAfter ? (n * rules.splitAfter) / 2 : Infinity
+  const splitKnown = fixtures.length > beforeSplit // bölünme fikstürü açıklandı
+  const upper = new Int32Array(n)
+  if (splitKnown) {
+    // İlk bölümde yarılar kesinleşmiştir; aynı yarıdakiler bölünmeden sonra yalnızca birbirleriyle oynar.
+    const table = new Map(teams.map((t) => [t.id, 0]))
+    for (const f of fixtures.slice(0, beforeSplit)) {
+      if (f.status !== 'FINISHED') continue
+      const gap = f.home_goals! - f.away_goals!
+      table.set(f.home_team_id, table.get(f.home_team_id)! + (gap > 0 ? 3 : gap === 0 ? 1 : 0) * 1000 + gap)
+      table.set(f.away_team_id, table.get(f.away_team_id)! + (gap < 0 ? 3 : gap === 0 ? 1 : 0) * 1000 - gap)
+    }
+    const top = [...table].sort((x, y) => y[1] - x[1]).slice(0, n / 2)
+    for (const [id] of top) upper[index.get(id)!] = 1
+  }
+  const simulateSplit = rules.splitAfter !== undefined && !splitKnown
+  const pairings = simulateSplit
+    ? Array.from({ length: n * n }, (_, k) => cdfs(Math.floor(k / n), k % n))
+    : []
 
   const random = createRandom(seed)
   const lot = new Float64Array(n) // her şey eşitse kura
@@ -194,9 +251,11 @@ export function simulateSeason(
   const miniGd = new Int32Array(n)
   const order = Array.from({ length: n }, (_, i) => i)
   const compare = (x: number, y: number) =>
+    upper[y]! - upper[x]! ||
     points[y]! - points[x]! ||
     miniPts[y]! - miniPts[x]! ||
     miniGd[y]! - miniGd[x]! ||
+    (byWins ? wins[y]! - wins[x]! : 0) ||
     gd[y]! - gd[x]! ||
     gf[y]! - gf[x]! ||
     lot[y]! - lot[x]!
@@ -206,6 +265,29 @@ export function simulateSeason(
   const top4 = new Int32Array(n)
   const relegated = new Int32Array(n)
 
+  const play = ({ h, a, homeCdf, awayCdf }: ReturnType<typeof cdfs>) => {
+    const hg = draw(homeCdf, random())
+    const ag = draw(awayCdf, random())
+    const hp = hg > ag ? 3 : hg === ag ? 1 : 0
+    const ap = ag > hg ? 3 : hg === ag ? 1 : 0
+    points[h]! += hp
+    points[a]! += ap
+    gd[h]! += hg - ag
+    gd[a]! += ag - hg
+    gf[h]! += hg
+    gf[a]! += ag
+    if (byWins) {
+      wins[h]! += Number(hg > ag)
+      wins[a]! += Number(ag > hg)
+    }
+    if (headToHead) {
+      pairPts[h * n + a]! += hp
+      pairPts[a * n + h]! += ap
+      pairGd[h * n + a]! += hg - ag
+      pairGd[a * n + h]! += ag - hg
+    }
+  }
+
   for (let s = 0; s < iterations; s++) {
     points.set(basePoints)
     gd.set(baseGd)
@@ -214,24 +296,8 @@ export function simulateSeason(
       pairPts.set(basePairPts)
       pairGd.set(basePairGd)
     }
-    for (const { h, a, homeCdf, awayCdf } of remaining) {
-      const hg = draw(homeCdf, random())
-      const ag = draw(awayCdf, random())
-      const hp = hg > ag ? 3 : hg === ag ? 1 : 0
-      const ap = ag > hg ? 3 : hg === ag ? 1 : 0
-      points[h]! += hp
-      points[a]! += ap
-      gd[h]! += hg - ag
-      gd[a]! += ag - hg
-      gf[h]! += hg
-      gf[a]! += ag
-      if (headToHead) {
-        pairPts[h * n + a]! += hp
-        pairPts[a * n + h]! += ap
-        pairGd[h * n + a]! += hg - ag
-        pairGd[a * n + h]! += ag - hg
-      }
-    }
+    if (byWins) wins.set(baseWins)
+    for (const match of remaining) play(match)
     for (let i = 0; i < n; i++) lot[i] = random()
     if (headToHead) {
       // Puanı eşit takımların yalnızca kendi aralarındaki maçları
@@ -243,6 +309,19 @@ export function simulateSeason(
             miniPts[i]! += pairPts[i * n + j]!
             miniGd[i]! += pairGd[i * n + j]!
           }
+        }
+      }
+    }
+    if (simulateSplit) {
+      upper.fill(0)
+      order.sort(compare)
+      const table = [...order]
+      for (let i = 0; i < n; i++) upper[table[i]!] = Number(i < n / 2)
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < (i < n / 2 ? n / 2 : n); j++) {
+          const x = table[i]!
+          const y = table[j]!
+          play(pairings[random() < 0.5 ? x * n + y : y * n + x]!)
         }
       }
     }
@@ -269,19 +348,17 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x))
 /**
  * Baseline ve senaryoyu karşılaştırır.
  *
- * Baseline, teams.json'daki değerlerin kendisidir; böylece Lig Tablosu ile birebir aynıdır.
+ * Baseline, puan durumundaki değerlerin kendisidir; böylece lig sayfası ile birebir aynıdır.
  * Senaryo = baseline + iki simülasyonun farkı. İki simülasyon da aynı rastgele sayıları kullanır,
  * fark bu yüzden şansı değil kadro değişikliğini gösterir.
  */
 export function runWhatIf(input: SimInput): SimResult {
-  const { league, modifications, iterations = DEFAULT_ITERATIONS, seed = 2026 } = input
+  const { league, modifications, teams, fixtures, iterations = DEFAULT_ITERATIONS, seed = 2026 } = input
   const rules = LEAGUES[league]
   if (!rules) throw new Error(`Bilinmeyen lig: ${league}`)
-  const teams = input.teams.filter((t) => t.league === league)
-  const fixtures = input.fixtures.filter((f) => f.league === league)
 
-  const changes = eloChanges(input.players, input.teams, modifications)
-  const changed = teams.some((t) => changes.get(t.id))
+  const changes = squadChanges(input.players, modifications)
+  const changed = teams.some((t) => changes.has(t.id))
   const before = changed ? simulateSeason(teams, fixtures, new Map(), rules, iterations, seed) : null
   const after = changed ? simulateSeason(teams, fixtures, changes, rules, iterations, seed) : null
 
@@ -295,6 +372,7 @@ export function runWhatIf(input: SimInput): SimResult {
         top4_prob: t.top4_prob,
         relegation_prob: t.relegation_prob,
       }
+      const { attack, defense } = changes.get(t.id) ?? NONE
       const b = before?.get(t.id) ?? baseline
       const a = after?.get(t.id) ?? baseline
       const scenario: Outcome = {
@@ -306,7 +384,8 @@ export function runWhatIf(input: SimInput): SimResult {
       return {
         teamId: t.id,
         baselineElo: t.elo,
-        scenarioElo: t.elo + (changes.get(t.id) ?? 0),
+        scenarioElo: t.elo + attack + defense,
+        change: { attack, defense },
         baseline,
         scenario,
         delta: {

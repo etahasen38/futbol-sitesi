@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest'
+import { segments, ticks } from './chart'
+import { compareRows } from './compare'
+import type { Index } from './data'
+import { LEAGUES } from './leagues'
+import { link, parseHash, readScenario } from './router'
+import { knownScenario } from './scenario'
+import { search } from './search'
+import { movers, playerRanks, upcomingMatches } from './stats'
+import { readIndex, readLeague } from './testData'
+
+const entries = readIndex()
+const index: Index = { entries, byId: new Map(entries.map((e) => [e.id, e])), lastUpdated: '' }
+
+describe('adresler', () => {
+  it('oyuncu, takım ve lig bağlantıları geri okunur', () => {
+    expect(parseHash(link.player('espn-1'))).toMatchObject({ page: 'player', id: 'espn-1' })
+    expect(parseHash('#/team/galatasaray')).toMatchObject({ page: 'team', id: 'galatasaray' })
+    expect(parseHash(link.compare('x', 'y')).query.get('b')).toBe('y')
+    expect(parseHash('')).toMatchObject({ page: 'league', id: 'TUR-1' })
+    expect(parseHash('#oyuncular')).toMatchObject({ page: 'players', id: 'TUR-1' })
+    expect(parseHash('#/yok').page).toBe('missing')
+    expect(parseHash('#/league/XXX-9').page).toBe('missing')
+    expect(parseHash('#/player/%E0%A4%A').id).toBe('')
+  })
+  it('senaryo adresten aynen okunur, bilinmeyen oyuncu ayıklanır', () => {
+    const [p, q] = entries.filter((e) => e.type === 'player')
+    const mods = { removedPlayerIds: [p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'galatasaray' }] }
+    expect(readScenario(parseHash(link.simulator('TUR-1', mods)).query)).toEqual(mods)
+    expect(knownScenario({ removedPlayerIds: ['yok', p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'yok' }] }, index))
+      .toEqual({ mods: { removedPlayerIds: [p!.id], transferredPlayers: [] }, dropped: 2 })
+  })
+})
+
+describe('arama', () => {
+  it('Türkçe harf aramadan da bulur, takım oyuncudan önce gelir', () => {
+    expect(search(entries, 'fenerbahce', 5)[0]!.id).toBe('fenerbahce')
+    expect(search(entries, 'arda guler', 5)[0]!.name).toBe('Arda Güler')
+    expect(search(entries, 'guler arda', 5)[0]!.name).toBe('Arda Güler')
+    expect(search(entries, 'a', 5)).toEqual([])
+  })
+  it('her tuşta takılmayacak kadar hızlıdır', () => {
+    const start = performance.now()
+    for (const q of ['ma', 'man', 'manc', 'an']) search(entries, q, 8)
+    expect((performance.now() - start) / 4).toBeLessThan(30)
+  })
+})
+
+it('grafik eksenleri veriyi kapsar, uzun boşlukta çizgi kopar', () => {
+  for (const [min, max] of [[1587, 1809], [20.4e6, 64.6e6], [5, 5], [0, 0]] as const) {
+    const t = ticks(min, max)
+    expect(t.length).toBeGreaterThan(1)
+    expect(t[0]).toBeLessThanOrEqual(min)
+    expect(t.at(-1)).toBeGreaterThanOrEqual(max)
+  }
+  const at = (date: string) => ({ date, value: 1 })
+  expect(segments([at('2024-05-31'), at('2024-08-31'), at('2025-08-31')]).map((s) => s.length)).toEqual([2, 1])
+})
+
+describe.each(Object.keys(LEAGUES))('%s', (code) => {
+  const league = readLeague(code)
+  it('bütün takımların sıradaki maçları ve olasılıkları tutarlı', () => {
+    for (const t of league.teams) {
+      const matches = upcomingMatches(league, t.id)
+      expect(matches.length).toBeLessThanOrEqual(5)
+      for (const m of matches) {
+        expect(m.opponent.id).not.toBe(t.id)
+        expect(m.win + m.draw + m.loss).toBeCloseTo(1)
+        expect([0, 1, 2, 3, 4]).toContain(m.difficulty)
+      }
+    }
+  })
+  it('yükselenler artı, düşenler eksi; en yüksek Elo ligde birinci', () => {
+    for (const by of ['elo', 'value'] as const) {
+      const key = by === 'elo' ? 'elo_delta_7d' : 'value_delta_7d'
+      const { up, down } = movers(league.players, by)
+      expect(up.every((p) => p[key]! > 0) && down.every((p) => p[key]! < 0)).toBe(true)
+      expect(up.map((p) => p[key])).toEqual(up.map((p) => p[key]).sort((a, b) => b! - a!))
+    }
+    const top = league.players.reduce((a, b) => (b.player_elo > a.player_elo ? b : a))
+    expect(playerRanks(top, league.players)).toMatchObject({ league: { place: 1 }, position: { place: 1 } })
+  })
+})
+
+it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {
+  const [a, b] = [...readLeague('ENG-1').players].sort((x, y) => y.player_elo - x.player_elo).filter((_, i) => i === 0 || i === 300)
+  const rows = compareRows(a!, b!)
+  expect(rows.find((r) => r.label === 'Oyuncu Elo')!.better).toBe(0)
+  expect(compareRows(b!, a!).find((r) => r.label === 'Oyuncu Elo')!.better).toBe(1)
+  expect(rows.find((r) => r.label === 'Yaş')!.better).toBeNull()
+  expect(compareRows(a!, a!).every((r) => r.better === null)).toBe(true)
+})

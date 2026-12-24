@@ -7,10 +7,10 @@ Sürüm: 2.0
 | Dosya (`web/public/data/` altında) | İçerik | Ne zaman yüklenir |
 |---|---|---|
 | `meta.json` | Güncelleme zamanı, lig listesi, toplamlar | Açılışta |
-| `search_index.json` | Bütün takım ve oyuncular, arama için en az alan | Arama kutusu açılınca |
+| `search_index.json` | Bütün takım ve oyuncular, arama için en az alan | Açılışta |
 | `uefa_rankings.json` | Avrupa geneli ilk 100 takım ve ilk 100 oyuncu | Avrupa sayfasında |
 | `leagues/{lig}.json` | Bir ligin puan durumu, takımları, fikstürü, oyuncuları | O lig açılınca |
-| `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Bugünkü arayüz yeni dosyalara geçene kadar |
+| `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Arayüz artık okumaz; kaldırılabilir |
 
 ## 1. Genel kurallar
 
@@ -182,7 +182,10 @@ ev_golü        = ligin maç başı ev golü ortalaması        × ev.attack_rat
 deplasman_golü = ligin maç başı deplasman golü ortalaması × deplasman.attack_rating × ev.defense_rating
 ```
 
-What-If simülatörü kadro değişikliğini bunun üstüne ekler: `d` = ev sahibinin Elo değişimi − deplasmanın Elo değişimi olmak üzere `ev_golü × exp(0.00175 × d)` ve `deplasman_golü ÷ exp(0.00175 × d)`.
+What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hücum değişimi `Δh`, çıkan ve gelen oyuncuların `attack_impact_elo` toplamıdır (çıkan eksi, gelen artı); savunma değişimi `Δs` aynı biçimde `defense_impact_elo`'dan gelir:
+
+- `ev_golü × exp(0.0035 × (Δh_ev − Δs_deplasman))`
+- `deplasman_golü × exp(0.0035 × (Δh_deplasman − Δs_ev))`
 
 **fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur.
 
@@ -390,7 +393,7 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler: `d` = ev sahi
 
 ## 6. Eski dosyalar
 
-Bugünkü arayüz bunları okur; şemaları 1.3 sürümüyle aynıdır, değerleri yeni modelden gelir. `position` on mevkinin gruplanmış halidir: `GK`; `DEF` = `CB`, `LB`, `RB`; `MID` = `DM`, `CM`, `AM`; `FWD` = `LW`, `RW`, `ST`. Arayüz yeni dosyalara geçince bu bölüm ve üç dosya kaldırılır.
+Arayüz v2.0'dan beri bunları okumaz; pipeline kaldırılana kadar üretmeyi sürdürür. Şemaları 1.3 sürümüyle aynıdır, değerleri yeni modelden gelir. `position` on mevkinin gruplanmış halidir: `GK`; `DEF` = `CB`, `LB`, `RB`; `MID` = `DM`, `CM`, `AM`; `FWD` = `LW`, `RW`, `ST`. Dosyalar kaldırılınca bu bölüm de silinir.
 
 ```json schema=teams
 {

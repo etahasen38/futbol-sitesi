@@ -1,0 +1,87 @@
+import { useEffect, useReducer, useState } from 'react'
+import type { Fixture, IndexEntry, LeagueFile, Meta, Player, Team, UefaRankings } from './types'
+
+export interface League {
+  id: string
+  teams: Team[]
+  players: Player[]
+  fixtures: Fixture[]
+}
+
+/** Arama dosyası; takım ve oyuncunun hangi ligde olduğunu da buradan biliriz. */
+export interface Index {
+  entries: IndexEntry[]
+  byId: Map<string, IndexEntry>
+  lastUpdated: string
+}
+
+const requests = new Map<string, Promise<unknown>>()
+
+/** Her dosya bir kez indirilir. Başarısız istek saklanmaz; sayfaya yeniden girince tekrar denenir. */
+function load<T>(name: string): Promise<T> {
+  let request = requests.get(name) as Promise<T> | undefined
+  if (!request) {
+    request = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).catch(() => {
+      throw new Error('Sunucuya bağlanılamadı')
+    }).then((response) => {
+      if (!response.ok) throw new Error(`${name}.json yüklenemedi (HTTP ${response.status})`)
+      return response.json() as Promise<T>
+    })
+    request.catch(() => requests.delete(name))
+    requests.set(name, request)
+  }
+  return request
+}
+
+export function toLeague(file: LeagueFile): League {
+  const table = new Map(file.standings.map((s) => [s.team_id, s]))
+  return {
+    id: file.id,
+    players: file.players,
+    fixtures: file.fixtures,
+    teams: file.teams.map((t) => ({ ...t, ...table.get(t.id)! })).sort((a, b) => a.position - b.position),
+  }
+}
+
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+export function useMeta() {
+  return useFile(() => Promise.all([load<Meta>('meta'), load<IndexEntry[]>('search_index')]).then(([meta, entries]) => ({
+    meta, index: { entries, byId: new Map(entries.map((e) => [e.id, e])), lastUpdated: meta.last_updated } satisfies Index,
+  })))
+}
+
+export const useUefa = () => useFile(() => load<UefaRankings>('uefa_rankings'))
+
+function useFile<T>(start: () => Promise<T>) {
+  const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null })
+  useEffect(() => {
+    let live = true
+    start().then((data) => live && setState({ data, error: null }), (e) => live && setState({ data: null, error: message(e) }))
+    return () => { live = false }
+    // Dosya bileşen ömrü boyunca değişmez.
+  }, [])
+  return state
+}
+
+const loaded = new Map<string, League>()
+
+/** Yalnızca istenen ligleri indirir. İnen ligler `leagues` içinde hemen kullanılabilir. */
+export function useLeagues(codes: string[]) {
+  const [, refresh] = useReducer((n: number) => n + 1, 0)
+  const [error, setError] = useState<string | null>(null)
+  const key = [...new Set(codes)].sort().join()
+  useEffect(() => {
+    let live = true
+    setError(null)
+    for (const code of key.split(',')) {
+      if (!code || loaded.has(code)) continue
+      load<LeagueFile>(`leagues/${code}`).then((file) => {
+        if (!loaded.has(code)) loaded.set(code, toLeague(file))
+        if (live) refresh()
+      }).catch((e: unknown) => live && setError(message(e)))
+    }
+    return () => { live = false }
+  }, [key])
+  return { leagues: loaded as ReadonlyMap<string, League>, ready: codes.every((c) => loaded.has(c)), error }
+}

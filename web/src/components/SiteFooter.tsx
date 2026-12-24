@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react'
+import { shortDate } from '../format'
 
 function InfoDialog({ title, children }: { title: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -25,32 +26,49 @@ function InfoDialog({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-export function SiteFooter() {
+export function SiteFooter({ lastUpdated }: { lastUpdated?: string }) {
+  const time = lastUpdated && new Date(lastUpdated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
   return (
     <footer className="mt-6 border-t border-line">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-5 text-xs text-soft">
-        <p>TransferLab. Değerler model tahminidir; resmi lig ya da kulüp verisi değildir.</p>
+        <p>
+          Değerler model tahminidir; resmi lig ya da kulüp verisi değildir.
+          {lastUpdated && ` Son güncelleme: ${shortDate(lastUpdated, true)}, ${time}.`}
+        </p>
         <div className="flex flex-wrap gap-5">
           <InfoDialog title="Metodoloji ve Hakkımızda">
             <section>
               <h3>TransferLab nedir?</h3>
-              <p>Süper Lig ve Premier League takımlarının gücünü, oyuncuların takıma etkisini ve tahmini piyasa değerini hesaplayan, transferlerin sezonu nasıl değiştireceğini denemeni sağlayan bağımsız bir sitedir. Hiçbir lig, kulüp ya da veri sağlayıcıyla bağlantısı yoktur.</p>
+              <p>Avrupa'nın on ligindeki takımların gücünü, oyuncuların takıma etkisini ve tahmini piyasa değerini hesaplayan, transferlerin sezonu nasıl değiştireceğini denemeni sağlayan bağımsız bir sitedir. Hiçbir lig, kulüp ya da veri sağlayıcıyla bağlantısı yoktur.</p>
+            </section>
+            <section>
+              <h3>Kapsam</h3>
+              <p>Ligler: Süper Lig, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Liga Portugal, Belgian Pro League ve Scottish Premiership. Bunlara Şampiyonlar Ligi, Avrupa Ligi ve Konferans Ligi maçları eklenir.</p>
+              <p className="mt-2">Takım gücü, tamamlanmış son beş sezonun ve bu sezonun maçlarından hesaplanır. Oyuncu verisi daha kısadır: ilk 11 ve değişiklik bilgisi 2025/26 sezonundan başlar.</p>
             </section>
             <section>
               <h3>Takım Elo'su</h3>
-              <p>Son beş sezonun ve bu sezonun maçları sırayla işlenir. Her maçtan sonra puan; sonuca, gol farkına, rakibin gücüne ve ev sahibi avantajına göre değişir. Derbilerin ağırlığı biraz fazladır. Her sezon başında takımlar lig ortalamasına %20 yaklaştırılır. Hükmen sonuçlanan maçlar sayılmaz.</p>
+              <p>Bütün maçlar tarih sırasıyla işlenir. Her maçtan sonra puan; sonuca, gol farkına, rakibin gücüne ve ev sahibi avantajına göre değişir. UEFA maçlarının ağırlığı lig maçlarından biraz fazladır. Farklı liglerin takımları bu maçlarda karşılaştığı için bütün takımlar aynı ölçekte sıralanabilir. Hükmen sonuçlanan maçlar sayılmaz.</p>
             </section>
             <section>
-              <h3>Oyuncu Elo'su, takıma etkisi ve piyasa değeri</h3>
-              <p>Oyuncu Elo'su takımın gücünden, oynanan süreden, gol ve asistten, savunmacılarda da takımın savunmasından hesaplanır. Takıma etkisi, oyuncunun yerine bir yedek oynasaydı takımın kaybedeceği Elo'nun tahminidir. Piyasa değeri bunlara yaş, mevki ve lig düzeyi eklenerek bulunur; gerçek bonservis bedelinden belirgin biçimde sapabilir. Süper Lig'de oynanan dakikalar ilk 11 ve yedek girişlerinden tahmin edilir.</p>
+              <h3>On mevki</h3>
+              <p>Her oyuncunun mevkisi, ilk 11'deki görev yerinden bulunur: kaleci (GK), stoper (CB), sol ve sağ bek (LB, RB), ön libero (DM), merkez (CM) ve ofansif orta saha (AM), sol ve sağ kanat (LW, RW), santrfor (ST). Başka mevkilerde de yeterince oynadıysa en çok iki yan mevki yazılır. Hiç ilk 11'de başlamamış oyuncunun mevkisi kadro listesindeki grubundan tahmin edilir ve "tahmini" diye işaretlenir.</p>
+            </section>
+            <section>
+              <h3>Oyuncu Elo'su ve takıma etkisi</h3>
+              <p>Oyuncu Elo'su takımın gücünden, oynanan süreden, gol ve asistten, savunma oyuncularında takımın az gol yemesinden hesaplanır. Takıma etkisi (impact_elo), oyuncu kadrodan çıkınca takımın kaybedeceği Elo'dur ve aynı mevkideki en iyi yedekle kıyaslanarak bulunur: yedeği güçlü olan oyuncunun etkisi küçük, yeri doldurulamayanınki büyüktür. Yedeği o sırada daha formdaysa etki eksi çıkabilir. Bu etki mevkiye göre hücum ve savunma olarak ikiye ayrılır.</p>
+            </section>
+            <section>
+              <h3>Piyasa değeri</h3>
+              <p>Oyuncu Elo'su, takıma etki, yaş, mevki ve ligin düzeyinden tahmin edilir. Ölçek, liglerin Eylül 2026'daki Transfermarkt toplam değerlerine göre ayarlanmıştır; tek tek oyuncu değerleri oradan alınmaz ve gerçek bonservis bedelinden belirgin biçimde sapabilir. Yaşı bilinmeyen oyuncu 25 yaşında sayılır. Grafiklerdeki geçmiş, bugünkü modelle geriye dönük hesaplanır; o gün yayımlanmış değerler değildir.</p>
             </section>
             <section>
               <h3>Lig olasılıkları ve simülatör</h3>
-              <p>Kalan maçlar, takımların hücum ve savunma gücüne göre 10.000 kez oynatılır. Simülatörde yaptığın değişiklik takımların Elo'sunu oyuncunun etkisi kadar değiştirir ve kalan maçlar yeniden oynatılır. Sakatlıklar, cezalar ve takım uyumu hesaba katılmaz.</p>
+              <p>Kalan maçlar, takımların hücum ve savunma gücüne göre 10.000 kez oynatılır. Simülatörde yaptığın değişiklikte oyuncunun hücum etkisi takımın attığı golü, savunma etkisi yediği golü değiştirir ve kalan maçlar yeniden oynatılır. Yani santrfor çıkınca en çok hücum, stoper ya da kaleci çıkınca en çok savunma zayıflar. Sakatlıklar, cezalar ve takım uyumu hesaba katılmaz.</p>
             </section>
             <section>
               <h3>Veri kaynakları</h3>
-              <p>Maç sonuçları football-data.co.uk ve ESPN'den, Premier League oyuncu istatistikleri Fantasy Premier League'den, Süper Lig oyuncu istatistikleri ESPN'den alınır. Sonuçlar bilgi ve eğlence amaçlıdır, bahis ya da yatırım tavsiyesi değildir.</p>
+              <p>Maç sonuçları football-data.co.uk ve ESPN'den alınıp birbiriyle karşılaştırılır. Kadrolar, ilk 11'ler ve oyuncu istatistikleri ESPN'den gelir. Veriler her gün güncellenir. Sonuçlar bilgi ve eğlence amaçlıdır, bahis ya da yatırım tavsiyesi değildir.</p>
             </section>
           </InfoDialog>
           <InfoDialog title="Gizlilik Politikası">
@@ -61,7 +79,7 @@ export function SiteFooter() {
             </section>
             <section>
               <h3>Çerezler ve tarayıcı depolaması</h3>
-              <p>Site kendi çerezini kullanmaz ve tarayıcına kalıcı veri kaydetmez. Aramaların ve simülatörde kurduğun senaryolar yalnızca tarayıcında işlenir, bize gönderilmez ve sayfayı kapattığında silinir.</p>
+              <p>Site kendi çerezini kullanmaz ve tarayıcına kalıcı veri kaydetmez. Aramaların, simülatörde kurduğun senaryolar ve indirdiğin görseller yalnızca tarayıcında işlenir, bize gönderilmez. Kurduğun senaryo sayfanın adresinde durur; bu adres tarayıcı geçmişinde kalabilir ve paylaştığın kişiler aynı senaryoyu görür.</p>
             </section>
             <section>
               <h3>Barındırma</h3>

@@ -5,6 +5,7 @@ const two = nf(2)
 const zero = nf(0)
 
 export const decimal = (x: number) => one.format(Math.round(x * 10) / 10 || 0).replace('-', '−')
+export const ratio = (x: number) => two.format(x)
 export const integer = (x: number) => zero.format(x)
 
 export function percent(p: number): string {
@@ -20,9 +21,22 @@ export function signed(x: number): string | null {
 }
 
 export const euroMillions = (x: number) => `€${(x < 1e6 ? two : one).format(x / 1e6)}M`
+/** Grafik ekseni için: €40M, €2,5M */
+export const euroShort = (x: number) => `€${String(Math.round(x / 1e4) / 100).replace('.', ',')}M`
 
 export const collator = new Intl.Collator('tr')
 
 /** Aramada "Gundogan" yazan "Gündoğan"ı da bulsun. */
 export const searchKey = (s: string) =>
   s.replace(/[ıİ]/g, 'i').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** İndirilen dosyanın adı için: "Arda Güler" -> "arda-guler" */
+export const fileSlug = (...names: string[]) => searchKey(names.join(' ')).replace(/[^a-z0-9]+/g, '-')
+
+/** "2026-12-24" ya da tam zaman; gün UTC olarak yazılmışsa kaymaz. */
+export function shortDate(iso: string, year = false): string {
+  return new Date(iso).toLocaleDateString('tr-TR', {
+    day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), ...(iso.length === 10 && { timeZone: 'UTC' }) })
+}
+export const monthYear = (iso: string) =>
+  new Date(iso).toLocaleDateString('tr-TR', { month: 'short', year: 'numeric', timeZone: 'UTC' })

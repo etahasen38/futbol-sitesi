@@ -13,18 +13,21 @@ interface Props {
 const head = 'px-3 py-2 text-xs font-medium text-soft whitespace-nowrap'
 const group = `${head} border-l border-line text-center`
 
+const SideChange = ({ value }: { value: number }) => (value ? <DeltaBadge value={value} /> : <span className="text-soft">—</span>)
+
 export function ResultsTable({ result, teams, selected, onSelect }: Props) {
   const rows = [...result.teams].sort((a, b) => b.scenario.expected_points - a.scenario.expected_points)
   return (
-    <TableFrame minWidth="min-w-[820px]">
+    <TableFrame minWidth="min-w-[880px]">
       <thead className="border-b border-line">
         <tr>
           <th scope="col" rowSpan={2} className={`${head} text-left align-bottom`}>Takım</th>
-          <th scope="col" rowSpan={2} className={`${head} text-right align-bottom`}>Elo</th>
+          <th scope="col" rowSpan={2} title="Hücum gücündeki Elo değişimi" className={`${head} text-right align-bottom`}>Δ Hücum</th>
+          <th scope="col" rowSpan={2} title="Savunma gücündeki Elo değişimi" className={`${head} text-right align-bottom`}>Δ Savunma</th>
           <th scope="colgroup" colSpan={3} className={group}>Şampiyonluk</th>
           <th scope="colgroup" colSpan={3} className={group} title="Sezon sonu beklenen toplam puan">Beklenen puan (xPts)</th>
           <th scope="col" rowSpan={2} className={`${head} border-l border-line text-right align-bottom`}>İlk 4</th>
-          <th scope="col" rowSpan={2} className={`${head} text-right align-bottom`}>Küme düşme</th>
+          <th scope="col" rowSpan={2} className={`${head} text-right align-bottom`}>Düşme</th>
         </tr>
         <tr>
           {['title', 'points'].flatMap((g) => ['Baseline', 'Senaryo', 'Fark'].map((h, i) => (
@@ -34,7 +37,6 @@ export function ResultsTable({ result, teams, selected, onSelect }: Props) {
       </thead>
       <tbody>
         {rows.map((r) => {
-          const elo = r.scenarioElo - r.baselineElo
           return (
             <tr key={r.teamId} className={`border-b border-line last:border-0 ${r.teamId === selected ? 'bg-accent/10' : 'hover:bg-raised'}`}>
               <th scope="row" className={nameCell}>
@@ -42,10 +44,8 @@ export function ResultsTable({ result, teams, selected, onSelect }: Props) {
                   {teams.get(r.teamId)!.name}
                 </button>
               </th>
-              <td className={cell}>
-                {elo !== 0 && <span className="mr-2"><DeltaBadge value={elo} /></span>}
-                {Math.round(r.scenarioElo)}
-              </td>
+              <td className={cell}><SideChange value={r.change.attack} /></td>
+              <td className={cell}><SideChange value={r.change.defense} /></td>
               <td className={`${cell} border-l border-line text-soft`}>{percent(r.baseline.title_prob)}</td>
               <td className={`${cell} font-semibold`}>{percent(r.scenario.title_prob)}</td>
               <td className={cell}><DeltaBadge value={r.delta.title_prob * 100} /></td>

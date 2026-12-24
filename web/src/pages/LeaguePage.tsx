@@ -1,0 +1,61 @@
+import { useMemo, useState } from 'react'
+import { LeagueTable } from '../components/LeagueTable'
+import { Change, Notice, Panel, Toggle, ValueChange } from '../components/ui'
+import { useLeagues, type League } from '../data'
+import { leagueName } from '../leagues'
+import { link } from '../router'
+import { movers } from '../stats'
+import type { Player } from '../types'
+
+function MoverList({ title, players, teams, by }: { title: string; players: Player[]; teams: Map<string, string>; by: 'elo' | 'value' }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-1 text-sm text-soft">{title}</h3>
+      {players.length === 0 && <p className="py-3 text-sm text-soft">Bu hafta kimse yok.</p>}
+      <ol className="divide-y divide-line">
+        {players.map((p) => (
+          <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="min-w-0">
+              <a href={link.player(p.id)} className="block truncate font-medium hover:underline">{p.name}</a>
+              <span className="block truncate text-xs text-soft">{teams.get(p.team_id)}, {p.primary_position}</span>
+            </span>
+            <span className="whitespace-nowrap tabular-nums">
+              {by === 'elo' ? <Change value={p.elo_delta_7d} /> : <ValueChange value={p.value_delta_7d} />}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function MoversPanel({ league }: { league: League }) {
+  const [by, setBy] = useState<'elo' | 'value'>('value')
+  const { up, down } = useMemo(() => movers(league.players, by), [league, by])
+  const teams = useMemo(() => new Map(league.teams.map((t) => [t.id, t.name])), [league])
+  return (
+    <Panel title="Haftanın kazananları ve kaybedenleri"
+      action={<Toggle label="Ölçüt" options={{ value: 'Değer', elo: 'Elo' }} value={by} onChange={setBy} />}
+      note="Son 7 gündeki değişim. Yalnızca bu sürede maça çıkan oyuncular listelenir.">
+      {up.length + down.length === 0
+        ? <p className="py-6 text-center text-sm text-soft">Son 7 günde bu ligde maç oynanmadı.</p>
+        : <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          <MoverList title="Yükselenler" players={up} teams={teams} by={by} />
+          <MoverList title="Düşenler" players={down} teams={teams} by={by} />
+        </div>}
+    </Panel>
+  )
+}
+
+export function LeaguePage({ code }: { code: string }) {
+  const { leagues, error } = useLeagues([code])
+  const league = leagues.get(code)
+  if (!league) return <Notice error={error}>{leagueName(code)} yükleniyor…</Notice>
+  return (
+    <div className="space-y-6">
+      <h1 className="sr-only">{leagueName(code)} puan durumu ve güç tablosu</h1>
+      <LeagueTable teams={league.teams} />
+      <MoversPanel league={league} />
+    </div>
+  )
+}
