@@ -214,6 +214,12 @@ IMPACT_MIN, IMPACT_MAX = -15.0, 45.0
 ATTACK_SPLIT = {"GK": 0.0, "CB": 0.10, "LB": 0.30, "RB": 0.30, "DM": 0.30, "CM": 0.50, "AM": 0.80,
                 "LW": 0.85, "RW": 0.85, "ST": 0.95}
 
+# --- Dış ligden gelen oyuncular (is_external_uefa) ---
+# Cache'te ilk kez kapsam dışı bir takımın UEFA maçında görünen oyuncunun lig geçmişi bilinmez. Kapsamdaki
+# ilk maçlarında Elo'su takımının sıradan yedeğinden başlar ve bu kadar maç sönümlenerek açılır.
+EXTERNAL_DAMPED_MATCHES = 3
+EXTERNAL_MIN_MINUTES = 270   # Avrupa ilk 100'üne ve haftanın listesine girmek için bu sezon (lig + UEFA)
+
 # --- Piyasa değeri ---
 # değer = VALUE_BASE_EUR * exp((değer Elo'su - 1700) / VALUE_ELO_SCALE) * üst kuyruk * yaş * mevki * süre
 #         * çok yönlülük * UEFA * hücum/yaş primi * ligin market_factor'ı; eşiğin üstü sıkıştırılır.

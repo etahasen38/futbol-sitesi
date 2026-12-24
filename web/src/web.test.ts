@@ -82,6 +82,15 @@ describe.each(Object.keys(LEAGUES))('%s', (code) => {
   })
 })
 
+it('dış ligden gelen, 270 dakikaya ulaşmadan haftanın listesine girmez', () => {
+  const { players } = readLeague('TUR-1')
+  const star = movers(players, 'elo').up[0]!
+  const as = (minutes: number) => movers(players.map((p) =>
+    p.id === star.id ? { ...p, is_external_uefa: true, minutes_season: minutes, minutes_uefa: 0 } : p), 'elo').up[0]!.id
+  expect(as(269)).not.toBe(star.id)
+  expect(as(270)).toBe(star.id)
+})
+
 it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {
   const [a, b] = [...readLeague('ENG-1').players].sort((x, y) => y.player_elo - x.player_elo).filter((_, i) => i === 0 || i === 300)
   const rows = compareRows(a!, b!)

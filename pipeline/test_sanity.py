@@ -118,6 +118,17 @@ def test_positions(players):
     assert not regular["position_estimated"].any() or regular["position_estimated"].mean() < 0.01
 
 
+def test_outside_players(files, players):
+    """Kapsam dışı takımın oyuncusu hiçbir listede yoktur; oradan yeni gelen 270 dakikadan önce ilk 100'e girmez."""
+    teams = {t["id"] for c in LEAGUES for t in files[f"leagues/{c}"]["teams"]}
+    assert {x["team"] for x in files["search_index"] if x["type"] == "player"} <= teams
+    came = players[players["is_external_uefa"]]
+    short = came[came["minutes_season"] + came["minutes_uefa"] < config.EXTERNAL_MIN_MINUTES]
+    show("Dış ligden gelenler", pd.DataFrame({"toplam": [len(came)], "270 dakikanın altında": [len(short)]}))
+    assert not set(short["id"]) & {p["id"] for p in files["uefa_rankings"]["players"]}
+    assert 0 < len(came) < 0.1 * len(players)
+
+
 def test_top_impact(players, teams):
     top = players.nlargest(10, "impact_elo")
     show("impact_elo ilk 10", top[["name", "team_id", "primary_position", "player_elo", "impact_elo"]])

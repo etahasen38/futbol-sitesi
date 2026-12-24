@@ -94,6 +94,8 @@ export interface Player {
   secondary_positions: Position[]
   /** true: oyuncu hiç ilk 11'de başlamadı, mevki kadro grubundan tahmin edildi */
   position_estimated: boolean
+  /** true: dış lig takımından geldi, kapsamdaki geçmişi kısa olabilir */
+  is_external_uefa: boolean
   age: number | null
   minutes_season: number
   goals_season: number

@@ -309,6 +309,36 @@ def test_young_productive_attacker_premium():
     assert gain[109] == pytest.approx(1.2) and gain[209] == pytest.approx(1) and gain[104] == pytest.approx(1)
 
 
+def external_model(matches):
+    """150 numaralı santrfor önce kapsam dışı "yabanci" ile UCL'de, sonra Galatasaray'da `matches` maç oynar."""
+    cups = [match(80, "UCL", "2025-07-20", "yabanci", "fenerbahce", 3, 0)]
+    run = ee.run_pool(table(sorted([*season(1, 2025), *season(31, 2026), *cups], key=lambda m: m["date"])))
+    rows = lineup_rows(run)
+    last = rows[(rows["team_id"] == "galatasaray") & (rows["place"] == 9)].tail(matches)
+    extra = last.assign(player_id=150, goals=3)
+    abroad = last.head(1).assign(event_id=80, team_id="yabanci", player_id=150)
+    return make_model(lineups=pd.concat([rows, abroad, extra]), cups=cups, extra_squad=[(150, "FWD")])
+
+
+def test_player_from_outside_is_flagged_and_damped():
+    elo = {}
+    for n in (1, 2, 3, 4):
+        model = external_model(n)
+        i = list(model.pid).index(150)
+        assert model.players["is_external_uefa"].sum() == 1 and model.players.at[i, "is_external_uefa"]
+        damped = model.snapshot(model.today).at[i, "player_elo"]
+        model.players["is_external_uefa"] = False
+        free = model.snapshot(model.today)
+        start = free.at[i, "level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
+        elo[n] = (damped - start) / (free.at[i, "player_elo"] - start)
+    assert list(elo.values()) == pytest.approx([0.25, 0.5, 0.75, 1.0])
+
+
+def test_players_of_outside_teams_are_never_listed():
+    model = external_model(4)
+    assert set(model.players["team_id"]) <= set(TEAMS) and "yabanci" not in set(model.rows["team_id"])
+
+
 def test_versatility_and_uefa_premiums():
     model = make_model()
     base = model.snapshot(model.today)["raw_value"].to_numpy()

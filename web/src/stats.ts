@@ -7,6 +7,9 @@ export interface Movers {
   down: Player[]
 }
 
+// pipeline/config.py EXTERNAL_MIN_MINUTES ile aynı
+const EXTERNAL_MIN_MINUTES = 270
+
 /** Son 7 günde en çok yükselen ve düşen oyuncular. */
 export function movers(players: Player[], by: 'elo' | 'value', count = 5): Movers {
   const change = (p: Player) => (by === 'elo' ? p.elo_delta_7d : p.value_delta_7d) ?? 0
@@ -16,7 +19,8 @@ export function movers(players: Player[], by: 'elo' | 'value', count = 5): Mover
     return last > d ? last : d
   }, '')
   const from = latest && new Date(Date.parse(latest) - 7 * 86_400_000).toISOString().slice(0, 10)
-  const played = players.filter((p) => (p.recent_matches[0]?.date ?? '') >= from)
+  const played = players.filter((p) => (p.recent_matches[0]?.date ?? '') >= from
+    && (!p.is_external_uefa || p.minutes_season + p.minutes_uefa >= EXTERNAL_MIN_MINUTES))
   const sorted = played.filter((p) => change(p) !== 0).sort((a, b) => change(b) - change(a))
   return {
     up: sorted.filter((p) => change(p) > 0).slice(0, count),

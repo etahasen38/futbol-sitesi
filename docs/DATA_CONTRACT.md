@@ -195,6 +195,7 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
 |---|---|
 | `primary_position` | `GK`, `CB`, `LB`, `RB`, `DM`, `CM`, `AM`, `LW`, `RW`, `ST`. Üçlü savunmanın kanat beki `LB`/`RB` sayılır |
 | `secondary_positions` | En çok iki yan mevki: ilk 11 süresinin en az %12'si ve en az 150 dakika |
+| `is_external_uefa` | Oyuncu ilk kez on ligin dışındaki bir takımın UEFA maçında göründü, sonra kapsamdaki bir takıma geldi. İlk 3 maçında Elo'su sönümlenir (1. maçta farkın %25'i, 2.'de %50'si, 3.'de %75'i sayılır). Bu sezon lig ve UEFA'da toplam 270 dakikaya ulaşmadan `uefa_rankings.json`'a ve haftanın kazananları/kaybedenleri listesine girmez |
 | `minutes_season`, `goals_season`, `assists_season` | Bu sezon ligde |
 | `minutes_uefa` | Bu sezon UEFA maçlarında, elemeler dahil |
 | `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
@@ -322,6 +323,7 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
           "primary_position",
           "secondary_positions",
           "position_estimated",
+          "is_external_uefa",
           "age",
           "minutes_season",
           "goals_season",
@@ -344,6 +346,7 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. Takımın hü
           "primary_position": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]},
           "secondary_positions": {"type": "array", "items": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]}, "maxItems": 2, "uniqueItems": true},
           "position_estimated": {"type": "boolean"},
+          "is_external_uefa": {"type": "boolean"},
           "age": {"type": ["integer", "null"], "minimum": 14, "maximum": 60},
           "minutes_season": {"type": "integer", "minimum": 0},
           "goals_season": {"type": "integer", "minimum": 0},

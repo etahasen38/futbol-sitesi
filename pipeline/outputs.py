@@ -69,7 +69,8 @@ def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFra
         "fixtures": [pick(f, FIXTURE_FIELDS) for f in fixtures.sort_values(["date", "id"]).to_dict("records")],
         "players": [{"id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
                      "primary_position": p["primary"], "secondary_positions": list(p["secondary"]),
-                     "position_estimated": bool(p["position_estimated"]), **pick(p, PLAYER_FIELDS),
+                     "position_estimated": bool(p["position_estimated"]),
+                     "is_external_uefa": bool(p["is_external_uefa"]), **pick(p, PLAYER_FIELDS),
                      "history": histories.get(p["player_id"], []), "recent_matches": recent.get(p["player_id"], [])}
                     for p in players.sort_values(["market_value_eur", "player_id"],
                                                  ascending=[False, True]).to_dict("records")]}
@@ -89,7 +90,9 @@ def search_index(teams: pd.DataFrame, players: pd.DataFrame, name_of) -> list[di
 
 def uefa_rankings(teams: pd.DataFrame, players: pd.DataFrame, name_of, stamp: str) -> dict:
     top_teams = teams.nlargest(config.UEFA_TOP, "elo").to_dict("records")
-    top_players = players.nlargest(config.UEFA_TOP, "player_elo").to_dict("records")
+    unproven = players["is_external_uefa"] & (
+        players["minutes_season"] + players["minutes_uefa"] < config.EXTERNAL_MIN_MINUTES)
+    top_players = players[~unproven].nlargest(config.UEFA_TOP, "player_elo").to_dict("records")
     return {
         "last_updated": stamp,
         "teams": [{"rank": i, "id": t["team_id"], "name": name_of(t["team_id"]), "league": t["league"],

@@ -95,6 +95,9 @@ class PlayerModel:
         season_league = {(s, t): lg for s, leagues in self.run.members.items()
                          for lg, teams in leagues.items() for t in teams}
         rows["league"] = [season_league.get(k) for k in zip(rows["season"], rows["team_id"])]
+        # Kapsam dışı takımların oyuncuları yalnızca UEFA maçlarında görünür. Çıktıya girmezler; ama sonradan
+        # kapsamdaki bir takıma gelenleri tanımak için ilk göründükleri gün saklanır.
+        self.external_day = rows[rows["league"].isna()].groupby("player_id")["day"].min()
         rows = rows.dropna(subset=["league"])
         # Rakibin gücüne göre, ortalama bir lig takımının yemesi beklenen gol
         strength = rows["league"].map(self.run.league_means(config.CURRENT_SEASON))
@@ -117,6 +120,8 @@ class PlayerModel:
         p = pd.concat([listed, recent]).rename("team_id").rename_axis("player_id").reset_index()
         p = p.merge(registry, on="player_id", how="left").sort_values("player_id").reset_index(drop=True)
         p["league"] = p["team_id"].map(self.league_of)
+        first = p["player_id"].map(self.rows.groupby("player_id")["day"].min())
+        p["is_external_uefa"] = p["player_id"].map(self.external_day) < first.fillna(np.inf)
 
         weight = 0.5 ** ((self.today - self.rows["day"]) / config.FORM_HALF_LIFE_DAYS)
         spots = positions_of(self.rows.assign(weighted=self.rows["minutes"] * weight))
@@ -233,7 +238,11 @@ class PlayerModel:
         level = base + config.TEAM_WEIGHT * (elo - base)
         performance = soft_cap(config.ATTACK_WEIGHT * attack + config.DEFENSE_WEIGHT * defense
                                * p["primary"].map(config.DEFENSE_SHARE).to_numpy(), config.PERFORMANCE_CAP)
-        player_elo = level + config.ROLE_WEIGHT * (share - 0.5) + performance
+        # Dış ligden gelenin ilk maçları tek başına Elo'yu sıçratmaz
+        known = np.where(p["is_external_uefa"], np.clip((last - self.first) / (config.EXTERNAL_DAMPED_MATCHES + 1), 0, 1), 1)
+        performance = performance * known
+        role = config.RESERVE_SHARE + known * (share - config.RESERVE_SHARE)
+        player_elo = level + config.ROLE_WEIGHT * (role - 0.5) + performance
 
         year_ago = np.maximum(np.searchsorted(self.row_key, self.pid * DAY_BASE + day - 365, side="right"), self.first)
         uefa = np.where(last > year_ago, self.cum["uefa"][last] - self.cum["uefa"][year_ago], 0)

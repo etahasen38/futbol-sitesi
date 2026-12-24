@@ -34,8 +34,8 @@ jobs:
       - name: Değişen verileri commit et
         id: commit
         run: |
-          # pipeline/data da saklanır: player_history.csv 7 günlük değişimler için,
-          # diğerleri kaynak bozulursa son geçerli veri olarak gerekli.
+          # pipeline/cache da saklanır: maç kadroları burada birikir, yalnızca yenileri çekilir;
+          # kaynak bozulursa son geçerli veri de buradan okunur.
           git add web/public/data pipeline/cache
           if git diff --cached --quiet; then
             echo "Veri değişmedi."
