@@ -44,7 +44,7 @@ export function toLeague(file: LeagueFile): League {
   }
 }
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+export const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export function useMeta() {
   return useFile(() => Promise.all([load<Meta>('meta'), load<IndexEntry[]>('search_index')]).then(([meta, entries]) => ({
@@ -72,6 +72,12 @@ function useFile<T>(start: (() => Promise<T>) | null, key?: unknown) {
 
 const loaded = new Map<string, League>()
 
+/** Ligi önceden indirir; sonra useLeagues beklemeden hazır döner. */
+export async function loadLeague(code: string) {
+  const file = await load<LeagueFile>(`leagues/${code}`)
+  if (!loaded.has(code)) loaded.set(code, toLeague(file))
+}
+
 /** Yalnızca istenen ligleri indirir. İnen ligler `leagues` içinde hemen kullanılabilir. */
 export function useLeagues(codes: string[]) {
   const [, refresh] = useReducer((n: number) => n + 1, 0)
@@ -82,8 +88,7 @@ export function useLeagues(codes: string[]) {
     setError(null)
     for (const code of key.split(',')) {
       if (!code || loaded.has(code)) continue
-      load<LeagueFile>(`leagues/${code}`).then((file) => {
-        if (!loaded.has(code)) loaded.set(code, toLeague(file))
+      loadLeague(code).then(() => {
         if (live) refresh()
       }).catch((e: unknown) => live && setError(message(e)))
     }

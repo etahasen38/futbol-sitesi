@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { Index } from '../data'
 import { collator, decimal } from '../format'
 import { msg } from '../i18n'
@@ -13,6 +13,14 @@ export interface ScenarioTeam {
   /** null: on lig dışından, kadro verisi yok */
   league: string | null
   strength: PositionalStrength | null
+}
+
+/** Aramadan seçilen son oyuncu: ligi inerken, eklenince ya da inemeyince */
+export interface TransferState {
+  playerId: string
+  toTeamId: string
+  error: string | null
+  done: boolean
 }
 
 /** Kadro verisi olmayan takımda oyuncu listesi ve saha haritası yerine gösterilir. */
@@ -37,11 +45,12 @@ interface Props {
   onTeam: (teamId: string) => void
   onRemove: (playerId: string) => void
   onTransfer: (playerId: string, toTeamId: string) => void
+  transfer: TransferState | null
   onUndo: (playerId: string) => void
   onReset: () => void
 }
 
-export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, onRemove, onTransfer, onUndo, onReset }: Props) {
+export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, onRemove, onTransfer, transfer, onUndo, onReset }: Props) {
   const sorted = useMemo(() => [...teams].sort((a, b) => collator.compare(a.name, b.name)), [teams])
   const inside = sorted.filter((t) => t.league)
   const outside = sorted.filter((t) => !t.league)
@@ -50,10 +59,19 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
   const movedTo = useMemo(() => new Map(mods.transferredPlayers.map((t) => [t.playerId, t.toTeamId])), [mods])
   const name = (id: string) => index.byId.get(id)!.name
 
+  // Gelenler listenin başındadır, en son eklenen en üstte; öbürleri etki sırasıyla.
   const squad = useMemo(() => [
-    ...involved.filter((p) => p.team_id !== teamId && movedTo.get(p.id) === teamId),
-    ...(own ?? []),
-  ].sort((a, b) => b.impact_elo - a.impact_elo), [own, involved, teamId, movedTo])
+    ...involved.filter((p) => p.team_id !== teamId && movedTo.get(p.id) === teamId).reverse(),
+    ...[...(own ?? [])].sort((a, b) => b.impact_elo - a.impact_elo),
+  ], [own, involved, teamId, movedTo])
+  const list = useRef<HTMLUListElement>(null)
+  const status = transfer?.toTeamId !== teamId ? null
+    : transfer.error ? msg.whatIf.addFailed(name(transfer.playerId), transfer.error)
+      : !transfer.done ? msg.whatIf.adding(name(transfer.playerId))
+        : movedTo.get(transfer.playerId) === teamId ? msg.whatIf.added(name(transfer.playerId), team.name) : null
+  useEffect(() => {
+    if (transfer?.done) list.current?.scrollTo({ top: 0 })
+  }, [transfer])
 
   const available = useCallback(
     (e: IndexEntry) => e.type === 'player' && e.team !== teamId && !removed.has(e.id) && !movedTo.has(e.id),
@@ -83,6 +101,7 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
         <p className="mb-1 text-xs text-soft">{msg.whatIf.transferTo(team.name)}</p>
         <SearchBox index={index} label={msg.whatIf.transferTo(team.name)} placeholder={msg.whatIf.searchLeagues}
           only={available} onPick={(e) => onTransfer(e.id, teamId)} />
+        <p role="status" className={status ? `mt-2 rounded-md border px-3 py-2 text-sm font-medium ${transfer?.error ? 'border-down/40 bg-down/10 text-down' : transfer?.done ? 'border-up/40 bg-up/10 text-up' : 'border-line text-soft'}` : 'sr-only'}>{status}</p>
       </div>
 
       <div>
@@ -90,7 +109,7 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
           <h2>{msg.whatIf.squad}</h2>
           <span>{msg.metric.impact}</span>
         </div>
-        <ul className="relative max-h-80 lg:max-h-[38rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
+        <ul ref={list} className="relative max-h-80 lg:max-h-[38rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
           {!own && <li className="px-3 py-10 text-center text-sm text-soft">{msg.whatIf.squadLoading}</li>}
           {squad.map((p) => {
             const incoming = p.team_id !== teamId
@@ -100,7 +119,7 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
               : movedTo.has(p.id) ? msg.whatIf.wentTo(name(movedTo.get(p.id)!)) : p.primary_position
             return (
               <li key={p.id}>
-                <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-raised">
+                <label className={`flex min-h-12 cursor-pointer touch-manipulation items-center gap-3 px-3 py-2 text-sm hover:bg-raised ${incoming ? 'bg-accent/10' : ''}`}>
                   <input type="checkbox" role="switch" checked={!out} aria-label={msg.whatIf.inSquad(p.name)}
                     onChange={() => (incoming || out ? onUndo(p.id) : onRemove(p.id))}
                     className="peer sr-only" />

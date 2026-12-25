@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { drawScenarioCard } from '../card/cards'
-import type { Index } from '../data'
+import { loadLeague, message, type Index } from '../data'
 import { fileSlug } from '../format'
 import { msg } from '../i18n'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
@@ -10,7 +10,7 @@ import type { SimState } from '../sim/useSimulation'
 import type { Player } from '../types'
 import { DownloadButton } from './DownloadButton'
 import { ResultsTable } from './ResultsTable'
-import { SquadPanel, type ScenarioTeam } from './SquadPanel'
+import { SquadPanel, type ScenarioTeam, type TransferState } from './SquadPanel'
 import { LineCards, StrengthChanges, StrengthMap } from './Strength'
 import { DeltaBadge, Panel, Toggle } from './ui'
 
@@ -60,11 +60,35 @@ export function WhatIf<K extends OutcomeKey>({
   }, [])
   const [showMap, setShowMap] = useState(true)
 
+  // Oyuncunun ligi senaryodan önce iner; yoksa sayfa yükleniyor ekranına döner, seçili takım ve kaydırma kaybolurdu.
+  const [transfer, setTransfer] = useState<TransferState | null>(null)
+  const latest = useRef(mods)
+  latest.current = mods
+  const alive = useRef(false)
+  useEffect(() => {
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
+  const add = async (playerId: string, toTeamId: string) => {
+    setTransfer({ playerId, toTeamId, error: null, done: false })
+    let error: string | null = null
+    try {
+      await loadLeague(index.byId.get(playerId)!.league)
+    } catch (e) {
+      error = message(e)
+    }
+    if (!alive.current) return
+    setTransfer({ playerId, toTeamId, error, done: !error })
+    const now = latest.current
+    if (error || now.transferredPlayers.some((t) => t.playerId === playerId)) return
+    onChange({ ...now, transferredPlayers: [...now.transferredPlayers, { playerId, toTeamId }] })
+  }
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <SquadPanel index={index} teams={teams} own={own} involved={involved} teamId={teamId} mods={mods} onTeam={onTeam}
         onRemove={(id) => onChange({ ...mods, removedPlayerIds: [...mods.removedPlayerIds, id] })}
-        onTransfer={(playerId, toTeamId) => onChange({ ...mods, transferredPlayers: [...mods.transferredPlayers, { playerId, toTeamId }] })}
+        onTransfer={(playerId, toTeamId) => void add(playerId, toTeamId)} transfer={transfer}
         onUndo={(id) => onChange({
           removedPlayerIds: mods.removedPlayerIds.filter((x) => x !== id),
           transferredPlayers: mods.transferredPlayers.filter((x) => x.playerId !== id),

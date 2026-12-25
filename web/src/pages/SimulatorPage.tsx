@@ -22,7 +22,7 @@ function Simulator({ index, league, players, squads, mods, dropped, wanted }: {
   const [first] = useState(() => {
     const own = new Set(league.teams.map((t) => t.id))
     if (wanted && own.has(wanted)) return wanted
-    return summary.find((s) => own.has(s.teamId))?.teamId ?? league.teams.reduce((a, b) => (b.elo > a.elo ? b : a)).id
+    return mods.transferredPlayers.find((t) => own.has(t.toTeamId))?.toTeamId ?? summary.find((s) => own.has(s.teamId))?.teamId ?? league.teams.reduce((a, b) => (b.elo > a.elo ? b : a)).id
   })
   const teamId = picked || first
 

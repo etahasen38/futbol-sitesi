@@ -88,7 +88,7 @@ function CupSimulator({ index, tournament, players, squads, mods, dropped, wante
   const summary = useMemo(() => summarize(mods, players, index, squads), [mods, players, index, squads])
   const [first] = useState(() => {
     const known = (id?: string | null) => tournament.teams.find((t) => t.id === id)?.id
-    return known(wanted) ?? summary.map((s) => known(s.teamId)).find(Boolean)
+    return known(wanted) ?? mods.transferredPlayers.map((t) => known(t.toTeamId)).find(Boolean) ?? summary.map((s) => known(s.teamId)).find(Boolean)
       ?? tournament.standings.filter((r) => tournament.teams.find((t) => t.id === r.team_id)!.league)
         .reduce((a, b) => (b.title_prob > a.title_prob ? b : a)).team_id
   })

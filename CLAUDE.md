@@ -94,7 +94,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **İki dil.** Ekrana ya da karta çıkan her metin `src/i18n/tr.ts` ve `en.ts`'dedir; bileşene metin yazılmaz (test yakalar). Metin `msg.bölüm.anahtar` diye çizim sırasında okunur, modül düzeyinde sabite kopyalanmaz: dil değişince eski dilde kalır. Sayı, yüzde ve tarihler `format.ts`'ten geçer (`%62,5` / `62.5%`). İlk açılışta tarayıcının dili seçilir; `localStorage`'a yalnızca TR | EN'e dokunulunca `transferlab-lang` yazılır. Tarayıcıda başka bir şey saklanırsa gizlilik metni iki dilde de güncellenir.
 
-**Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları `sm` altında karta döner. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
+**Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları `sm` altında karta döner. Arama listesi (`SearchBox`) `onBlur` ile kapatılmaz: telefonda odak, dokunma tamamlanmadan gidebilir ve seçim kaybolur. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
 
 **Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. G+A/90 sıralamasında 270 dakikanın altı sona kalır.
 

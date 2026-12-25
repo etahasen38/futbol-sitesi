@@ -197,6 +197,8 @@ export const tr = {
   whatIf: {
     squadChanges: 'Kadro değişiklikleri', reset: 'Sıfırla', transferTo: (team: string) => `${team} kadrosuna oyuncu transfer et`,
     searchLeagues: 'On ligde oyuncu ara', squad: 'Kadro', squadLoading: 'Kadro yükleniyor…', inSquad: (name: string) => `${name} kadroda`,
+    added: (player: string, team: string) => `${player}, ${team} kadrosuna eklendi.`, adding: (player: string) => `${player} ekleniyor…`,
+    addFailed: (player: string, error: string) => `${player} eklenemedi: ${error}`,
     cameFrom: (team: string) => `${team} takımından geldi`, wentTo: (team: string) => `${team} takımına gitti`,
     results: 'Sonuçlar', toResults: 'Sonuçları gör', dropped: (n: number) => `Bağlantıdaki ${n} değişiklik artık veride olmayan bir oyuncu ya da takım içerdiği için uygulanmadı.`,
     start: 'Kadroyu değiştir, etkisini gör', precision: 'Hassasiyet', fast: 'Hızlı', high: 'Hassas', summary: 'Değişiklik özeti',

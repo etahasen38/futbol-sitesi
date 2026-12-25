@@ -201,6 +201,8 @@ export const en: Messages = {
   whatIf: {
     squadChanges: 'Squad changes', reset: 'Reset', transferTo: (team) => `Transfer a player to ${team}`,
     searchLeagues: 'Search players in ten leagues', squad: 'Squad', squadLoading: 'Loading the squad…', inSquad: (name) => `${name} in the squad`,
+    added: (player, team) => `${player} added to ${team}.`, adding: (player) => `Adding ${player}…`,
+    addFailed: (player, error) => `${player} could not be added: ${error}`,
     cameFrom: (team) => `Joined from ${team}`, wentTo: (team) => `Left for ${team}`,
     results: 'Results', toResults: 'See results', dropped: (n) => `${count(n, 'change')} in the link could not be applied because a player or team is no longer in the data.`,
     start: 'Change the squad to see the effect', precision: 'Precision', fast: 'Fast', high: 'Precise', summary: 'Summary of changes',
