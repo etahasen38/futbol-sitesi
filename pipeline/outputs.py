@@ -1,7 +1,7 @@
 """Hesaplanan tabloları web'in okuduğu JSON yapısına çevirir ve yazar.
 
 Yeni dosyalar: meta.json, search_index.json, uefa_rankings.json, uefa_tournaments.json, national_teams.json,
-leagues/{lig}.json
+explore.json, leagues/{lig}.json
 Eski dosyalar: teams.json, players.json, fixtures.json (bugünkü web arayüzü için, LEGACY_LEAGUES)
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFra
         "players": [{"id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
                      "primary_position": p["primary"], "secondary_positions": list(p["secondary"]),
                      "position_estimated": bool(p["position_estimated"]),
-                     "is_external_uefa": bool(p["is_external_uefa"]), **pick(p, PLAYER_FIELDS),
+                     "is_external_uefa": bool(p["is_external_uefa"]), "nationality": p["country"], **pick(p, PLAYER_FIELDS),
                      "season_stats": stats[p["player_id"]],
                      "history": histories.get(p["player_id"], []), "recent_matches": recent.get(p["player_id"], [])}
                     for p in players.sort_values(["market_value_eur", "player_id"],
@@ -118,6 +118,24 @@ def search_index(teams: pd.DataFrame, players: pd.DataFrame, name_of) -> list[di
              for p in players.sort_values(["market_value_eur", "player_id"],
                                           ascending=[False, True]).to_dict("records")]
     return rows
+
+
+def explore(teams: pd.DataFrame, players: pd.DataFrame, charts: dict, stats: dict, stamp: str) -> dict:
+    """Liste filtrelerinin search_index.json'da bulunmayan alanları."""
+    team_rows = []
+    for t in teams.sort_values("elo", ascending=False).to_dict("records"):
+        strength = positional_strength(charts[t["team_id"]])
+        team_rows.append({"id": t["team_id"], **pick(t, {k: TEAM_FIELDS[k] for k in ("elo_delta_7d", "avg_age")}),
+                          "lines": strength["lines"],
+                          "positions": {k: p["score"] if p["slots"] else None for k, p in strength["positions"].items()}})
+    return {
+        "last_updated": stamp, "teams": team_rows,
+        "players": [{"id": player_id(p["player_id"]), "secondary_positions": list(p["secondary"]),
+                     "position_estimated": bool(p["position_estimated"]), "nationality": p["country"],
+                     **pick(p, {k: PLAYER_FIELDS[k] for k in ("age", "elo_delta_7d", "impact_elo")}),
+                     "minutes": stats[p["player_id"]]["minutes"], "ga_per_90": stats[p["player_id"]]["ga_per_90"]}
+                    for p in players.sort_values(["market_value_eur", "player_id"],
+                                                 ascending=[False, True]).to_dict("records")]}
 
 
 def uefa_rankings(teams: pd.DataFrame, players: pd.DataFrame, name_of, stamp: str) -> dict:

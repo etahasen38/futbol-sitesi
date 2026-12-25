@@ -1,9 +1,9 @@
 import { compareRows, seasonRows } from '../compare'
 import type { League } from '../data'
-import { decimal, euroMillions, euroShort, percent, signed } from '../format'
+import { decimal, euroMillions, euroShort, power, ratio, signed } from '../format'
 import { leagueName, POSITION_NAMES } from '../leagues'
+import type { OutcomeColumn, OutcomeRow } from '../outcomes'
 import { mostAffected, type TeamSummary } from '../scenario'
-import type { SimResult, TeamResult } from '../sim/engine'
 import type { playerRanks } from '../stats'
 import type { Player, Team } from '../types'
 import { Card, color, MARGIN, WIDTH } from './canvas'
@@ -27,11 +27,11 @@ export function drawPlayerCard({ player, team, league, ranks, updated }: {
   const stat = (label: string, value: string, y: number, size: number, sub?: [string, string]) => {
     card.text(label, MARGIN, y, { size: 26, color: soft, max: left })
     const w = card.text(value, MARGIN, y + size + 6, { size, weight: 700, max: left })
-    if (sub) card.text(sub[0], MARGIN + w + 22, y + size + 6, { size: 28, color: sub[1] })
+    if (sub) card.text(sub[0], MARGIN + w + 22, y + size + 6, { size: 28, color: sub[1], max: RIGHT - 360 - (MARGIN + w + 22) })
   }
   const elo = player.elo_delta_7d === null ? null : signed(player.elo_delta_7d)
   const value = player.value_delta_7d
-  stat('Oyuncu Elo', String(Math.round(player.player_elo)), 306, 96, elo ? [`${elo} (7 gün)`, direction(player.elo_delta_7d)] : undefined)
+  stat('Güç İndeksi', power(player.player_elo), 306, 96, elo ? [`${elo} (7 gün)`, direction(player.elo_delta_7d)] : undefined)
   stat('Tahmini piyasa değeri', euroMillions(player.market_value_eur), 466, 96,
     value ? [`${value > 0 ? '+' : '−'}${euroMillions(Math.abs(value))} (7 gün)`, direction(value)] : undefined)
 
@@ -39,16 +39,16 @@ export function drawPlayerCard({ player, team, league, ranks, updated }: {
     card.text(label, x, y, { size: 24, color: soft })
     card.text(text, x, y + 44, { size: 40, weight: 700 })
   }
-  small('Hücum etkisi (Elo)', decimal(player.attack_impact_elo), MARGIN, 640)
-  small('Savunma etkisi (Elo)', decimal(player.defense_impact_elo), MARGIN + 290, 640)
-  small('Ligde Elo sırası', `${ranks.league.place}. / ${ranks.league.of}`, MARGIN, 738)
+  small('Etki Puanı', decimal(player.impact_elo), MARGIN, 640)
+  small('G+A / 90 dk', player.season_stats.ga_per_90 === null ? '—' : ratio(player.season_stats.ga_per_90), MARGIN + 290, 640)
+  small('Ligde güç sırası', `${ranks.league.place}. / ${ranks.league.of}`, MARGIN, 738)
   small(`${player.primary_position} sırası`, `${ranks.position.place}. / ${ranks.position.of}`, MARGIN + 290, 738)
 
   card.pitch(player, RIGHT - 340, 300, 340, color('ink'))
 
   card.rect(MARGIN, 850, INNER, 372, color('panel'), 16)
   card.text('Tahmini piyasa değeri', MARGIN + 28, 898, { size: 26, weight: 600 })
-  card.text('Bugünkü modelle geriye dönük', RIGHT - 28, 898, { size: 20, align: 'right', color: soft })
+  card.text('Bugünkü yöntemle geriye dönük', RIGHT - 28, 898, { size: 20, align: 'right', color: soft })
   card.chart([{ color: color('accent'), points: history(player, 'market_value_eur') }], euroShort, MARGIN + 28, 932, INNER - 56, 268)
   return card.canvas
 }
@@ -76,7 +76,7 @@ export function drawCompareCard({ players, teams, updated }: {
     .map((r) => ({ ...r, label: `Bu sezon ${r.label === 'G+A / 90 dk' ? r.label : r.label.toLocaleLowerCase('tr')}` }))
   const rows = [...compareRows(...players), ...season]
   rows.forEach((row, i) => {
-    const y = 602 + i * 40
+    const y = 602 + i * 43
     if (i) card.line([[MARGIN, y - 28], [RIGHT, y - 28]], color('line'), 1.5)
     card.text(row.label, center, y, { size: 24, color: soft, align: 'center' })
     row.text.forEach((text, side) => {
@@ -100,35 +100,32 @@ export function drawCompareCard({ players, teams, updated }: {
   return card.canvas
 }
 
-const OUTCOMES = [
-  { key: 'expected_points', label: 'Beklenen puan', format: decimal, scale: 1, goodWhenUp: true },
-  { key: 'title_prob', label: 'Şampiyonluk', format: percent, scale: 100, goodWhenUp: true },
-  { key: 'top4_prob', label: 'İlk 4', format: percent, scale: 100, goodWhenUp: true },
-  { key: 'relegation_prob', label: 'Düşme', format: percent, scale: 100, goodWhenUp: false },
-] as const
 /** Karta önce-sonra tablosu sığan takım sayısı */
 const MAX_TEAMS = 2
 
-export function drawScenarioCard({ title, league, summary, result, teams, updated }: {
-  title: string; league: string; summary: TeamSummary[]; result: SimResult; teams: Map<string, Team>; updated: string
+/** Lig ve UEFA senaryolarının ortak kartı. `outcomes` iki ile dört sütun arasıdır. */
+export function drawScenarioCard<K extends string>({ title, competition, summary, rows: results, outcomes, nameOf, updated }: {
+  title: string; competition: string; summary: TeamSummary[]; rows: OutcomeRow<K>[]; outcomes: OutcomeColumn<K>[]
+  nameOf: (teamId: string) => string; updated: string
 }): HTMLCanvasElement {
   const card = new Card(updated)
   const soft = color('soft')
   const pad = 28
-  const difference = (r: TeamResult, o: (typeof OUTCOMES)[number], x: number, y: number, size: number) => {
+  const difference = (r: OutcomeRow<K>, o: OutcomeColumn<K>, x: number, y: number, size: number) => {
     const value = r.delta[o.key] * o.scale
     const text = signed(value)
-    card.text(text ?? '0', x, y, { size, weight: 700, align: 'right', color: direction(text ? (o.goodWhenUp ? value : -value) : 0) })
+    card.text(text ?? '0', x, y, { size, weight: 700, align: 'right', color: text && o.good === 0 ? color('ink') : direction(text ? value * o.good : 0) })
   }
 
-  card.text(`${league}, What-If simülasyonu`, MARGIN, 84, { size: 30, color: soft })
+  card.text(`${competition}, What-If simülasyonu`, MARGIN, 84, { size: 30, color: soft })
   let top = card.twoLines(title, MARGIN, 150, { size: 58, weight: 700, max: INNER }) + 34
 
-  // Başka ligdeki takımın bu simülasyonda sonucu yoktur; yalnızca değişikliği yazılır.
-  const results = new Map(result.teams.map((t) => [t.teamId, t]))
-  const inLeague = summary.filter((s) => results.has(s.teamId)).sort((a, b) =>
-    Math.abs(results.get(b.teamId)!.delta.expected_points) - Math.abs(results.get(a.teamId)!.delta.expected_points))
-  const shown = inLeague.slice(0, MAX_TEAMS)
+  // Bu yarışmada olmayan takımın sonucu yoktur; yalnızca değişikliği yazılır.
+  const byTeam = new Map(results.map((t) => [t.teamId, t]))
+  const main = outcomes[0]!
+  const size = (s: TeamSummary) => Math.abs(byTeam.get(s.teamId)!.delta[main.key])
+  const inside = summary.filter((s) => byTeam.has(s.teamId)).sort((a, b) => size(b) - size(a))
+  const shown = inside.slice(0, MAX_TEAMS)
   const others = summary.filter((s) => !shown.includes(s))
   if (others.length > 0) {
     top = 24 + card.twoLines(`Ayrıca ${others.map((s) => `${s.name}: ${s.text}`).join('; ')}`, MARGIN, top + 14, { size: 24, color: soft, max: INNER })
@@ -136,8 +133,10 @@ export function drawScenarioCard({ title, league, summary, result, teams, update
 
   const k = shown.length === 1 ? 1.35 : 1
   const blockHeight = 286 * k
+  // Sütunlar sağa yaslıdır; az sütun varsa araları açılır.
+  const gap = outcomes.length > 2 ? 184 : 260
   for (const s of shown) {
-    const r = results.get(s.teamId)!
+    const r = byTeam.get(s.teamId)!
     card.rect(MARGIN, top, INNER, blockHeight, color('panel'), 16)
     card.text(s.name, MARGIN + pad, top + 48 * k, { size: 34 * k, weight: 700, max: INNER - 2 * pad })
     card.text(s.text, MARGIN + pad, top + 82 * k, { size: 23 * k, color: soft, max: INNER - 2 * pad })
@@ -146,9 +145,9 @@ export function drawScenarioCard({ title, league, summary, result, teams, update
     for (const [label, y] of [['Önce', before], ['Sonra', after], ['Fark', delta]] as const) {
       card.text(label, MARGIN + pad, y, { size: 25 * k, color: label === 'Sonra' ? color('ink') : soft, weight: label === 'Sonra' ? 700 : 400 })
     }
-    OUTCOMES.forEach((o, i) => {
-      const x = MARGIN + 356 + i * 184
-      card.text(o.label, x, head, { size: 24, color: soft, align: 'right', max: 172 })
+    outcomes.forEach((o, i) => {
+      const x = RIGHT - pad - (outcomes.length - 1 - i) * gap
+      card.text(o.label, x, head, { size: 24, color: soft, align: 'right', max: gap - 12 })
       card.text(o.format(r.baseline[o.key]), x, before, { size: 28 * k, color: soft, align: 'right' })
       card.text(o.format(r.scenario[o.key]), x, after, { size: 32 * k, weight: 700, align: 'right' })
       difference(r, o, x, delta, 28 * k)
@@ -156,31 +155,30 @@ export function drawScenarioCard({ title, league, summary, result, teams, update
     top += blockHeight + 20
   }
 
-  const rows = mostAffected(result)
-  const columns = { before: 440, after: 530, points: 620, title: 716, top4: 812, relegation: INNER - pad }
-  const x = (c: keyof typeof columns) => MARGIN + columns[c]
+  const rows = mostAffected(results, outcomes)
+  const step = 96
+  // Sağdan sola: farklar, onların solunda ilk ölçütün önceki ve sonraki değeri
+  const at = (i: number) => RIGHT - pad - (outcomes.length - 1 - i) * step
+  const [after, before] = [at(0) - step, at(0) - 2 * step - 4]
   const header = 96
-  const step = Math.min(104, (1226 - top - header) / Math.max(rows.length, 1))
-  card.rect(MARGIN, top, INNER, header + Math.max(rows.length, 1) * step, color('panel'), 16)
+  const height = Math.min(104, (1226 - top - header) / Math.max(rows.length, 1))
+  card.rect(MARGIN, top, INNER, header + Math.max(rows.length, 1) * height, color('panel'), 16)
   card.text('En çok etkilenen takımlar', MARGIN + pad, top + 40, { size: 27, weight: 700 })
   card.text('Olasılık farkları yüzde puanıdır', RIGHT - pad, top + 40, { size: 20, color: soft, align: 'right' })
-  const label = (text: string, c: keyof typeof columns) => card.text(text, x(c), top + 80, { size: 21, color: soft, align: 'right' })
-  label('Puan: önce', 'before')
-  label('sonra', 'after')
-  label('fark', 'points')
-  label('Şamp.', 'title')
-  label('İlk 4', 'top4')
-  label('Düşme', 'relegation')
-  if (rows.length === 0) card.text('Hiçbir takımın sonucu değişmedi.', MARGIN + pad, top + header + step / 2 + 8, { size: 26, color: soft })
+  const label = (text: string, x: number) => card.text(text, x, top + 80, { size: 21, color: soft, align: 'right', max: step - 8 })
+  label('önce', before)
+  label('sonra', after)
+  outcomes.forEach((o, i) => label(o.short, at(i)))
+  if (rows.length === 0) card.text('Hiçbir takımın sonucu değişmedi.', MARGIN + pad, top + header + height / 2 + 8, { size: 26, color: soft })
   const changed = new Set(summary.map((s) => s.teamId))
   rows.forEach((r, i) => {
-    const y = top + header + i * step
+    const y = top + header + i * height
     card.line([[MARGIN, y], [RIGHT, y]], color('line'), 1.5)
-    const base = y + step / 2 + 9
-    card.text(teams.get(r.teamId)!.name, MARGIN + pad, base, { size: 28, weight: changed.has(r.teamId) ? 700 : 400, max: 300 })
-    card.text(decimal(r.baseline.expected_points), x('before'), base, { size: 26, color: soft, align: 'right' })
-    card.text(decimal(r.scenario.expected_points), x('after'), base, { size: 26, weight: 700, align: 'right' })
-    OUTCOMES.forEach((o, c) => difference(r, o, x((['points', 'title', 'top4', 'relegation'] as const)[c]!), base, 26))
+    const base = y + height / 2 + 9
+    card.text(nameOf(r.teamId), MARGIN + pad, base, { size: 28, weight: changed.has(r.teamId) ? 700 : 400, max: before - MARGIN - pad - 100 })
+    card.text(main.format(r.baseline[main.key]), before, base, { size: 26, color: soft, align: 'right' })
+    card.text(main.format(r.scenario[main.key]), after, base, { size: 26, weight: 700, align: 'right' })
+    outcomes.forEach((o, c) => difference(r, o, at(c), base, 26))
   })
   return card.canvas
 }

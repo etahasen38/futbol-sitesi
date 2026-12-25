@@ -1,26 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import type { SimInput, SimResult } from './engine'
-import type { SimRequest, SimResponse } from './simWorker'
+import type { Job, JobRows, SimRequest, SimResponse } from './simWorker'
 
-export interface SimState {
-  result: SimResult | null
-  ms: number
+export interface SimState<R> {
+  rows: R | null
   running: boolean
   error: string | null
 }
 
 /** `input` her değiştiğinde simülasyonu Web Worker'da çalıştırır. `input` useMemo ile sabitlenmeli. */
-export function useSimulation(input: SimInput | null): SimState {
+export function useSimulation<J extends Job>(input: J): SimState<JobRows<J>> {
   const worker = useRef<Worker | null>(null)
   const lastId = useRef(0)
-  const [state, setState] = useState<SimState>({ result: null, ms: 0, running: false, error: null })
+  const [state, setState] = useState<SimState<JobRows<J>>>({ rows: null, running: false, error: null })
 
   useEffect(() => {
     const w = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' })
     w.onmessage = ({ data }: MessageEvent<SimResponse>) => {
       if (data.id !== lastId.current) return // daha yeni bir istek var
       setState((s) => data.ok
-        ? { result: data.result, ms: data.ms, running: false, error: null }
+        ? { rows: data.rows as JobRows<J>, running: false, error: null }
         : { ...s, running: false, error: data.error })
     }
     w.onerror = (e) => setState((s) => ({ ...s, running: false, error: e.message || 'Simülasyon başlatılamadı' }))
@@ -29,7 +27,6 @@ export function useSimulation(input: SimInput | null): SimState {
   }, [])
 
   useEffect(() => {
-    if (!input) return
     setState((s) => ({ ...s, running: true }))
     // Art arda tıklamalarda yalnızca son senaryo çalışsın.
     const timer = setTimeout(() => {

@@ -19,7 +19,7 @@ import outputs
 from common import setup_logging
 from contract import ContractError, check_outputs
 from elo_engine import build_teams, month_ends, run_pool, team_history
-from national_engine import build_national
+from national_engine import build_national, country_names
 from player_engine import PlayerModel, market_factors
 from simulate import simulate_league
 from strength import team_charts
@@ -43,6 +43,8 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
     simulated = [simulate_league(lg, fixtures[fixtures["competition"] == code], teams[teams["league"] == code])
                  for code, lg in config.LEAGUES.items()]
     players = model.build()
+    call_ups = fetch_national.load_call_ups()
+    players["country"] = country_names(players, pd.read_csv(config.PLAYERS_CSV), call_ups, fetch_national.load_national_teams())
     teams = teams.merge(pd.concat(simulated), on="team_id").join(outputs.team_totals(players), on="team_id")
     teams[["total_market_value_eur", "squad_size"]] = teams[["total_market_value_eur", "squad_size"]].fillna(0)
 
@@ -53,12 +55,13 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
              "search_index": outputs.search_index(teams, players, name_of),
              "uefa_rankings": outputs.uefa_rankings(teams, players, name_of, stamp)}
     charts = team_charts(model, model.snapshot(model.today))
+    files["explore"] = outputs.explore(teams, players, charts, stats, stamp)
     league_of = dict(zip(teams["team_id"], teams["league"]))
     cups = [outputs.uefa_tournament(cup, *result, run.final, league_of, charts, name_of) for code, cup in config.CUPS.items()
             if not cup.qualifier and (result := simulate_cup(code, matches, run.final))]
     files["uefa_tournaments"] = {"last_updated": stamp, "season": config.CURRENT_SEASON, "tournaments": cups}
     files["national_teams"] = {"last_updated": stamp, "teams": build_national(
-        fetch_national.load_national_matches(), fetch_national.load_national_teams(), fetch_national.load_call_ups(),
+        fetch_national.load_national_matches(), fetch_national.load_national_teams(), call_ups,
         players, outputs.player_id)}
     for code, lg in config.LEAGUES.items():
         files[f"leagues/{code}"] = outputs.league_file(

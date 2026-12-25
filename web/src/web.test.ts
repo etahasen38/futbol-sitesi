@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { segments, ticks } from './chart'
 import { compareRows, seasonRows } from './compare'
 import type { Index } from './data'
+import { countryName } from './countries'
+import { filterPlayers, filterTeams, joinRows, MIN_MINUTES, readFilters } from './explore'
 import { LEAGUES } from './leagues'
+import { LEAGUE_OUTCOMES } from './outcomes'
 import { link, parseHash, readScenario } from './router'
 import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
-import type { SimResult } from './sim/engine'
 import { movers, playerRanks, recentForm, upcomingMatches } from './stats'
-import { readIndex, readLeague } from './testData'
+import { links, scoreChange, tone } from './strength'
+import { readExplore, readIndex, readLeague, readNationalTeams, readTournaments } from './testData'
 
 const entries = readIndex()
 const index: Index = { entries, byId: new Map(entries.map((e) => [e.id, e])), lastUpdated: '' }
@@ -19,7 +22,13 @@ describe('adresler', () => {
     expect(parseHash('#/team/galatasaray')).toMatchObject({ page: 'team', id: 'galatasaray' })
     expect(parseHash(link.compare('x', 'y')).query.get('b')).toBe('y')
     expect(parseHash('')).toMatchObject({ page: 'league', id: 'TUR-1' })
-    expect(parseHash('#oyuncular')).toMatchObject({ page: 'players', id: 'TUR-1' })
+    expect(parseHash('#oyuncular')).toMatchObject({ page: 'players', id: '' })
+    expect(parseHash(link.list('teams', 'ENG-1', { nat: 'Ivory Coast', q: '' }))).toMatchObject({ page: 'teams', id: 'ENG-1' })
+    expect(parseHash(link.list('teams', '', { nat: 'Ivory Coast' })).query.get('nat')).toBe('Ivory Coast')
+    expect(parseHash('#/uefa')).toMatchObject({ page: 'uefa', id: 'UCL' })
+    expect(parseHash(link.uefa('UECL', 'whatif'))).toMatchObject({ page: 'uefa', id: 'UECL' })
+    expect(parseHash('#/uefa/XYZ').page).toBe('missing')
+    expect(parseHash(link.nationalTeam('turkiye'))).toMatchObject({ page: 'national-team', id: 'turkiye' })
     expect(parseHash('#/yok').page).toBe('missing')
     expect(parseHash('#/league/XXX-9').page).toBe('missing')
     expect(parseHash('#/player/%E0%A4%A').id).toBe('')
@@ -28,6 +37,7 @@ describe('adresler', () => {
     const [p, q] = entries.filter((e) => e.type === 'player')
     const mods = { removedPlayerIds: [p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'galatasaray' }] }
     expect(readScenario(parseHash(link.simulator('TUR-1', mods)).query)).toEqual(mods)
+    expect(readScenario(parseHash(link.uefa('UEL', 'whatif', mods)).query)).toEqual(mods)
     expect(knownScenario({ removedPlayerIds: ['yok', p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'yok' }] }, index))
       .toEqual({ mods: { removedPlayerIds: [p!.id], transferredPlayers: [] }, dropped: 2 })
   })
@@ -107,8 +117,8 @@ it('dış ligden gelen, 270 dakikaya ulaşmadan haftanın listesine girmez', () 
 it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {
   const [a, b] = [...readLeague('ENG-1').players].sort((x, y) => y.player_elo - x.player_elo).filter((_, i) => i === 0 || i === 300)
   const rows = compareRows(a!, b!)
-  expect(rows.find((r) => r.label === 'Oyuncu Elo')!.better).toBe(0)
-  expect(compareRows(b!, a!).find((r) => r.label === 'Oyuncu Elo')!.better).toBe(1)
+  expect(rows.find((r) => r.label === 'Güç İndeksi')!.better).toBe(0)
+  expect(compareRows(b!, a!).find((r) => r.label === 'Güç İndeksi')!.better).toBe(1)
   expect(rows.find((r) => r.label === 'Yaş')!.better).toBeNull()
   expect(compareRows(a!, a!).every((r) => r.better === null)).toBe(true)
 })
@@ -143,6 +153,76 @@ it('en çok etkilenen takımlar en büyük farklarına göre sıralanır, deği�
   const none = { expected_points: 0, title_prob: 0, top4_prob: 0, relegation_prob: 0 }
   const deltas = [{ expected_points: 0.5 }, { expected_points: -3 }, { expected_points: 0.01 }, { title_prob: 0.07 },
     {}, { relegation_prob: -0.02 }, { top4_prob: 0.01 }, { expected_points: 0.3 }]
-  const teams = deltas.map((delta, i) => ({ teamId: String(i), delta: { ...none, ...delta } }))
-  expect(mostAffected({ teams } as SimResult).map((t) => t.teamId)).toEqual(['3', '1', '5', '6', '0'])
+  const rows = deltas.map((delta, i) => ({ teamId: String(i), baseline: none, scenario: none, delta: { ...none, ...delta } }))
+  expect(mostAffected(rows, LEAGUE_OUTCOMES).map((t) => t.teamId)).toEqual(['3', '1', '5', '6', '0'])
+})
+
+describe('keşif filtreleri', () => {
+  const { players, teams } = joinRows(index, readExplore())
+  const name = (id: string) => index.byId.get(id)!.name
+  const find = (q: string, league = '') => filterPlayers(players, league, readFilters(new URLSearchParams(q)), name)
+  const findTeams = (q: string, league = '') => filterTeams(teams, league, readFilters(new URLSearchParams(q)))
+
+  it('arama dosyasındaki herkes listededir', () => {
+    expect(players.length + teams.length).toBe(entries.length)
+    expect(find('')).toHaveLength(players.length)
+  })
+  it('filtreler birlikte uygulanır', () => {
+    const list = find('pos=ST&age=u23&value=5-20&nat=France', 'FRA-1')
+    expect(list.length).toBeGreaterThan(0)
+    for (const p of list) {
+      expect([p.position, ...p.secondary_positions]).toContain('ST')
+      expect(p.age).toBeLessThanOrEqual(23)
+      expect(p.market_value_eur >= 5e6 && p.market_value_eur < 20e6).toBe(true)
+      expect([p.nationality, p.league]).toEqual(['France', 'FRA-1'])
+    }
+  })
+  it('yaş aralıkları herkesi tam kapsar', () => {
+    const known = players.filter((p) => p.age !== null).length
+    expect(find('age=u23').length + find('age=24-29').length + find('age=30').length).toBe(known)
+    expect(find('age=u21').every((p) => p.age! <= 21)).toBe(true)
+  })
+  it('sıralama büyükten küçüğedir; az oynayan G+A/90 listesinin başına geçmez', () => {
+    const impact = find('sort=impact').map((p) => p.impact_elo)
+    expect(impact).toEqual([...impact].sort((a, b) => b - a))
+    expect(find('sort=ga').slice(0, 100).every((p) => p.minutes >= MIN_MINUTES)).toBe(true)
+    expect(find('sort=toString')[0]!.id).toBe(find('')[0]!.id)
+  })
+  it('oyuncu takım adıyla da bulunur', () => {
+    expect(find('q=galatasaray').every((p) => p.team === 'galatasaray')).toBe(true)
+  })
+  it('mevki seçilince takımlar o mevkinin skoruna göre sıralanır', () => {
+    const scores = findTeams('pos=ST').map((t) => t.positions.ST!)
+    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+    expect(findTeams('pos=ST&sort=value')[0]!.id).toBe(findTeams('sort=value')[0]!.id)
+    expect(findTeams('nat=Türkiye', 'ENG-1').every((t) => t.nations.get('Türkiye')! > 0)).toBe(true)
+  })
+  it('milli kadrodaki oyuncunun uyruğu o takımdır, ülke adları Türkçedir', () => {
+    const nation = new Map(players.map((p) => [p.id, p.nationality]))
+    for (const t of readNationalTeams()) for (const p of t.squad) expect(nation.get(p.id)).toBe(t.name)
+    expect(countryName('Türkiye')).toBe('Türkiye')
+    expect(countryName('Ivory Coast')).toBe('Fildişi Sahili')
+  })
+})
+
+describe('mevki gücü gösterimi', () => {
+  it('renk ekranda yazan tam sayıya göre seçilir', () => {
+    expect([tone(79.4)!.name, tone(79.6)!.name, tone(0)!.name, tone(100)!.name]).toEqual(['Güçlü', 'Elit', 'Zayıf', 'Elit'])
+    expect(tone(null)).toBeNull()
+    expect(scoreChange(62.6, 54.4)).toBe(-9)
+    expect(scoreChange(null, 50)).toBe(0)
+  })
+  it('güçlü ve zayıf halkalar kullanılan mevkilerdendir, eksik kadroda gösterilmez', () => {
+    for (const t of readLeague('TUR-1').teams) {
+      const { strong, weak } = links(t.positional_strength)
+      const score = (p: (typeof strong)[number]) => t.positional_strength.positions[p]
+      expect([...strong, ...weak].every((p) => score(p).slots > 0)).toBe(true)
+      expect(Math.min(...strong.map((p) => score(p).score!))).toBeGreaterThanOrEqual(Math.max(...weak.map((p) => score(p).score!)))
+    }
+    const jamaica = readNationalTeams().find((t) => t.squad.length < 5)!
+    expect(links(jamaica.positional_strength)).toEqual({ strong: [], weak: [] })
+  })
+  it('kadro verisi olmayan UEFA takımlarının mevki skoru da yoktur', () => {
+    for (const t of readTournaments().flatMap((x) => x.teams)) expect(t.positional_strength === null).toBe(t.league === null)
+  })
 })

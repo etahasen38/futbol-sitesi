@@ -5,9 +5,9 @@ import type { MatchTotals, Player, SeasonStats as Stats } from '../types'
 import { cell, Panel } from './ui'
 
 const BARS: { key: keyof NonNullable<Stats['percentiles']>; label: string; outfield?: boolean }[] = [
-  { key: 'elo_pct', label: 'Oyuncu Elo' },
-  { key: 'attack_impact_pct', label: 'Hücum etkisi', outfield: true },
-  { key: 'defense_impact_pct', label: 'Savunma etkisi' },
+  { key: 'elo_pct', label: 'Güç İndeksi' },
+  // Aynı mevkide hücum ve savunma etkisinin sırası birdir; tek satır yeter.
+  { key: 'defense_impact_pct', label: 'Etki Puanı' },
   { key: 'ga_per_90_pct', label: '90 dk başına G+A', outfield: true },
   { key: 'minutes_pct', label: 'Oynadığı süre' },
 ]

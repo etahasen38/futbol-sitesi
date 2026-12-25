@@ -7,7 +7,7 @@ import { SearchBox } from '../components/SearchBox'
 import { Notice, Panel, TableFrame, ValueChange, Change, cell } from '../components/ui'
 import { useLeagues, type Index, type League } from '../data'
 import { compareRows, seasonRows, type CompareRow } from '../compare'
-import { euroMillions, euroShort, fileSlug, shortDate } from '../format'
+import { euroMillions, euroShort, fileSlug, power, shortDate } from '../format'
 import { leagueName, POSITION_NAMES } from '../leagues'
 import { link, replace } from '../router'
 import type { IndexEntry, Player } from '../types'
@@ -64,7 +64,7 @@ function Trend({ player }: { player: Player }) {
               <span className="block text-xs text-soft">{shortDate(m.date)}, {m.minutes} dk, {m.goals} gol, {m.assists} asist</span>
             </span>
             <span className="text-right text-xs whitespace-nowrap tabular-nums">
-              <span className="block"><Change value={m.elo_delta} /> Elo</span>
+              <span className="block">Güç <Change value={m.elo_delta} /></span>
               <span className="block"><ValueChange value={m.value_delta} /></span>
             </span>
           </li>
@@ -106,7 +106,7 @@ export function ComparePage({ query, index }: { query: URLSearchParams; index: I
     ))
     details = (
       <>
-        <TableFrame minWidth="min-w-[340px]">
+        <TableFrame >
           <caption className="sr-only">Oyuncuların karşılaştırması</caption>
           <thead className="border-b border-line text-xs text-soft">
             <tr>
@@ -127,8 +127,8 @@ export function ComparePage({ query, index }: { query: URLSearchParams; index: I
           <Panel title="Tahmini piyasa değeri" note={HISTORY_NOTE}>
             <LineChart label="İki oyuncunun piyasa değeri geçmişi" format={euroMillions} axisFormat={euroShort} series={series((h) => h.market_value_eur)} />
           </Panel>
-          <Panel title="Oyuncu Elo">
-            <LineChart label="İki oyuncunun Elo geçmişi" format={(v) => String(Math.round(v))} series={series((h) => h.elo)} />
+          <Panel title="Güç İndeksi">
+            <LineChart label="İki oyuncunun Güç İndeksi geçmişi" format={power} series={series((h) => h.elo)} />
           </Panel>
         </div>
         <Panel title="Son maçlar">
@@ -141,7 +141,7 @@ export function ComparePage({ query, index }: { query: URLSearchParams; index: I
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Oyuncu kıyaslama</h1>
+        <h1 className="text-2xl font-semibold">Oyuncu kıyaslama</h1>
         <DownloadButton disabled={!a || !b} fileName={a && b ? fileSlug(a.player.name, b.player.name) : ''}
           draw={() => drawCompareCard({
             players: [a!.player, b!.player], updated: index.lastUpdated,

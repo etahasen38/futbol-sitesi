@@ -8,9 +8,10 @@ Sürüm: 3.0
 |---|---|---|
 | `meta.json` | Güncelleme zamanı, lig listesi, toplamlar | Açılışta |
 | `search_index.json` | Bütün takım ve oyuncular, arama için en az alan | Açılışta |
-| `uefa_rankings.json` | Avrupa geneli ilk 100 takım ve ilk 100 oyuncu | Avrupa sayfasında |
-| `uefa_tournaments.json` | UCL, UEL ve UECL: puan durumu, olasılıklar, takımlar, maçlar | Turnuva sayfasında (henüz arayüzde yok) |
-| `national_teams.json` | En güçlü 80 milli takım: Elo, geçmiş, 26 kişilik kadro | Milli takım sayfasında (henüz arayüzde yok) |
+| `explore.json` | Liste filtrelerinin arama dosyasında olmayan alanları: yaş, uyruk, etki, mevki güçleri | Oyuncular ve takımlar listesinde |
+| `uefa_rankings.json` | Avrupa geneli ilk 100 takım ve ilk 100 oyuncu | Arayüz artık okumaz; aynı sıralama Keşfet sayfasında `explore.json` ile yapılır |
+| `uefa_tournaments.json` | UCL, UEL ve UECL: puan durumu, olasılıklar, takımlar, maçlar | UEFA sayfasında |
+| `national_teams.json` | En güçlü 80 milli takım: Elo, geçmiş, 26 kişilik kadro | Milli takım sayfalarında |
 | `leagues/{lig}.json` | Bir ligin puan durumu, takımları, fikstürü, oyuncuları | O lig açılınca |
 | `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Arayüz artık okumaz; kaldırılabilir |
 
@@ -35,6 +36,7 @@ Sürüm: 3.0
 | `primary_position`, `secondary_positions` | Son iki sezonun ilk 11'lerindeki dizilişten hesaplanır. Hiç ilk 11'de başlamamış oyuncuda `position_estimated` = `true` olur: mevki, kadro listesindeki kaleci/defans/orta saha/forvet grubundan tahmin edilir |
 | `market_value_eur` | **Modelin tahmini.** Lig toplamları Transfermarkt'ın Eylül 2026 toplamlarına ölçeklenmiştir, tek tek oyuncu değerleri oradan alınmaz |
 | Oyuncu `history` | **Geriye dönük hesap.** Bugünkü model o güne kadarki maçlarla çalıştırılır; o tarihte yayımlanmış bir piyasa değeri değildir. Eylül 2025'te başlar |
+| `nationality` | Oyuncu açıklanmış son milli kadrolardan birindeyse o ülke, değilse ESPN'deki vatandaşlığı. Yazım `national_teams.json`'daki `name` ile aynıdır; bilinmiyorsa `null` |
 | `age` | ESPN doğum tarihi. Yoksa `null`; değerleme bu oyuncuyu 25 yaşında sayar |
 
 ## 2. meta.json
@@ -107,6 +109,66 @@ Takımlarda `team` ve `position` `null` olur. Oyuncularda `team`, takımın `id`
       "position": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST", null]},
       "elo": {"type": "integer"},
       "market_value_eur": {"type": "integer", "minimum": 0}
+    }
+  }
+}
+```
+
+### explore.json
+
+`search_index.json` ile aynı takım ve oyuncular, `id` ile eşlenir. `minutes` ve `ga_per_90`, bu sezonun lig ve UEFA maçlarıdır (`season_stats` ile aynı). Takımlarda `positions`, `positional_strength` skorlarıdır; takımın kullanmadığı mevki `null` olur.
+
+```json schema=explore
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "teams", "players"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "teams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "elo_delta_7d", "avg_age", "lines", "positions"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "elo_delta_7d": {"type": ["number", "null"]},
+          "avg_age": {"type": ["number", "null"]},
+          "lines": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["GK", "DEF", "MID", "ATT"],
+            "properties": {"GK": {"type": "number", "minimum": 0, "maximum": 100}, "DEF": {"type": "number", "minimum": 0, "maximum": 100}, "MID": {"type": "number", "minimum": 0, "maximum": 100}, "ATT": {"type": "number", "minimum": 0, "maximum": 100}}
+          },
+          "positions": {
+            "type": "object",
+            "required": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"],
+            "propertyNames": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]},
+            "additionalProperties": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+          }
+        }
+      }
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "secondary_positions", "position_estimated", "nationality", "age", "elo_delta_7d", "impact_elo", "minutes", "ga_per_90"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^espn-[0-9]+$"},
+          "secondary_positions": {"type": "array", "maxItems": 2, "items": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]}},
+          "position_estimated": {"type": "boolean"},
+          "nationality": {"type": ["string", "null"], "minLength": 1},
+          "age": {"type": ["integer", "null"]},
+          "elo_delta_7d": {"type": ["number", "null"]},
+          "impact_elo": {"type": "number"},
+          "minutes": {"type": "integer", "minimum": 0},
+          "ga_per_90": {"type": ["number", "null"], "minimum": 0}
+        }
+      }
     }
   }
 }
@@ -716,6 +778,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "primary_position",
           "secondary_positions",
           "position_estimated",
+          "nationality",
           "is_external_uefa",
           "age",
           "minutes_season",
@@ -741,6 +804,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "primary_position": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]},
           "secondary_positions": {"type": "array", "items": {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"]}, "maxItems": 2, "uniqueItems": true},
           "position_estimated": {"type": "boolean"},
+          "nationality": {"type": ["string", "null"], "minLength": 1},
           "is_external_uefa": {"type": "boolean"},
           "age": {"type": ["integer", "null"], "minimum": 14, "maximum": 60},
           "minutes_season": {"type": "integer", "minimum": 0},
@@ -928,6 +992,6 @@ JSON Schema bunları denetleyemez; pipeline yazmadan önce kontrol eder ve biri 
 2. `played`, takımın `FINISHED` maç sayısına eşittir.
 3. Her ligde `title_prob` toplamı 1, `top4_prob` toplamı 4, `relegation_prob` toplamı doğrudan düşen takım sayısıdır (±0.01). Her takımda `title_prob` ≤ `top4_prob`.
 4. `attack_impact_elo` + `defense_impact_elo` = `impact_elo`. Asıl mevki yan mevkilerde yer almaz.
-5. `search_index.json` ile lig dosyaları aynı takım ve oyuncuları içerir; `meta.json` toplamları bunlarla aynıdır.
+5. `search_index.json`, `explore.json` ve lig dosyaları aynı takım ve oyuncuları içerir; `meta.json` toplamları bunlarla aynıdır.
 6. UEFA turnuvalarında 36 takım vardır; `top8_prob` toplamı 8, `playoff_prob` 16, `eliminated_prob` 12, `final_prob` 2, `title_prob` 1'dir (±0.01). `played`, biten lig aşaması maçlarına eşittir.
 7. Takımların `depth_chart` oyuncuları ile milli kadrolardaki oyuncular `search_index.json`'da vardır.

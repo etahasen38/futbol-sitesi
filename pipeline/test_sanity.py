@@ -25,7 +25,7 @@ SQUAD_VALUES = {"galatasaray": 364.5, "besiktas": 260.9, "fenerbahce": 250.6, "t
 
 @pytest.fixture(scope="module")
 def files():
-    names = ["meta", "search_index", "uefa_rankings", "uefa_tournaments", "national_teams", "teams", "players", "fixtures",
+    names = ["meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "teams", "players", "fixtures",
              *(f"leagues/{c}" for c in LEAGUES)]
     paths = {n: config.OUTPUT_DIR / f"{n}.json" for n in names}
     assert all(p.exists() for p in paths.values()), "Önce run_pipeline.py çalıştır"

@@ -26,11 +26,10 @@ const rowOf = (a: Player, b: Player) =>
 export function compareRows(a: Player, b: Player): CompareRow[] {
   const row = rowOf(a, b)
   return [
-    row('Oyuncu Elo', (p) => p.player_elo, (p) => String(Math.round(p.player_elo))),
+    row('Güç İndeksi', (p) => p.player_elo, (p) => String(Math.round(p.player_elo))),
     row('Tahmini değer', (p) => p.market_value_eur, (p) => euroMillions(p.market_value_eur)),
-    row('Hücum etkisi (Elo)', (p) => p.attack_impact_elo, (p) => decimal(p.attack_impact_elo)),
-    row('Savunma etkisi (Elo)', (p) => p.defense_impact_elo, (p) => decimal(p.defense_impact_elo)),
-    row('Son 6 maç, Elo', (p) => trend(p, 'elo_delta'), (p) => {
+    row('Etki Puanı', (p) => p.impact_elo, (p) => decimal(p.impact_elo)),
+    row('Son 6 maç, güç', (p) => trend(p, 'elo_delta'), (p) => {
       const t = trend(p, 'elo_delta')
       return t === null ? '—' : signed(t) ?? '0'
     }),

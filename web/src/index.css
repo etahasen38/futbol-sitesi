@@ -15,8 +15,14 @@
   /* Kıyaslamada iki oyuncunun renkleri; renk körlüğü denetiminden geçti */
   --color-first: #4a94dc;
   --color-second: #d9822b;
-  --color-pitch: #1d5138;
-  --color-chalk: #6fa68a;
+  /* Mevki ve hat skorları, zayıftan güçlüye. Yanında her zaman sayı yazar. */
+  --color-score-1: #ee7467;
+  --color-score-2: #e59a4f;
+  --color-score-3: #dcc04e;
+  --color-score-4: #8fc764;
+  --color-score-5: #3fc79a;
+  --color-pitch: #173f2e;
+  --color-chalk: #4d8a6b;
 }
 
 :root {

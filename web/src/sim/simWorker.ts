@@ -1,21 +1,24 @@
-import { runWhatIf, type SimInput, type SimResult } from './engine'
+import { runWhatIf, type SimInput, type TeamResult } from './engine'
+import { runCupWhatIf, type CupInput, type CupTeamResult } from './tournament'
+
+/** Lig senaryosunda SimInput, kupa senaryosunda CupInput */
+export type Job = SimInput | CupInput
+export type JobRows<J extends Job> = J extends CupInput ? CupTeamResult[] : TeamResult[]
 
 export interface SimRequest {
   id: number
-  input: SimInput
+  input: Job
 }
 
 export type SimResponse =
-  | { id: number; ok: true; result: SimResult; ms: number }
+  | { id: number; ok: true; rows: TeamResult[] | CupTeamResult[] }
   | { id: number; ok: false; error: string }
 
 self.onmessage = (event: MessageEvent<SimRequest>) => {
   const { id, input } = event.data
   let response: SimResponse
   try {
-    const start = performance.now()
-    const result = runWhatIf(input)
-    response = { id, ok: true, result, ms: performance.now() - start }
+    response = { id, ok: true, rows: 'tournament' in input ? runCupWhatIf(input) : runWhatIf(input).teams }
   } catch (e) {
     response = { id, ok: false, error: e instanceof Error ? e.message : String(e) }
   }

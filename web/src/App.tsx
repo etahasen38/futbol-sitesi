@@ -1,32 +1,36 @@
 import { useEffect, useRef } from 'react'
 import { SearchBox } from './components/SearchBox'
 import { SiteFooter } from './components/SiteFooter'
-import { Notice } from './components/ui'
+import { field, Notice } from './components/ui'
 import { useMeta, type Index } from './data'
-import { DEFAULT_LEAGUE, leagueName } from './leagues'
+import { CUP_NAMES, DEFAULT_LEAGUE, leagueName } from './leagues'
 import { ComparePage } from './pages/ComparePage'
+import { ExplorePage } from './pages/ExplorePage'
 import { LeaguePage } from './pages/LeaguePage'
+import { NationalTeamPage, NationalTeamsPage } from './pages/NationalPages'
 import { PlayerPage } from './pages/PlayerPage'
-import { PlayersPage } from './pages/PlayersPage'
 import { SimulatorPage } from './pages/SimulatorPage'
 import { TeamPage } from './pages/TeamPage'
 import { UefaPage } from './pages/UefaPage'
 import { go, link, readScenario, useRoute, type Page, type Route } from './router'
-import type { LeagueInfo } from './types'
+import { CUP_IDS, type CupId, type LeagueInfo } from './types'
 
 const SITE = 'TransferLab'
-const BY_LEAGUE: Page[] = ['league', 'players', 'simulator']
+const BY_LEAGUE: Page[] = ['league', 'simulator']
 
 function pageTitle({ page, id }: Route, index?: Index): string {
   const name = index?.byId.get(id)?.name
   switch (page) {
     case 'league': return `${leagueName(id)} puan durumu ve güç tablosu`
-    case 'players': return `${leagueName(id)} oyuncuları`
-    case 'uefa': return 'Avrupa sıralaması'
+    case 'players': return id ? `${leagueName(id)} oyuncuları` : 'Oyuncular'
+    case 'teams': return id ? `${leagueName(id)} takımları` : 'Takımlar'
+    case 'uefa': return CUP_NAMES[id as CupId]
+    case 'national-teams': return 'Milli Takım Güç Sıralaması'
+    case 'national-team': return 'Milli takım profili'
     case 'compare': return 'Oyuncu kıyaslama'
     case 'simulator': return `${leagueName(id)} What-If simülatörü`
     case 'missing': return 'Sayfa bulunamadı'
-    default: return name ?? 'Dinamik Futbol Elo'
+    default: return name ?? 'Futbol Güç İndeksi'
   }
 }
 
@@ -34,8 +38,11 @@ function Content({ route, index }: { route: Route; index: Index }) {
   const { page, id, query } = route
   switch (page) {
     case 'league': return <LeaguePage code={id} />
-    case 'players': return <PlayersPage code={id} />
-    case 'uefa': return <UefaPage />
+    case 'players':
+    case 'teams': return <ExplorePage view={page} league={id} query={query} index={index} />
+    case 'uefa': return <UefaPage cup={id as CupId} query={query} index={index} />
+    case 'national-teams': return <NationalTeamsPage query={query} />
+    case 'national-team': return <NationalTeamPage id={id} index={index} />
     case 'player': return <PlayerPage id={id} index={index} />
     case 'team': return <TeamPage id={id} index={index} />
     case 'compare': return <ComparePage query={query} index={index} />
@@ -44,28 +51,41 @@ function Content({ route, index }: { route: Route; index: Index }) {
   }
 }
 
-function LeaguePicker({ leagues, route }: { leagues: LeagueInfo[]; route: Route }) {
+/** Ligler ve Avrupa kupaları. Dar ekranda tek liste, geniş ekranda iki satır düğme. */
+function CompetitionPicker({ leagues, route }: { leagues: LeagueInfo[]; route: Route }) {
   const { page, id, query } = route
-  const nav = useRef<HTMLElement>(null)
-  useEffect(() => {
-    nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [id])
-  const pill = 'rounded-full border px-2.5 py-1.5 text-sm whitespace-nowrap'
+  // Simülatördeyken senaryo da taşınır.
+  const mods = readScenario(query)
+  const whatIf = page === 'simulator' || query.get('view') === 'whatif'
+  const groups = [
+    { name: 'Ligler', items: leagues.map((l) => ({ id: l.id, name: l.name, href: whatIf ? link.simulator(l.id, mods) : link.league(l.id) })) },
+    { name: 'Avrupa Kupaları', items: CUP_IDS.map((c) => ({ id: c as string, name: `${CUP_NAMES[c]} (${c})`, href: whatIf ? link.uefa(c, 'whatif', mods) : link.uefa(c) })) },
+  ]
   return (
-    <nav ref={nav} aria-label="Lig seç" className="mb-5 flex gap-1.5 overflow-x-auto pb-1">
-      {leagues.map((l) => (
-        <a key={l.id} aria-current={page !== 'uefa' && l.id === id ? 'page' : undefined}
-          href={page === 'players' ? link.players(l.id) : page === 'simulator' ? link.simulator(l.id, readScenario(query)) : link.league(l.id)}
-          className={`${pill} ${page !== 'uefa' && l.id === id ? 'border-accent bg-accent/15 font-semibold' : 'border-line text-soft hover:bg-raised hover:text-ink'}`}>
-          {l.name}
-        </a>
-      ))}
-      {page !== 'simulator' && page !== 'players' && (
-        <a href={link.uefa()} aria-current={page === 'uefa' ? 'page' : undefined}
-          className={`${pill} ${page === 'uefa' ? 'border-accent bg-accent/15 font-semibold' : 'border-line text-soft hover:bg-raised hover:text-ink'}`}>
-          UEFA sıralaması
-        </a>
-      )}
+    <nav aria-label="Lig ya da kupa seç" className="mb-6">
+      <select aria-label="Lig ya da kupa" value={id} className={`${field} w-full font-semibold md:hidden`}
+        onChange={(e) => go(groups.flatMap((g) => g.items).find((x) => x.id === e.target.value)!.href)}>
+        {groups.map((g) => (
+          <optgroup key={g.name} label={g.name}>{g.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+        ))}
+      </select>
+      <div className="space-y-2 max-md:hidden">
+        {groups.map((g) => (
+          <div key={g.name} className="flex items-baseline gap-3">
+            <span className="w-24 shrink-0 text-xs text-soft">{g.name}</span>
+            <ul className="flex flex-wrap gap-1">
+              {g.items.map((x) => (
+                <li key={x.id}>
+                  <a href={x.href} aria-current={x.id === id ? 'page' : undefined}
+                    className={`block rounded-full border px-2.5 py-1 text-sm whitespace-nowrap ${x.id === id ? 'border-accent bg-accent/15 font-semibold' : 'border-line text-soft hover:bg-raised hover:text-ink'}`}>
+                    {x.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </nav>
   )
 }
@@ -77,7 +97,9 @@ export default function App() {
 
   // Menü, son bakılan ligde ve kurulan senaryoda kalır.
   const league = useRef(DEFAULT_LEAGUE)
+  const cup = useRef<CupId>('UCL')
   const scenario = useRef('')
+  if (page === 'uefa') cup.current = id as CupId
   league.current = (BY_LEAGUE.includes(page) ? id : data?.index.byId.get(id)?.league) ?? league.current
   if (page === 'simulator') scenario.current = link.simulator(id, readScenario(route.query))
 
@@ -95,8 +117,9 @@ export default function App() {
 
   const tabs: [string, string, Page[]][] = [
     ['Ligler', link.league(league.current), ['league', 'team']],
-    ['Oyuncular', link.players(league.current), ['players', 'player']],
-    ['Avrupa', link.uefa(), ['uefa']],
+    ['UEFA', link.uefa(cup.current), ['uefa']],
+    ['Milli Takımlar', link.nationalTeams(), ['national-teams', 'national-team']],
+    ['Keşfet', link.list('players'), ['players', 'teams', 'player']],
     ['Kıyasla', link.compare(), ['compare']],
     ['Simülatör', scenario.current || link.simulator(league.current), ['simulator']],
   ]
@@ -104,7 +127,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-ground/95 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-2 px-4 pt-3 md:grid-cols-[auto_minmax(0,1fr)_20rem] md:py-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 pt-3 md:grid-cols-[auto_minmax(0,1fr)_16rem] md:py-3">
           <a href={link.league(DEFAULT_LEAGUE)} className="flex items-center gap-2 text-lg font-semibold">
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-6">
               <rect width="16" height="16" rx="3" className="fill-raised" />
@@ -118,18 +141,18 @@ export default function App() {
                 onPick={(e) => go(e.type === 'team' ? link.team(e.id) : link.player(e.id))} />
               : <div className="h-9.5" />}
           </div>
-          <nav aria-label="Sayfalar" className="col-span-2 -mx-4 flex overflow-x-auto px-4 md:col-span-1 md:mx-0 md:px-0">
+          <nav aria-label="Sayfalar" className="col-span-2 -mx-4 flex overflow-x-auto px-2.5 md:col-span-1 md:mx-0 md:px-0">
             {tabs.map(([label, href, pages]) => (
               <a key={label} href={href} aria-current={pages.includes(page) ? 'page' : undefined}
-                className={`border-b-2 px-3 py-2 text-sm whitespace-nowrap ${pages.includes(page) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
+                className={`border-b-2 px-1.5 py-2 text-[0.8125rem] whitespace-nowrap sm:px-2.5 sm:text-sm ${pages.includes(page) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
                 {label}
               </a>
             ))}
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5">
-        {data && (BY_LEAGUE.includes(page) || page === 'uefa') && <LeaguePicker leagues={data.meta.leagues} route={route} />}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        {data && (BY_LEAGUE.includes(page) || page === 'uefa') && <CompetitionPicker leagues={data.meta.leagues} route={route} />}
         {data ? <Content route={route} index={data.index} /> : <Notice error={error}>Yükleniyor…</Notice>}
       </main>
       <SiteFooter lastUpdated={data?.meta.last_updated} />

@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
-import type { Fixture, IndexEntry, LeagueFile, Meta, Player, Team, UefaRankings } from './types'
+import type { Fixture, Explore, IndexEntry, LeagueFile, Meta, NationalTeams, Player, Team, UefaTournaments } from './types'
 
 export interface League {
   id: string
@@ -51,7 +51,9 @@ export function useMeta() {
   })))
 }
 
-export const useUefa = () => useFile(() => load<UefaRankings>('uefa_rankings'))
+export const useExplore = () => useFile(() => load<Explore>('explore'))
+export const useTournaments = () => useFile(() => load<UefaTournaments>('uefa_tournaments'))
+export const useNationalTeams = () => useFile(() => load<NationalTeams>('national_teams'))
 
 function useFile<T>(start: () => Promise<T>) {
   const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null })

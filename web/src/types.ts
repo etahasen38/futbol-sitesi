@@ -155,6 +155,8 @@ export interface Player {
   position_estimated: boolean
   /** true: dış lig takımından geldi, kapsamdaki geçmişi kısa olabilir */
   is_external_uefa: boolean
+  /** Milli takımının adı, NationalTeam.name ile aynı yazımla */
+  nationality: string | null
   age: number | null
   minutes_season: number
   goals_season: number
@@ -196,24 +198,32 @@ export interface LeagueFile {
   players: Player[]
 }
 
-export interface UefaRankings {
+/** Liste filtrelerinin arama dosyasında bulunmayan alanları; kayıtlar IndexEntry ile `id` üzerinden eşlenir. */
+export interface Explore {
   last_updated: string
-  teams: (TeamStats & { rank: number; league: string })[]
-  players: {
-    rank: number
+  teams: {
     id: string
-    name: string
-    team_id: string
-    team: string
-    league: string
-    primary_position: Position
+    elo_delta_7d: number | null
+    avg_age: number | null
+    lines: Record<Line, number>
+    /** Takımın kullanmadığı mevkide null */
+    positions: Record<Position, Score>
+  }[]
+  players: {
+    id: string
+    secondary_positions: Position[]
+    position_estimated: boolean
+    nationality: string | null
     age: number | null
-    player_elo: number
     elo_delta_7d: number | null
     impact_elo: number
-    market_value_eur: number
+    minutes: number
+    ga_per_90: number | null
   }[]
 }
+
+export const CUP_IDS = ['UCL', 'UEL', 'UECL'] as const
+export type CupId = (typeof CUP_IDS)[number]
 
 export const CUP_STAGES = ['league-phase', 'knockout-round-playoffs', 'round-of-16', 'quarterfinals', 'semifinals', 'final'] as const
 export type CupStage = (typeof CUP_STAGES)[number]
@@ -246,7 +256,7 @@ export interface CupTeam {
 }
 
 export interface Tournament {
-  id: 'UCL' | 'UEL' | 'UECL'
+  id: CupId
   name: string
   goal_averages: { home: number; away: number }
   league_phase_complete: boolean

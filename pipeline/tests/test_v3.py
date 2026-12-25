@@ -198,6 +198,14 @@ def test_last_call_up_beats_citizenship():
     assert ne.nationality(p, calls, names).fillna(0).tolist() == [164, 465, 0, 452]
 
 
+def test_country_names_use_the_national_team_spelling():
+    registry = pd.DataFrame({"player_id": [1, 2, 3, 4], "nationality": ["Cape Verde Islands", "Spain", None, "Atlantis"]})
+    teams = pd.DataFrame({"espn_id": [1, 2, 3], "name": ["Cape Verde", "Spain", "Türkiye"]})
+    calls = pd.DataFrame({"espn_id": [3], "player_id": [2]})
+    players = pd.DataFrame({"player_id": [4, 3, 2, 1]}, index=[7, 8, 9, 10])
+    assert ne.country_names(players, registry, calls, teams).tolist() == ["Atlantis", None, "Türkiye", "Cape Verde"]
+
+
 def pool(counts):
     rows = [(p, 1500.0 + i) for p, n in counts.items() for i in range(n)]
     return pd.DataFrame([(k + 1, p, (), e) for k, (p, e) in enumerate(rows)],

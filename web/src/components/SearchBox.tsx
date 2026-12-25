@@ -67,7 +67,7 @@ export function SearchBox({ index, label, placeholder, onPick, only, limit = 8, 
               </span>
             </span>
             <span className="text-right text-xs tabular-nums">
-              <span className="block">{entry.elo} Elo</span>
+              <span className="block font-semibold" title="Güç İndeksi">{entry.elo}</span>
               <span className="block text-soft">{euroMillions(entry.market_value_eur)}</span>
             </span>
           </li>

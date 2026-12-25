@@ -1,24 +1,27 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { DEFAULT_LEAGUE, LEAGUES } from './leagues'
 import type { Modifications } from './sim/engine'
+import { CUP_IDS, type CupId } from './types'
 
 /**
  * Adres # işaretinden sonradır (/#/player/espn-1). Sunucuya hiç gitmediği için paylaşılan bağlantı
  * hangi barındırmada olursa olsun 404 vermez.
  */
-export type Page = 'league' | 'players' | 'uefa' | 'player' | 'team' | 'compare' | 'simulator' | 'missing'
+const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'compare', 'simulator'] as const
+export type Page = (typeof PAGES)[number] | 'missing'
 
 export interface Route {
   page: Page
-  /** Lig kodu, oyuncu ya da takım kimliği */
+  /** Lig ya da kupa kodu, oyuncu ya da takım kimliği */
   id: string
   query: URLSearchParams
 }
 
-const PAGES = ['league', 'players', 'uefa', 'player', 'team', 'compare', 'simulator']
 // Önceki sürümün bağlantıları
 const OLD: Record<string, Page> = { lig: 'league', oyuncular: 'players' }
-const BY_LEAGUE = ['league', 'players', 'simulator']
+const BY_LEAGUE = ['league', 'simulator']
+/** Lig yazılmamışsa bütün ligler */
+const LISTS = ['players', 'teams']
 
 const decode = (s: string) => {
   try {
@@ -34,15 +37,30 @@ export function parseHash(hash: string): Route {
   const name = OLD[first] ?? (first || 'league')
   const query = new URLSearchParams(search)
   const id = decode(second)
-  if (!PAGES.includes(name)) return { page: 'missing', id: '', query }
-  if (BY_LEAGUE.includes(name) && id && !(id in LEAGUES)) return { page: 'missing', id, query }
-  return { page: name as Page, id: BY_LEAGUE.includes(name) ? id || DEFAULT_LEAGUE : id, query }
+  const page = PAGES.find((p) => p === name)
+  if (!page) return { page: 'missing', id: '', query }
+  if ((BY_LEAGUE.includes(name) || LISTS.includes(name)) && id && !(id in LEAGUES)) return { page: 'missing', id, query }
+  if (page === 'uefa' && id && !CUP_IDS.some((c) => c === id)) return { page: 'missing', id, query }
+  return { page, id: id || (BY_LEAGUE.includes(name) ? DEFAULT_LEAGUE : page === 'uefa' ? CUP_IDS[0] : ''), query }
 }
+
+const scenario = (mods?: Modifications) => [
+  mods?.removedPlayerIds.length && `out=${mods.removedPlayerIds.join(',')}`,
+  mods?.transferredPlayers.length && `in=${mods.transferredPlayers.map((t) => `${t.playerId}:${t.toTeamId}`).join(',')}`,
+].filter(Boolean).join('&')
 
 export const link = {
   league: (id: string) => `#/league/${id}`,
-  players: (id: string) => `#/players/${id}`,
-  uefa: () => '#/uefa',
+  list: (page: 'players' | 'teams', league = '', filters?: Record<string, string>) => {
+    const q = new URLSearchParams(Object.entries(filters ?? {}).filter(([, v]) => v)).toString()
+    return `#/${page}${league && `/${league}`}${q && `?${q}`}`
+  },
+  uefa: (cup: CupId = 'UCL', view?: 'whatif', mods?: Modifications, team?: string) => {
+    const q = [view && `view=${view}`, team && `team=${team}`, scenario(mods)].filter(Boolean).join('&')
+    return `#/uefa/${cup}${q && `?${q}`}`
+  },
+  nationalTeams: (confederation = '') => `#/national-teams${confederation && `?conf=${confederation}`}`,
+  nationalTeam: (id: string) => `#/national-team/${id}`,
   player: (id: string) => `#/player/${id}`,
   team: (id: string) => `#/team/${id}`,
   compare: (a?: string, b?: string) => {
@@ -50,11 +68,8 @@ export const link = {
     return `#/compare${q && `?${q}`}`
   },
   /** Senaryo adreste durur; bağlantı paylaşılınca aynı senaryo açılır. */
-  simulator: (league: string, mods?: Modifications) => {
-    const q = [
-      mods?.removedPlayerIds.length && `out=${mods.removedPlayerIds.join(',')}`,
-      mods?.transferredPlayers.length && `in=${mods.transferredPlayers.map((t) => `${t.playerId}:${t.toTeamId}`).join(',')}`,
-    ].filter(Boolean).join('&')
+  simulator: (league: string, mods?: Modifications, team?: string) => {
+    const q = [team && `team=${team}`, scenario(mods)].filter(Boolean).join('&')
     return `#/simulator/${league}${q && `?${q}`}`
   },
 }

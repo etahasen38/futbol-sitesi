@@ -1,5 +1,6 @@
+import { LINE_POSITIONS } from '../leagues'
 import {
-  LINES, POSITIONS, type DepthChart, type DepthEntry, type Line, type Player, type Position, type PositionalStrength, type Score,
+  LINES, POSITIONS, type DepthChart, type DepthEntry, type Player, type Position, type PositionalStrength, type Score,
 } from '../types'
 
 // pipeline/config.py ile aynı sayılar. Formüller docs/DATA_CONTRACT.md'de.
@@ -10,7 +11,6 @@ const SECONDARY_WEIGHT = 0.85
 const RESERVE_SHARE = 0.2
 const IMPACT_MIN = -15
 const IMPACT_MAX = 45
-const LINE_POSITIONS: Record<Line, Position[]> = { GK: ['GK'], DEF: ['CB', 'LB', 'RB'], MID: ['DM', 'CM', 'AM'], ATT: ['LW', 'RW', 'ST'] }
 const ATTACK_SPLIT: Record<Position, number> = {
   GK: 0, CB: 0.1, LB: 0.3, RB: 0.3, DM: 0.3, CM: 0.5, AM: 0.8, LW: 0.85, RW: 0.85, ST: 0.95,
 }

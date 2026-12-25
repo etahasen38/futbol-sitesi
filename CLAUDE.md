@@ -1,6 +1,6 @@
 # TransferLab
 
-Avrupa'nın 10 ligi için dinamik takım ve oyuncu Elo'su, tahmini piyasa değeri ve What-If lig simülatörü. Python pipeline'ı maç verisini çeker, modeli çalıştırır ve statik JSON yazar. React sitesi bu JSON'ları okur, sunucu ya da veritabanı yoktur. Kod yorumları, arayüz ve commit mesajları Türkçedir. Depo herkese açıktır.
+Avrupa'nın 10 ligi, UEFA kupaları ve 80 milli takım için güç indeksi (Elo tabanlı), mevki güçleri, tahmini piyasa değeri ve What-If simülatörü. Python pipeline'ı maç verisini çeker, modeli çalıştırır ve statik JSON yazar. React sitesi bu JSON'ları okur, sunucu ya da veritabanı yoktur. Kod yorumları, arayüz ve commit mesajları Türkçedir. Depo herkese açıktır.
 
 ## Yapı
 
@@ -21,8 +21,11 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
 web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index.css)
   public/data/       pipeline çıktısı; elle düzenlenmez
   src/pages, src/components
+                     WhatIf.tsx lig ve UEFA simülatörünün ortak ekranı; Strength.tsx Kadro Güç Haritası ve skor kutuları
+  src/explore.ts     Keşfet sayfasının filtre ve sıralamaları; strength.ts skor renkleri; outcomes.ts simülasyon sütunları
   src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon);
                      strength.ts mevki güçleri, tournament.ts UEFA turnuvaları
+  src/countries.ts   ülke adlarının Türkçesi
   src/card/          Canvas ile 2x PNG kartları
   src/router.ts      hash adresleri; senaryo ve kıyaslama adreste durur
 docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
@@ -31,11 +34,18 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 ## Durum (25 Aralık 2026)
 
-- v2.0 veri ve arayüz tamam: lig sayfası (puan durumu, güç tablosu, haftanın hareketleri), oyuncular, Avrupa sıralaması, oyuncu ve takım profilleri, kıyaslama, simülatör, PNG indirme, oyuncu sezon istatistikleri.
+- v3.0 veri, simülasyon motoru ve arayüz tamam.
+
+| Adres | Sayfa |
+|---|---|
+| `#/league/{lig}` | Puan durumu, güç tablosu, haftanın hareketleri |
+| `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
+| `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
+| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort`) |
+| `#/team/{id}`, `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
+
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
 - **Yayın:** Site Cloudflare Pages'te, alan adının kökünde (`base: '/'`). Ayarlar: dal `main`, kök dizin `web`, komut `npm run build`, çıktı `dist`.
-
-- v3.0 veri ve simülasyon motoru tamam, arayüzü yok: `positional_strength` ve `depth_chart` lig dosyalarında, `uefa_tournaments.json`, `national_teams.json`. Lig simülatörü mevki derinliğini kullanır; UEFA What-If (`runCupWhatIf`) hazır ama hiçbir sayfa çağırmaz.
 
 ### Doğrulanmadı
 
@@ -44,14 +54,14 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 ### Açık kararlar (kullanıcı henüz yanıtlamadı; sormadan uygulama)
 
 - `deploy.yml` (GitHub Pages) kapatılsın mı? `base: '/'` yüzünden alt klasördeki Pages adresi düzgün açılmaz. Kapatılırsa `daily_update.yml`'deki "Siteyi yayınla" adımı da kalkmalı.
-- Eski `teams.json`, `players.json`, `fixtures.json` kaldırılsın mı? Arayüz okumuyor, pipeline hâlâ üretiyor (`legacy_files`).
+- Eski `teams.json`, `players.json`, `fixtures.json` ve artık okunmayan `uefa_rankings.json` kaldırılsın mı? Pipeline hâlâ üretiyor.
 - Gizlilik Politikası'nda iletişim e-postası görünsün mü? Şu an yok.
 
 ## Değişmemesi gerekenler
 
 **Kontrat.** `docs/DATA_CONTRACT.md`, `pipeline/` ile `web/` arasındaki tek arayüzdür ve şemalar doğrudan o dosyadan okunur. Alan eklerken sıra: kontrat → `outputs.py` → `web/src/types.ts`. Çıktı şemaya uymazsa hiçbir dosya yazılmaz.
 
-**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `uefa_rankings.json` Avrupa sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca yüklenir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
+**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca yüklenir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
 
@@ -66,6 +76,10 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
 
 **Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.
+
+**Arayüz dili.** Ekranda ve PNG kartlarında ürün adları kullanılır: Elo → **Güç İndeksi**, `positional_strength` → **Mevki Skoru** / hat skoru, `impact_elo` → **Etki Puanı**. Ham hücum/savunma katsayısı, `impact_weight`, Baseline ve xPts gösterilmez. Metodoloji metni genel ilkeleri anlatır, formül ve katsayı vermez; ama şunlar her zaman yazılı kalır: değerler model tahminidir, hangi mevki ve yaşların tahmin olduğu, milli kadronun resmi olmadığı, veri kaynakları. Tescilli marka iddiasında bulunulmaz.
+
+**Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. G+A/90 sıralamasında 270 dakikanın altı sona kalır.
 
 **Diğer kurallar**
 - Yaşı bilinmeyen oyuncu 25 yaşında sayılır, `age` `null` kalır.

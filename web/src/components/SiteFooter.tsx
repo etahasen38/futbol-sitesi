@@ -30,52 +30,55 @@ export function SiteFooter({ lastUpdated }: { lastUpdated?: string }) {
   const time = lastUpdated && new Date(lastUpdated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
   return (
     <footer className="mt-6 border-t border-line">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-5 text-xs text-soft">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-5 text-xs text-soft">
         <p>
           Değerler model tahminidir; resmi lig ya da kulüp verisi değildir.
           {lastUpdated && ` Son güncelleme: ${shortDate(lastUpdated, true)}, ${time}.`}
         </p>
         <div className="flex flex-wrap gap-5">
-          <InfoDialog title="Metodoloji ve Hakkımızda">
+          <InfoDialog title="Metodoloji ve hakkımızda">
             <section>
               <h3>TransferLab nedir?</h3>
-              <p>Avrupa'nın on ligindeki takımların gücünü, oyuncuların takıma etkisini ve tahmini piyasa değerini hesaplayan, transferlerin sezonu nasıl değiştireceğini denemeni sağlayan bağımsız bir sitedir. Hiçbir lig, kulüp ya da veri sağlayıcıyla bağlantısı yoktur.</p>
+              <p>Avrupa futbolunda takımların gücünü, oyuncuların takımlarına etkisini ve tahmini piyasa değerini ölçen, bir transferin sezonu nasıl değiştireceğini denemeni sağlayan bağımsız bir analiz sitesidir. Hiçbir lig, kulüp, federasyon ya da veri sağlayıcıyla bağlantısı yoktur.</p>
             </section>
             <section>
               <h3>Kapsam</h3>
-              <p>Ligler: Süper Lig, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Liga Portugal, Belgian Pro League ve Scottish Premiership. Bunlara Şampiyonlar Ligi, Avrupa Ligi ve Konferans Ligi maçları eklenir.</p>
-              <p className="mt-2">Takım gücü, tamamlanmış son beş sezonun ve bu sezonun maçlarından hesaplanır. Oyuncu verisi daha kısadır: ilk 11 ve değişiklik bilgisi 2025/26 sezonundan başlar.</p>
+              <p>Süper Lig, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Liga Portugal, Belgian Pro League ve Scottish Premiership; bunların yanında Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi ve dünyanın en güçlü 80 milli takımı. Takım sonuçları birkaç sezon geriye gider, oyuncu verisi 2025/26 sezonunda başlar.</p>
             </section>
             <section>
-              <h3>Takım Elo'su</h3>
-              <p>Bütün maçlar tarih sırasıyla işlenir. Her maçtan sonra puan; sonuca, gol farkına, rakibin gücüne ve ev sahibi avantajına göre değişir. UEFA maçlarının ağırlığı lig maçlarından biraz fazladır. Farklı liglerin takımları bu maçlarda karşılaştığı için bütün takımlar aynı ölçekte sıralanabilir. Hükmen sonuçlanan maçlar sayılmaz.</p>
+              <h3>TransferLab Güç İndeksi</h3>
+              <p>Takımların ve oyuncuların güncel gücünü tek sayıda toplar. Takım indeksi, Elo ailesinden bir derecelendirmedir: her maçtan sonra sonuca, skora, rakibin gücüne ve sahaya göre güncellenir. Ligler birbirine Avrupa kupası maçlarıyla bağlandığı için farklı liglerin takımları aynı ölçekte karşılaştırılabilir. Oyuncu indeksi; takımın düzeyini, oynanan süreyi ve oyuncunun katkısını birlikte değerlendirir. Milli takımların ölçeği kulüplerinkinden ayrıdır.</p>
             </section>
             <section>
-              <h3>On mevki</h3>
-              <p>Her oyuncunun mevkisi, ilk 11'deki görev yerinden bulunur: kaleci (GK), stoper (CB), sol ve sağ bek (LB, RB), ön libero (DM), merkez (CM) ve ofansif orta saha (AM), sol ve sağ kanat (LW, RW), santrfor (ST). Başka mevkilerde de yeterince oynadıysa en çok iki yan mevki yazılır. Hiç ilk 11'de başlamamış oyuncunun mevkisi kadro listesindeki grubundan tahmin edilir ve "tahmini" diye işaretlenir.</p>
+              <h3>Mevki Skoru ve Kadro Güç Haritası</h3>
+              <p>On mevkinin ve dört hattın 0 ile 100 arasındaki notudur; 50, on ligin ortalama ilk 11 düzeyidir. Hem ilk 11'i hem yedekleri hesaba katar, bu yüzden yedeği zayıf olan mevkinin skoru da düşer. Oyuncunun mevkisi ilk 11'deki görev yerinden bulunur. Hiç ilk 11'de başlamamış oyuncunun mevkisi kadro listesindeki grubundan tahmin edilir ve soru işareti ya da "tahmini" notuyla gösterilir.</p>
             </section>
             <section>
-              <h3>Oyuncu Elo'su ve takıma etkisi</h3>
-              <p>Oyuncu Elo'su takımın gücünden, oynanan süreden, gol ve asistten, savunma oyuncularında takımın az gol yemesinden hesaplanır. Takıma etkisi (impact_elo), oyuncu kadrodan çıkınca takımın kaybedeceği Elo'dur ve aynı mevkideki en iyi yedekle kıyaslanarak bulunur: yedeği güçlü olan oyuncunun etkisi küçük, yeri doldurulamayanınki büyüktür. Yedeği o sırada daha formdaysa etki eksi çıkabilir. Bu etki mevkiye göre hücum ve savunma olarak ikiye ayrılır.</p>
+              <h3>Etki Puanı</h3>
+              <p>Oyuncu kadrodan çıkınca takımının ne kadar zayıflayacağını gösterir. Yedeği güçlü olan oyuncunun puanı küçük, yeri doldurulamayanınki büyüktür. Yedeği o sırada daha formdaysa puan eksiye düşebilir.</p>
             </section>
             <section>
               <h3>Piyasa değeri</h3>
-              <p>Oyuncu Elo'su, yaş, mevki, oynanan süre ve ligin düzeyinden tahmin edilir. Mevkisinin en iyilerinde değer giderek hızlanarak artar; 20-27 yaşındaki üretken hücumculara prim eklenir; zayıf ligde parlayan oyuncu liginin düzeyinden daha az etkilenir. Değer bu tahmini yavaşça izler: bir lig maçında en çok %3,5 artar ya da %2,5 düşer, UEFA maçında bu sınırlar %5 ve %3'tür; tek maçtaki artış 2,5, düşüş 2 milyon euroyu geçmez. Gol ya da asist yapan oyuncunun değeri, kırmızı kart görmediyse ve kendi kalesine atmadıysa o maçta düşmez. Kayıtlardaki ilk 15 maçında oyuncunun değeri henüz oturmadığı için bu sınırlar uygulanmaz ve maç başı değişim gösterilmez. Ölçek, Transfermarkt'ın 2026'daki lig, kadro ve oyuncu değerlerine bakılarak ayarlanmıştır; tek tek oyuncu değerleri oradan alınmaz ve gerçek bonservis bedelinden belirgin biçimde sapabilir. Yaşı bilinmeyen oyuncu 25 yaşında sayılır. Grafiklerdeki geçmiş, bugünkü modelle geriye dönük hesaplanır; o gün yayımlanmış değerler değildir.</p>
+              <p>Bütün değerler model tahminidir; gerçekleşmiş bonservis bedeli ya da kulüp açıklaması değildir ve bunlardan belirgin biçimde sapabilir. Tahmin; performans, yaş, mevki, oynanan süre ve ligin düzeyine dayanır, tek bir maçla sert biçimde değişmez. Genel ölçek, herkese açık piyasa toplamlarına (Transfermarkt, 2026) bakılarak ayarlanmıştır; tek tek oyuncu değerleri oradan alınmaz. Yaşı bilinmeyen oyuncu 25 yaşında sayılır. Grafiklerdeki geçmiş, bugünkü yöntemle geriye dönük hesaplanır.</p>
             </section>
             <section>
-              <h3>Lig olasılıkları ve simülatör</h3>
-              <p>Kalan maçlar, takımların hücum ve savunma gücüne göre 10.000 kez oynatılır. Simülatörde yaptığın değişiklikte oyuncunun hücum etkisi takımın attığı golü, savunma etkisi yediği golü değiştirir ve kalan maçlar yeniden oynatılır. Yani santrfor çıkınca en çok hücum, stoper ya da kaleci çıkınca en çok savunma zayıflar. Sakatlıklar, cezalar ve takım uyumu hesaba katılmaz.</p>
+              <h3>Olasılıklar ve What-If simülatörü</h3>
+              <p>Ligin ya da kupanın kalan maçları binlerce kez oynatılır ve sonuçların sıklığı olasılık olarak yazılır. Simülatörde kadroyu değiştirdiğinde ilgili mevkinin gücü, ona bağlı hat ve takımın kalan maçları yeniden hesaplanır. On lig dışından gelen takımların kadro verisi yoktur; bu takımlar yalnızca genel Güç İndeksi ile simüle edilir. Sakatlıklar, cezalar ve takım uyumu hesaba katılmaz.</p>
+            </section>
+            <section>
+              <h3>Milli takım kadroları</h3>
+              <p>Avrupa'nın on ligindeki oyuncular arasından en güçlü 26 kişi seçilir; resmi aday kadro değildir. Oyuncularının çoğu başka liglerde oynayan ülkelerde kadro değeri ve hat skorları gerçekte olduğundan düşük görünür, bu ülkelerde kaç oyuncunun sayıldığı yazılır. Uyruk, açıklanan son milli kadrodan, yoksa kaynaktaki vatandaşlıktan alınır; çifte vatandaşlarda yanılabilir.</p>
             </section>
             <section>
               <h3>Veri kaynakları</h3>
-              <p>Maç sonuçları football-data.co.uk ve ESPN'den alınıp birbiriyle karşılaştırılır. Kadrolar, ilk 11'ler ve oyuncu istatistikleri ESPN'den gelir. Veriler her gün güncellenir. Sonuçlar bilgi ve eğlence amaçlıdır, bahis ya da yatırım tavsiyesi değildir.</p>
+              <p>Maç sonuçları football-data.co.uk ve ESPN'den alınıp birbiriyle karşılaştırılır. Kadrolar, ilk 11'ler, oyuncu istatistikleri ve milli maçlar ESPN'den gelir. Veriler her gün güncellenir. Sonuçlar bilgi ve eğlence amaçlıdır, bahis ya da yatırım tavsiyesi değildir.</p>
             </section>
           </InfoDialog>
-          <InfoDialog title="Gizlilik Politikası">
+          <InfoDialog title="Gizlilik politikası">
             <p>Son güncelleme: 24 Aralık 2026</p>
             <section>
               <h3>Topladığımız veriler</h3>
-              <p>TransferLab üyelik istemez, form içermez ve senden kişisel bilgi toplamaz. Sitede reklam, analiz ya da izleme aracı yoktur.</p>
+              <p>TransferLab üyelik istemez, form içermez ve ziyaretçilerinden kişisel bilgi toplamaz. Sitede reklam, analiz ya da izleme aracı yoktur.</p>
             </section>
             <section>
               <h3>Çerezler ve tarayıcı depolaması</h3>
@@ -88,7 +91,7 @@ export function SiteFooter({ lastUpdated }: { lastUpdated?: string }) {
             </section>
             <section>
               <h3>Sporcu verileri</h3>
-              <p>Sitede futbolcuların adı, yaşı, takımı ve maç istatistikleri gibi herkese açık sportif veriler ile bunlardan hesaplanan tahminler yer alır.</p>
+              <p>Sitede futbolcuların adı, yaşı, uyruğu, takımı ve maç istatistikleri gibi herkese açık sportif veriler ile bunlardan hesaplanan tahminler yer alır.</p>
             </section>
             <section>
               <h3>Değişiklikler</h3>

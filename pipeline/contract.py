@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 import config
 
-SCHEMAS = {"meta", "search_index", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "teams", "players", "fixtures"}
+SCHEMAS = {"meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "teams", "players", "fixtures"}
 
 
 class ContractError(Exception):
@@ -100,6 +100,9 @@ def check_outputs(files: dict[str, list | dict]) -> None:
         seen |= ids | {p["id"] for p in data["players"]}
     if {r["id"] for r in index} != seen:
         errors.append("search_index lig dosyalarıyla aynı kayıtları içermiyor")
+    listed = [r["id"] for k in ("teams", "players") for r in files["explore"][k]]
+    if len(listed) != len(seen) or set(listed) != seen:
+        errors.append("explore ile search_index aynı kayıtları içermiyor")
     meta = files["meta"]
     counts = {k: sum(r["type"] == k for r in index) for k in ("team", "player")}
     if (meta["total_teams"], meta["total_players"]) != (counts["team"], counts["player"]):

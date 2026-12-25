@@ -1,6 +1,8 @@
 import type { Index, League } from './data'
 import { signed } from './format'
-import { squadChanges, type Change, type Modifications, type SimResult, type Squad, type TeamResult } from './sim/engine'
+import type { OutcomeColumn, OutcomeRow } from './outcomes'
+import { squadChanges, type Modifications, type Squad } from './sim/engine'
+import type { SquadChange } from './sim/strength'
 import type { Player } from './types'
 
 export const NO_CHANGES: Modifications = { removedPlayerIds: [], transferredPlayers: [] }
@@ -30,7 +32,8 @@ export interface TeamSummary {
   name: string
   /** "−Gabriel Sara, +Arda Güler" */
   text: string
-  change: Change
+  /** Mevki ve hat skorları; anında hesaplanır, simülasyonu beklemez */
+  strength: SquadChange['strength']
 }
 
 export function summarize(mods: Modifications, players: Player[], index: Index, squads: Squad[]): TeamSummary[] {
@@ -45,7 +48,7 @@ export function summarize(mods: Modifications, players: Player[], index: Index, 
   }
   const changes = squadChanges(players, mods, squads)
   return [...moves].map(([teamId, list]) => ({
-    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), change: changes.get(teamId)!.change,
+    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), strength: changes.get(teamId)!.strength,
   }))
 }
 
@@ -66,10 +69,9 @@ export function scenarioTitle(mods: Modifications, index: Index): string {
 const listOf = (names: string[]) =>
   names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`
 
-/** Takımın en büyük farkı: beklenen puanda puan, olasılıklarda yüzde puanı olarak. */
-const biggestChange = ({ delta }: TeamResult) => Math.max(Math.abs(delta.expected_points),
-  100 * Math.max(Math.abs(delta.title_prob), Math.abs(delta.top4_prob), Math.abs(delta.relegation_prob)))
-
 /** Sonucu en çok değişen takımlar; farkları yuvarlanınca sıfır kalanlar alınmaz. */
-export const mostAffected = (result: SimResult, count = 5): TeamResult[] =>
-  result.teams.filter((t) => signed(biggestChange(t))).sort((a, b) => biggestChange(b) - biggestChange(a)).slice(0, count)
+export function mostAffected<K extends string>(rows: OutcomeRow<K>[], outcomes: OutcomeColumn<K>[], count = 5): OutcomeRow<K>[] {
+  // Beklenen puanda puan, olasılıklarda yüzde puanı
+  const biggest = ({ delta }: OutcomeRow<K>) => Math.max(...outcomes.map((o) => Math.abs(delta[o.key]) * o.scale))
+  return rows.filter((r) => signed(biggest(r))).sort((a, b) => biggest(b) - biggest(a)).slice(0, count)
+}

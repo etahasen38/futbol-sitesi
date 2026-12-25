@@ -6,12 +6,23 @@ const zero = nf(0)
 
 export const decimal = (x: number) => one.format(Math.round(x * 10) / 10 || 0).replace('-', '−')
 export const ratio = (x: number) => two.format(x)
+/** Averaj: +12, 0, −3 */
+export const goalDifference = (x: number) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x)
+/** Güç İndeksi: 1793 */
+export const power = (x: number) => String(Math.round(x))
 export const integer = (x: number) => zero.format(x)
 
 export function percent(p: number): string {
   if (p > 0 && p < 0.001) return '<%0,1'
   if (p < 1 && p > 0.999) return '>%99,9'
   return `%${one.format(p * 100)}`
+}
+
+/** Dar sütun için tam sayı: %18, <%1 */
+export function percentShort(p: number): string {
+  if (p > 0 && p < 0.01) return '<%1'
+  if (p < 1 && p > 0.99) return '>%99'
+  return `%${zero.format(p * 100)}`
 }
 
 /** İşaretli fark; yuvarlanınca sıfır kalıyorsa null. */

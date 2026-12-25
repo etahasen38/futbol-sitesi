@@ -95,6 +95,15 @@ def nationality(players: pd.DataFrame, call_ups: pd.DataFrame, names: dict[int, 
     return pd.Series(out, index=players.index, dtype="float").astype("Int64")
 
 
+def country_names(players: pd.DataFrame, registry: pd.DataFrame, call_ups: pd.DataFrame, teams: pd.DataFrame) -> pd.Series:
+    """Oyuncunun milli takımının adı, national_teams.json'daki yazımla. Uyruğu bilinmeyende None."""
+    names = dict(zip(teams["espn_id"], teams["name"]))
+    known = registry.set_index("player_id")["nationality"] if "nationality" in registry else pd.Series(dtype=object)
+    rows = players[["player_id"]].assign(nationality=players["player_id"].map(known))
+    named = nationality(rows, call_ups, names).map(names)
+    return named.where(named.notna(), rows["nationality"].replace(COUNTRY_NAMES)).astype(object).where(lambda x: x.notna(), None)
+
+
 def pick_squad(pool: pd.DataFrame) -> pd.DataFrame:
     """En iyi 26: önce her mevkinin en az sayısı, kalan yerler kaleci olmayan en iyilere."""
     pool = pool.sort_values(["player_elo", "player_id"], ascending=[False, True])

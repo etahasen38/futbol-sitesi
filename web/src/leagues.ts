@@ -1,4 +1,4 @@
-import type { Position } from './types'
+import type { CupId, Line, Position } from './types'
 
 export interface LeagueRules {
   name: string
@@ -34,6 +34,16 @@ export const competitionName = (code: string) => CUPS[code] ?? leagueName(code)
 export const POSITION_NAMES: Record<Position, string> = {
   GK: 'Kaleci', CB: 'Stoper', LB: 'Sol bek', RB: 'Sağ bek', DM: 'Ön libero', CM: 'Merkez orta saha',
   AM: 'Ofansif orta saha', LW: 'Sol kanat', RW: 'Sağ kanat', ST: 'Santrfor',
+}
+
+export const CUP_NAMES: Record<CupId, string> = {
+  UCL: 'UEFA Şampiyonlar Ligi', UEL: 'UEFA Avrupa Ligi', UECL: 'UEFA Konferans Ligi',
+}
+
+export const LINE_NAMES: Record<Line, string> = { GK: 'Kaleci', DEF: 'Savunma', MID: 'Orta saha', ATT: 'Hücum' }
+// pipeline/config.py ile aynı
+export const LINE_POSITIONS: Record<Line, Position[]> = {
+  GK: ['GK'], DEF: ['CB', 'LB', 'RB'], MID: ['DM', 'CM', 'AM'], ATT: ['LW', 'RW', 'ST'],
 }
 
 /** Sahadaki yer, yüzde olarak: x soldan sağa, y rakip kaleden kendi kalesine (hücum yukarı). */

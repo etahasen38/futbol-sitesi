@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { LeagueTable } from '../components/LeagueTable'
 import { StandingsTable } from '../components/StandingsTable'
-import { Change, Notice, Panel, Toggle, ValueChange } from '../components/ui'
+import { Change, Highlights, Notice, Panel, Toggle, ValueChange } from '../components/ui'
 import { useLeagues, type League } from '../data'
+import { percent, power } from '../format'
 import { leagueName } from '../leagues'
 import { link } from '../router'
 import { movers } from '../stats'
-import type { Player } from '../types'
+import type { Player, Team } from '../types'
 
 function MoverList({ title, players, teams, by }: { title: string; players: Player[]; teams: Map<string, string>; by: 'elo' | 'value' }) {
   return (
@@ -36,7 +37,7 @@ function MoversPanel({ league }: { league: League }) {
   const teams = useMemo(() => new Map(league.teams.map((t) => [t.id, t.name])), [league])
   return (
     <Panel title="Haftanın kazananları ve kaybedenleri"
-      action={<Toggle label="Ölçüt" options={{ value: 'Değer', elo: 'Elo' }} value={by} onChange={setBy} />}
+      action={<Toggle label="Ölçüt" options={{ value: 'Değer', elo: 'Güç' }} value={by} onChange={setBy} />}
       note="Son 7 gündeki değişim. Yalnızca bu sürede maça çıkan oyuncular listelenir.">
       {up.length + down.length === 0
         ? <p className="py-6 text-center text-sm text-soft">Son 7 günde bu ligde maç oynanmadı.</p>
@@ -53,9 +54,19 @@ export function LeaguePage({ code }: { code: string }) {
   const league = leagues.get(code)
   const [view, setView] = useState<'standings' | 'power'>('standings')
   if (!league) return <Notice error={error}>{leagueName(code)} yükleniyor…</Notice>
+  const top = (of: (t: Team) => number) => league.teams.reduce((a, b) => (of(b) > of(a) ? b : a))
+  const favourite = top((t) => t.title_prob)
+  const strongest = top((t) => t.elo)
+  const best = top((t) => t.elo_delta_7d ?? 0)
+  const riser = (best.elo_delta_7d ?? 0) > 0 ? best : undefined
   return (
     <div className="space-y-6">
-      <h1 className="sr-only">{leagueName(code)} puan durumu ve güç tablosu</h1>
+      <h1 className="text-2xl font-semibold">{leagueName(code)}</h1>
+      <Highlights items={[
+        { label: 'Şampiyonluk favorisi', name: favourite.name, href: link.team(favourite.id), value: percent(favourite.title_prob) },
+        { label: 'En yüksek Güç İndeksi', name: strongest.name, href: link.team(strongest.id), value: power(strongest.elo) },
+        { label: 'Haftanın yükseleni', name: riser?.name ?? 'Bu hafta yok', href: riser && link.team(riser.id), value: riser ? <Change value={riser.elo_delta_7d} /> : '—' },
+      ]} />
       <section aria-label={view === 'standings' ? 'Puan durumu' : 'Güç tablosu'}>
         <div className="mb-3 flex">
           <Toggle label="Tablo" options={{ standings: 'Puan durumu', power: 'Güç tablosu' }} value={view} onChange={setView} />
