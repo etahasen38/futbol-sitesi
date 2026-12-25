@@ -114,7 +114,8 @@ export interface RecentMatch {
   date: string
   competition: string
   opponent: string
-  opponent_elo: number
+  /** Milli maçta null */
+  opponent_elo: number | null
   minutes: number
   goals: number
   assists: number
@@ -140,7 +141,7 @@ export interface SeasonStats extends MatchTotals {
   red_cards: number
   /** Yalnızca GK, CB, LB ve RB için */
   clean_sheets: number | null
-  by_competition: { league: MatchTotals; uefa: MatchTotals }
+  by_competition: { league: MatchTotals; uefa: MatchTotals; /** Toplamlara girmez */ international: MatchTotals }
   /** Aynı mevkide 0-99; 270 dakikanın altında null */
   percentiles: Record<'elo_pct' | 'attack_impact_pct' | 'defense_impact_pct' | 'ga_per_90_pct' | 'minutes_pct', number> | null
 }

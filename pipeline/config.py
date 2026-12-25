@@ -41,17 +41,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.62),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.591),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.52),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.667),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.563),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 1.117),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.463),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.602),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.609),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.483),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.456),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.426),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.531),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.441),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.9),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.362),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.487),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.48),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 1.185, split_after=33),
+           386_480_000, 0.957, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -182,6 +182,15 @@ NATIONAL_COMPETITIONS: dict[str, tuple[float, str | None, bool]] = {
     "fifa.worldq.afc": (2.0, "AFC", False), "afc.cupq": (2.0, "AFC", False),
     "concacaf.nations.league": (2.0, "CONCACAF", False), "fifa.worldq.concacaf": (2.0, "CONCACAF", False),
     "fifa.worldq.ofc": (2.0, "OFC", False), "fifa.friendly": (1.0, None, False)}
+# Milli maçların oyuncu Elo'sundaki ve değerindeki ağırlığı; lig maçı 1.0'dır. Türler ESPN koduyla eşleşir.
+INTERNATIONAL_WEIGHTS = {"INT-WC": 1.50, "INT-CONT": 1.35, "INT-Q": 1.10, "INT-F": 0.50}
+INTERNATIONAL_KIND = {
+    "fifa.world": "INT-WC", "fifa.friendly": "INT-F",
+    **dict.fromkeys(("uefa.euro", "conmebol.america", "caf.nations", "afc.asian.cup", "concacaf.gold", "global.finalissima"), "INT-CONT")}
+# Milli maçlar bu günden sonra yeni sezona yazılır; böylece Dünya Kupası ve EURO biten sezonda kalır.
+INTERNATIONAL_SEASON_START = "08-01"
+# Zayıf rakibe atılan gol daha az sayılır: exp(ELO_TO_LOG_RATING * (rakibin milli Elo'su - 1600)), bu aralıkta
+INTERNATIONAL_OPPONENT_RANGE = (0.3, 1.3)
 NATIONAL_TOP = 80
 # Son kadro sırayla buralarda aranır; ilk dolu olan kullanılır.
 NATIONAL_ROSTERS = ("fifa.friendly", "uefa.nations", "concacaf.nations.league", "fifa.world")
@@ -226,8 +235,10 @@ SECONDARY_MIN_MINUTES = 150   # ...ve en az bu kadar dakika
 
 # --- Oyuncu Elo'su ---
 # player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + süre + skor ve savunma katkısı
-# Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_DAYS önceki maç yarım sayılır.
-FORM_HALF_LIFE_DAYS = 180
+# Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_MATCHES önceki maç yarım sayılır.
+# Zaman takvimle değil maçla ölçülür: kulübün maçı yokken (yaz arası, devre arası, milli ara) hiçbir pay eskimez.
+FORM_HALF_LIFE_MATCHES = 25  # süre payında kulübün, skor ve savunma katkısında oyuncunun oynadığı maç sayısı
+POSITION_HALF_LIFE_DAYS = 180  # yalnızca hangi mevkinin asıl sayılacağı için
 TEAM_FORM_MATCHES = 10    # takımın payı son bu kadar maçtaki Elo'sunun ortalamasıdır; tek sonuç oyuncuyu cezalandırmaz
 TEAM_WEIGHT = 0.50        # 1.0 olsaydı güçlü takımın her oyuncusu şişerdi
 ROLE_WEIGHT = 100.0       # takımının her dakikasını oynayan +50, hiç oynamayan -50
@@ -241,6 +252,15 @@ DEFENSE_PRIOR_GOALS = 10.0
 DEFENSE_SHARE = {"GK": 1.0, "CB": 1.0, "LB": 0.8, "RB": 0.8, "DM": 0.7, "CM": 0.4, "AM": 0.1,
                  "LW": 0.0, "RW": 0.0, "ST": 0.0}
 PERFORMANCE_CAP = 220.0   # skor + savunma katkısının yumuşak sınırı
+# Kaçırılan maçlar: kulübü oynarken 0 dakika alan oyuncunun Elo'su ilk MISSED_FREE maçta değişmez, sonraki her maçta en çok
+# MISSED_LOSS düşer. Bir sezondaki ve bir serideki toplam kayıp MISSED_LOSS_CAP'i geçmez; sahaya çıkınca sayaç sıfırlanır.
+MISSED_FREE = 2
+MISSED_LOSS = 2.0
+MISSED_LOSS_CAP = 40.0
+# Daha zayıf takıma ya da lige geçenin Elo'su yeni seviyeye bir günde inmez: aradaki fark, yeni kulübünde oynadığı bu kadar
+# maçta yarıya iner. Daha güçlü takıma geçen yeni seviyeden başlar.
+TRANSFER_HALF_LIFE_MATCHES = 10
+TRANSFER_PROVEN_SHARE = 0.5  # eski kulübünde süre payı bunun altındaysa fark o oranda taşınır
 
 # --- impact_elo ---
 # impact = süre payı * (player_elo - yedeğin Elo'su) * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT, sonra sınır
@@ -279,7 +299,7 @@ VALUE_BASE_ELO = 1700.0
 VALUE_BASE_EUR = 42_000_000
 VALUE_ELO_SCALE = 110.0
 VALUE_KNEE_EUR = 60_000_000
-VALUE_KNEE_POWER = 0.40
+VALUE_KNEE_POWER = 0.36
 # Parlaklık (0-1): mevki ortalamasının üstündeki skor ve savunma katkısı / bu kadar Elo
 VALUE_TALENT_ELO = 120.0
 # En güçlü ligle ortalama Elo farkının parlak oyuncuya geri verilen payı; ikincisi düzenli UEFA oynayana eklenir
@@ -312,8 +332,20 @@ VALUE_SCORER_FLOOR = 0.001                      # gol ya da asist yapanın maçt
 VALUE_LEAGUE_LIMITS = (0.025, 0.035)            # lig maçında en çok düşüş ve artış oranı
 VALUE_UEFA_LIMITS = (0.03, 0.05)
 VALUE_MATCH_LIMIT_EUR = (2_000_000, 2_500_000)  # tek maçta en çok düşüş ve artış, oran ne olursa olsun
-VALUE_IDLE_DAYS = 14                            # bu kadar gündür oynamayanın değeri hedefe yavaşça yaklaşır:
-VALUE_IDLE_DAILY_LIMIT = 0.001                  # günde en çok binde 1
+VALUE_MISSED_LIMIT = 0.005                      # Elo kaybettiren her kaçırılan maçta değerin en çok düşüşü
+VALUE_INTERNATIONAL_CUP_WEIGHT = 1.1            # ağırlığı en az bu olan milli maçta UEFA sınırları geçerlidir
+
+# Yaş çarpanı: yeniden satış değeri. Noktalar yaş ortalarıdır (27.5 = 27 yaşındaki oyuncu), aradakiler doğrusal bulunur.
+# 17-22 potansiyel primi, 23-26 zirve; hücumda düşüş 31'den sonra daha sert, stoperde daha yumuşaktır, kalecide 32'den sonra başlar.
+_YOUNG = ((17.5, 1.25), (22.5, 1.05), (23.5, 1.0))
+_AGE_BASE = (*_YOUNG, (26.5, 1.0), (27.5, 0.95), (28.5, 0.88), (29.5, 0.80), (30.5, 0.70))
+_AGE_NORMAL = (*_AGE_BASE, (31.5, 0.55), (32.5, 0.47), (33.5, 0.41), (34.5, 0.27), (36.5, 0.20), (38.5, 0.15))
+_AGE_ATTACK = (*_YOUNG, (26.5, 1.0), (27.5, 0.94), (28.5, 0.88), (29.5, 0.77), (30.5, 0.70),
+               (31.5, 0.50), (32.5, 0.44), (33.5, 0.40), (34.5, 0.24), (36.5, 0.18), (38.5, 0.15))
+_AGE_CENTRE_BACK = (*_AGE_BASE, (31.5, 0.58), (32.5, 0.53), (33.5, 0.47), (34.5, 0.30), (36.5, 0.22), (38.5, 0.15))
+_AGE_KEEPER = (*_YOUNG, (32.5, 1.0), (33.5, 0.90), (34.5, 0.80), (35.5, 0.68), (36.5, 0.52), (38.5, 0.28), (40.5, 0.10), (42.5, 0.05))
+AGE_CURVES = {"GK": _AGE_KEEPER, "CB": _AGE_CENTRE_BACK, **dict.fromkeys(("LB", "RB", "DM", "CM"), _AGE_NORMAL),
+              **dict.fromkeys(("AM", "LW", "RW", "ST"), _AGE_ATTACK)}
 
 # --- Çıktılar ---
 RECENT_MATCHES = 6

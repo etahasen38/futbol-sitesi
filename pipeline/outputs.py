@@ -200,7 +200,7 @@ def meta_file(teams: pd.DataFrame, players: pd.DataFrame, matches: int, stamp: s
                         "team_count": len(t), "player_count": len(p), "avg_elo": round(float(t["elo"].mean()), 1),
                         "total_market_value_eur": int(p["market_value_eur"].sum())})
     leagues.sort(key=lambda x: -x["avg_elo"])
-    return {"schema_version": "3.1", "last_updated": stamp, "season": config.CURRENT_SEASON,
+    return {"schema_version": "3.2", "last_updated": stamp, "season": config.CURRENT_SEASON,
             "first_season": config.HISTORY_SEASONS[0], "leagues": leagues,
             "uefa_competitions": [{"id": c.code, "name": c.name, "k_factor": c.k_factor}
                                   for c in config.CUPS.values() if not c.qualifier],

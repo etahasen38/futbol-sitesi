@@ -19,7 +19,7 @@ import outputs
 from common import setup_logging
 from contract import ContractError, check_outputs
 from elo_engine import build_teams, month_ends, run_pool, team_history
-from national_engine import build_national, country_names
+from national_engine import build_national, country_names, player_games
 from player_engine import PlayerModel, market_factors
 from simulate import simulate_league
 from strength import team_charts
@@ -40,6 +40,14 @@ def uefa_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
     """Güncel sezonun bütün UEFA maçları, elemeler dahil."""
     f = matches[(matches["season"] == config.CURRENT_SEASON) & matches["competition"].isin(config.CUPS)]
     return f.assign(id=outputs.fixture_ids(f))
+
+
+def international_games() -> pd.DataFrame | None:
+    """Oyuncuların milli maçları; cache'te yoksa model yalnızca kulüp maçlarıyla çalışır."""
+    matches, lineups = fetch_national.load_national_matches(), fetch_national.load_national_lineups()
+    if matches.empty or lineups.empty:
+        return None
+    return player_games(matches, lineups, fetch_national.load_national_teams())
 
 
 def build_files(matches: pd.DataFrame, model: PlayerModel, lineups: pd.DataFrame, today: pd.Timestamp, stamp: str) -> dict:
@@ -107,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         matches = fetch_history.load_matches()
         squads, registry = pd.read_csv(config.SQUADS_CSV), pd.read_csv(config.PLAYERS_CSV)
         lineups = fetch_daily.load_lineups()
-        model = PlayerModel(run_pool(matches), lineups, squads, registry, today)
+        model = PlayerModel(run_pool(matches), lineups, squads, registry, today, international_games())
     except FileNotFoundError as e:
         log.error("%s yok; önce --skip-fetch olmadan çalıştır.", e.filename)
         return 1

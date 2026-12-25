@@ -1,8 +1,11 @@
+import { countryName } from '../countries'
 import { shortDate } from '../format'
 import { msg } from '../i18n'
 import { competitionName } from '../leagues'
 import type { RecentMatch } from '../types'
 import { cell, Change, fromSm, headCell, nameCell, TableFrame, ValueChange } from './ui'
+
+const opponentName = (m: RecentMatch) => (m.competition.startsWith('INT-') ? countryName(m.opponent) : m.opponent)
 
 /** Dar alan için: telefonda oyuncu profili ve kıyaslama sayfası */
 export function MatchList({ matches }: { matches: RecentMatch[] }) {
@@ -12,7 +15,7 @@ export function MatchList({ matches }: { matches: RecentMatch[] }) {
       {matches.map((m) => (
         <li key={m.date + m.opponent} className="flex items-center justify-between gap-3 py-2">
           <span className="min-w-0">
-            <span className="block truncate">{m.opponent} <span className="text-xs text-soft" title={msg.player.opponentPowerHint}>{m.opponent_elo}</span></span>
+            <span className="block truncate">{opponentName(m)} <span className="text-xs text-soft" title={msg.player.opponentPowerHint}>{m.opponent_elo}</span></span>
             <span className="block truncate text-xs text-soft">{competitionName(m.competition)}</span>
             <span className="block text-xs text-soft">{msg.compare.match(shortDate(m.date), m.minutes, m.goals, m.assists)}</span>
           </span>
@@ -49,10 +52,10 @@ export function RecentMatches({ matches }: { matches: RecentMatch[] }) {
           <tr key={m.date + m.opponent} className="border-b border-line last:border-0">
             <td className="px-2 py-3 whitespace-nowrap text-soft sm:px-3">{shortDate(m.date)}</td>
             <th scope="row" className={nameCell}>
-              {m.opponent}
+              {opponentName(m)}
               <span className="block truncate text-xs font-normal text-soft">{competitionName(m.competition)}</span>
             </th>
-            <td className={`${cell}`}>{m.opponent_elo}</td>
+            <td className={`${cell}`}>{m.opponent_elo ?? '—'}</td>
             <td className={`${cell}`}>{m.minutes}</td>
             <td className={`${cell} ${m.goals + m.assists ? 'font-semibold' : 'text-soft'}`}>{m.goals} / {m.assists}</td>
             <td className={cell}><Change value={m.elo_delta} /></td>

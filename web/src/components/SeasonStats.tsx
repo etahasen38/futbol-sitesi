@@ -67,6 +67,7 @@ export function SeasonStats({ player }: { player: Player }) {
               <Row label={msg.player.league} totals={s.by_competition.league} />
               <Row label="UEFA" totals={s.by_competition.uefa} />
               <Row label={msg.player.total} totals={s} strong />
+              <Row label={msg.player.international} totals={s.by_competition.international} />
             </tbody>
           </table>
           <p className="mt-2 text-sm text-soft">{extras.join(', ')}</p>

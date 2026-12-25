@@ -71,11 +71,14 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
 
+**Oyuncu Elo'sunda zaman maçla ölçülür.** Takvime bağlı sönümleme yoktur: kulübün maçı yokken Elo ve değer düşmez. Kulübü oynarken 0 dakika alan ilk 2 maçta kaybetmez, sonraki her maçta en çok 2, seride ve sezonda en çok 40 Elo kaybeder. Zayıf takıma geçenin Elo'su yeni seviyeye 10 maçlık yarı ömürle iner. Milli maçlar (`national_engine.player_games`) turnuva ağırlığıyla girer, `season_stats` toplamlarına girmez. Milli kadro bilgisi `pipeline/cache/national/lineups/` içindedir, silinirse yaklaşık 1.400 maç yeniden indirilir.
+
 **Piyasa değeri ataleti** (`config.py`, `VALUE_*`; `player_engine.py`, `match_step`):
 - Formül bir *hedef değer* verir; yayımlanan değer her maçta aradaki farkın %12'sini kapatır.
 - Maç başı sınır: lig +%3,5 / −%2,5, UEFA +%5 / −%3; ayrıca en çok +2,5 M€ / −2 M€.
 - Gol (+%0,8) ve asist (+%0,5) takım sonucundan bağımsız eklenir. Gol ya da asist yapanın değeri o maçta düşmez; kırmızı kart ve kendi kalesine gol istisnadır.
-- Kayıttaki ilk 15 maçta sınırlar uygulanmaz, `value_delta` `null` olur. 14 günden uzun oynamayanın değeri hedefe günde en çok ‰1 yaklaşır.
+- Kayıttaki ilk 15 maçta sınırlar uygulanmaz, `value_delta` `null` olur. Elo kaybettiren her kaçırılan maçta değer en çok ‰5 düşer.
+- Yaş çarpanı (`AGE_CURVES`, mevkiye göre) sıkıştırmadan sonra uygulanır; önce uygulanırsa yıldızlarda etkisi kaybolur.
 - Bugünkü değer, `value_delta`, `value_delta_7d` ve `history` aynı yoldan (`_walk`) gelir; ayrı hesaplanmaz.
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
 

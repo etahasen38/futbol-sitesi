@@ -66,6 +66,28 @@ def run_elo(matches: pd.DataFrame) -> tuple[pd.DataFrame, dict[int, list[tuple[s
     return m, log
 
 
+def player_games(matches: pd.DataFrame, lineups: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
+    """Oyuncu başına milli maç satırları: süre, katkı ve maçın ağırlığı. PlayerModel kulüp maçlarının arasına katar."""
+    games, _ = run_elo(matches)
+    rows = lineups[lineups["player_id"] > 0].drop_duplicates(["player_id", "event_id"]).merge(games[[
+        "event_id", "competition", "date", "home_team_id", "away_team_id", "home_goals", "away_goals", "neutral",
+        "home_elo", "away_elo"]], on="event_id")
+    home = (rows["team_id"] == rows["home_team_id"]).to_numpy()
+    opponent = np.where(home, rows["away_team_id"], rows["home_team_id"])
+    relative = np.where(home, rows["away_elo"], rows["home_elo"]) - config.NATIONAL_ANCHOR[1]
+    average = games[["home_goals", "away_goals"]].mean()
+    base = np.where(rows["neutral"], average.mean(), np.where(home, average["away_goals"], average["home_goals"]))
+    kind = rows["competition"].map(config.INTERNATIONAL_KIND).fillna("INT-Q")
+    season = rows["date"].str[:4].astype(int) - (rows["date"].str[5:10] < config.INTERNATIONAL_SEASON_START)
+    strength = np.exp(config.ELO_TO_LOG_RATING * relative)
+    return rows.assign(
+        competition=kind, season=season, opponent=pd.Series(opponent, index=rows.index).map(teams.set_index("espn_id")["name"]),
+        weight=kind.map(config.INTERNATIONAL_WEIGHTS), expected_conceded=base * strength,
+        conceded=np.where(home, rows["away_goals"], rows["home_goals"]).astype(float),
+        credit=np.clip(strength, *config.INTERNATIONAL_OPPONENT_RANGE),
+        punished=rows["red_cards"] + rows["own_goals"] > 0)
+
+
 def rank_teams(matches: pd.DataFrame) -> pd.DataFrame:
     """Aktif milli takımlar, güçlüden zayıfa: espn_id, elo, confederation, matches, log."""
     _, log = run_elo(matches)

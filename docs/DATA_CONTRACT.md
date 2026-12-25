@@ -1,6 +1,6 @@
 # Veri Kontratı
 
-Sürüm: 3.1
+Sürüm: 3.2
 
 `pipeline/` bu dosyaları üretir, `web/` yalnızca okur. İkisi arasındaki tek arayüz bu belgedir. Şema değişecekse önce bu belge güncellenir.
 
@@ -52,7 +52,7 @@ Sürüm: 3.1
   "additionalProperties": false,
   "required": ["schema_version", "last_updated", "season", "first_season", "leagues", "uefa_competitions", "total_teams", "total_players", "total_matches"],
   "properties": {
-    "schema_version": {"const": "3.1"},
+    "schema_version": {"const": "3.2"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
     "first_season": {"type": "integer"},
@@ -599,25 +599,32 @@ Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 | `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
 | `attack_impact_elo`, `defense_impact_elo` | `impact_elo`'nun mevkiye göre bölünmüş hali; toplamları `impact_elo`'dur |
 | `impact_weight` | Süre payı × dakika/(dakika + 600) × 0.5. What-If, kadro değişince etkiyi bununla yeniden hesaplar |
-| `season_stats` | Bu sezonun lig ve UEFA maçları birlikte (elemeler dahil). `ga` = gol + asist; `*_per_90` ve `avg_minutes` hiç oynamayanda `null`. `clean_sheets` yalnızca `GK`, `CB`, `LB`, `RB` için doludur: takımının gol yemediği ve oyuncunun en az 60 dakika oynadığı maçlar. `by_competition` aynı sayıları `league` ve `uefa` olarak ayırır |
+| `season_stats` | Bu sezonun lig ve UEFA maçları birlikte (elemeler dahil). `ga` = gol + asist; `*_per_90` ve `avg_minutes` hiç oynamayanda `null`. `clean_sheets` yalnızca `GK`, `CB`, `LB`, `RB` için doludur: takımının gol yemediği ve oyuncunun en az 60 dakika oynadığı maçlar. `by_competition` aynı sayıları `league` ve `uefa` olarak ayırır; `international` bu sezonun (1 Ağustos'tan sonraki) milli maçlarıdır ve toplamlara girmez |
 | `season_stats.percentiles` | On ligde aynı asıl mevkideki, bu sezon en az 270 dakika oynamış oyuncular arasındaki yer: en düşük 0, en yüksek 99. Oyuncunun kendisi 270 dakikanın altındaysa `null` |
 | `history` | Ay sonu ve bugünkü `elo` ile `market_value_eur`. Hiç oynamamış oyuncuda yalnızca bugün vardır |
-| `recent_matches` | Bu sezon oynadığı son 6 maç, en yenisi başta. `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
+| `recent_matches` | Bu sezon oynadığı son 6 maç, milli maçlar dahil, en yenisi başta. Milli maçta `competition` `INT-WC`, `INT-CONT`, `INT-Q` ya da `INT-F`, `opponent_elo` ise `null` olur (milli Elo ayrı bir ölçektir). `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
 
 `impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Uygun yedek yoksa ya da daha kötüyse yerine sıradan yedekten 15 Elo zayıf biri oynar (`emergency_elo`). Değer eksi olabilir: yedeği o an daha formdadır.
 
-Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × yaş × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı. `market_value_eur` bu hedefi yavaşça izler.
+Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı; sıkıştırmadan sonra yaş çarpanıyla çarpılır. `market_value_eur` bu hedefi yavaşça izler.
 
 - **Elo:** değer Elo ile üstel artar. Mevkisinin ortalamasından belirgin biçimde iyi üreten oyuncuda ("parlak"), liginin en güçlü ligden zayıflığının %5'i, düzenli UEFA maçı oynuyorsa %15'e kadarı geri verilir; az süre almasının Elo'suna etkisi de kısmen geri eklenir. Bu düzeltmeler yalnızca değerlemededir, `player_elo` değişmez.
 - **Üst kuyruk:** mevkisinin ilk %5'ine ve ilk %1'ine giren oyuncuda artış her eşikte dikleşir. 27 yaşından sonra azalır, 31'de biter.
 - **Hücum/yaş primi:** 20-27 yaşındaki parlak `ST`, `LW`, `RW` ve `AM` oyuncusunda en çok %20.
+- **Yaş çarpanı** yeniden satış değerini yansıtır ve mevkiye göre değişir: 17-22 yaşta 1,25'ten 1,05'e, 23-26'da 1,00, 27-28'de 0,95-0,88, 29-30'da 0,80-0,70, 31-33'te 0,58-0,40 (hücumda daha sert, stoperde daha yumuşak), 34'ten sonra 0,30'dan 0,15'e. Kalecide düşüş 32 yaşından sonra ve daha yavaştır. Yaşların arası kesintisizdir (`config.py`, `AGE_CURVES`).
 - 60 milyon euronun üstü sıkıştırılır, lig toplamları Transfermarkt'ın Eylül 2026 toplamlarına ayarlanır.
 - **Atalet:** her maçta değer, hedefle arasındaki farkın %12'sini kapatır. Gol +%0,8, asist +%0,5 ekler; bu pay takım sonucuna bağlı değildir. Bir maçtaki toplam değişim lig maçında en çok +%3,5 / −%2,5, UEFA maçında +%5 / −%3 olur ve hiçbir maçta +2,5 / −2 milyon euroyu geçmez.
 - **Gol/asist koruması:** gol ya da asist yapan oyuncunun değeri o maçta düşmez. Kırmızı kart gören ya da kendi kalesine atan bu korumadan yararlanmaz.
 - **İlk değerleme:** kayıtlardaki ilk 15 maçında değer, hedeflerin son maçlara ağırlık veren ortalamasıdır ve yukarıdaki sınırlar uygulanmaz. Bu dönemde `value_delta` ve `value_delta_7d` `null` olur.
-- 14 günden uzun süre oynamayan oyuncunun değeri hedefe günde en çok binde 1 yaklaşır.
+- **Kaçırılan maç:** kulübü oynarken art arda 3. ve sonraki maçını kaçıran oyuncunun değeri, Elo'su düşüyorsa hedefe doğru maç başına en çok binde 5 iner. Kulübün maçı olmayan günlerde değer düşmez.
+- **Milli maç:** fark, gol ve asist payları maçın ağırlığıyla çarpılır, fark payı oynanan dakikayla da orantılıdır; ağırlığı 1,1 ve üstü olan maçta UEFA sınırları geçerlidir.
 
-`player_elo` içindeki takım payı takımın son 10 maçtaki ortalama Elo'sundan gelir; tek bir sonuç oyuncunun Elo'sunu sert değiştirmez.
+`player_elo` içindeki takım payı takımın son 10 maçtaki ortalama Elo'sundan gelir; tek bir sonuç oyuncunun Elo'sunu sert değiştirmez. Takım payı yalnızca kulübün maç günlerinde güncellenir.
+
+- **Zaman maçla ölçülür.** Süre, skor ve savunma payları takvimle eskimez; yaz arası, devre arası ve milli ara Elo'yu değiştirmez.
+- **Kaçırılan maçlar:** kulübü lig ya da UEFA maçı oynarken 0 dakika alan oyuncunun ilk 2 maçında düşüş olmaz. Sonraki her maç en çok 2 Elo götürür; toplam kayıp bir seride ve bir sezonda en çok 40'tır. Oyuncu sahaya çıkınca sayaç sıfırlanır.
+- **Transfer:** daha zayıf takıma ya da lige geçen oyuncu eski seviyesinden başlar, aradaki fark yeni kulübünde oynadığı 10 maçta yarıya iner. Eski kulübünde az oynadıysa farkın yalnızca bir bölümü taşınır. Değerdeki lig ölçeği de aynı hızla geçer.
+- **Milli maçlar** skor ve savunma katkısına ağırlıklarıyla girer: Dünya Kupası 1,50, EURO ve öteki kıta kupaları 1,35, Uluslar Ligi ve elemeler 1,10, hazırlık maçı 0,50. Zayıf rakibe atılan gol daha az sayılır. Süre payını ve kaçırılan maç sayacını etkilemezler.
 
 ```json schema=league
 {
@@ -882,9 +889,9 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
               "by_competition": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["league", "uefa"],
+                "required": ["league", "uefa", "international"],
                 "patternProperties": {
-                  "^(league|uefa)$": {
+                  "^(league|uefa|international)$": {
                     "type": "object",
                     "additionalProperties": false,
                     "required": ["matches", "minutes", "goals", "assists"],
@@ -928,7 +935,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
                 "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
                 "competition": {"type": "string", "minLength": 1},
                 "opponent": {"type": "string", "minLength": 1},
-                "opponent_elo": {"type": "integer"},
+                "opponent_elo": {"type": ["integer", "null"]},
                 "minutes": {"type": "integer", "minimum": 0},
                 "goals": {"type": "integer", "minimum": 0},
                 "assists": {"type": "integer", "minimum": 0},

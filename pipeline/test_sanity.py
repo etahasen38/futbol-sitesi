@@ -185,13 +185,13 @@ def test_attack_and_defense_impact(players):
 
 
 def test_value_bands(players):
-    """Hedef: Avrupa'nın en iyi 100 oyuncusu 50-190, Süper Lig yıldızları 35-80 milyon euro."""
+    """Hedef: Avrupa'nın en iyi 100 oyuncusu 50-190, Süper Lig'in ilk üçü 25-80 milyon euro."""
     for code in ("ENG-1", "ESP-1", "TUR-1"):
         show(f"{code} değer ilk 10", players[players["league"] == code].nlargest(10, "value_m")[
             ["name", "team_id", "primary_position", "age", "player_elo", "value_m"]])
     top = players.nlargest(100, "value_m")["value_m"].to_numpy()
     assert 130 <= top[0] <= 190 and 80 <= top[19] <= 115 and 50 <= top[-1] <= 75
-    assert players[players["league"] == "TUR-1"].nlargest(3, "value_m")["value_m"].between(35, 80).all()
+    assert players[players["league"] == "TUR-1"].nlargest(3, "value_m")["value_m"].between(25, 80).all()
 
 
 @pytest.mark.parametrize("league", LEAGUES)

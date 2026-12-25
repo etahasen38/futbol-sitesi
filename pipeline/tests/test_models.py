@@ -192,7 +192,7 @@ def lineup_rows(run, scorers=(), rest=()):
                                        "assists"])
 
 
-def make_model(lineups=None, births=None, extra_squad=(), cups=(), **options):
+def make_model(lineups=None, births=None, extra_squad=(), cups=(), international=None, **options):
     rows = [*season(1, 2025), *season(31, 2026), *cups]
     run = ee.run_pool(table(sorted(rows, key=lambda m: m["date"])))
     lineups = lineup_rows(run, **options) if lineups is None else lineups
@@ -202,7 +202,7 @@ def make_model(lineups=None, births=None, extra_squad=(), cups=(), **options):
     registry = pd.DataFrame({"player_id": ids, "name": [f"P{i}" for i in ids],
                              "birth_date": [(births or {}).get(i, "2001-01-01") for i in ids],
                              "group": [groups.get(i, "MID") for i in ids]})
-    return pe.PlayerModel(run, lineups, squads, registry, TODAY)
+    return pe.PlayerModel(run, lineups, squads, registry, TODAY, international)
 
 
 def built(**kwargs):
@@ -376,9 +376,9 @@ def test_recent_matches_and_history():
     assert history[-1]["market_value_eur"] == now["market_value_eur"]
 
 
-def step(value, target, goals=0, assists=0, cup=False, punished=False):
+def step(value, target, goals=0, assists=0, cup=False, punished=False, weight=1.0):
     """match_step'in euro karşılığı."""
-    m = pd.DataFrame([dict(goals=goals, assists=assists, cup=cup, punished=punished)])
+    m = pd.DataFrame([dict(goals=goals, assists=assists, cup=cup, punished=punished, weight=weight, pull=weight)])
     return value * (np.exp(pe.match_step(np.log([value]), np.log([target]), m)[0]) - 1)
 
 
@@ -397,6 +397,7 @@ def test_scorer_never_loses_value_unless_punished():
     assert step(9e7, 5e7) < 0
     assert step(9e7, 5e7, goals=1) > 0 and step(9e7, 5e7, assists=1) > 0
     assert step(9e7, 5e7, goals=1, punished=True) < 0
+    assert step(1e7, 1e7, goals=1, weight=1.5) > step(1e7, 1e7, goals=1) > step(1e7, 1e7, goals=1, weight=0.5) > 0
 
 
 def test_published_value_follows_the_steps(monkeypatch):
@@ -458,9 +459,118 @@ def test_transferred_player_takes_the_new_team():
 def test_impact_limits_and_age_curve():
     x = pe.soft_limit(np.linspace(-500, 500, 201), -15, 45)
     assert x.min() >= -15 and x.max() <= 45 and (np.diff(x) >= 0).all()
-    f = pe.age_factor(np.arange(24, 40, dtype=float))
-    assert list(f[:4]) == [1.0] * 4 and (np.diff(f[3:]) < 0).all()
-    assert pe.age_factor(np.array([np.nan]))[0] == 1
+    assert pe.age_factor(np.array([np.nan]), "ST")[0] == 1
+
+
+def test_age_bands_by_position():
+    bands = {(17, 22): (1.05, 1.25), (23, 26): (1, 1), (27, 28): (0.88, 0.95), (29, 30): (0.70, 0.80), (31, 33): (0.40, 0.58), (34, 38): (0.15, 0.30)}
+    outfield = [p for p in config.POSITIONS if p != "GK"]
+    for position in outfield:
+        for (first, last), (low, high) in bands.items():
+            f = pe.age_factor(np.arange(first, last + 1) + 0.5, position)      # yaşın ortası
+            assert low - 1e-9 <= f.min() and f.max() <= high + 1e-9, (position, first)
+        assert (np.diff(pe.age_factor(np.arange(26.5, 39), position)) < 0).all()
+    middle = np.array([31.5, 32.5, 33.5])
+    assert (pe.age_factor(middle, "ST") < pe.age_factor(middle, "CM")).all()
+    assert (pe.age_factor(middle, "CM") < pe.age_factor(middle, "CB")).all()
+    keeper = pe.age_factor(np.array([26.5, 32.0, 34.5, 36.5]), "GK")
+    assert keeper[1] == 1 and (keeper[2:] > 2 * pe.age_factor(np.array([34.5, 36.5]), "ST")).all()
+
+
+# --- Kaçırılan maçlar, transfer ve milli maçlar ---
+
+def day(text):
+    return int(pe.day_number([text])[0])
+
+
+def elo(model, player, date):
+    return model.snapshot(day(date)).at[list(model.pid).index(player), "player_elo"]
+
+
+def role_path(model, player):
+    """Oyuncunun kulübünün her maçından sonraki süre payı."""
+    keys = model.state_key
+    return model.state[keys // pe.DAY_BASE == player][:, 1]
+
+
+def without(player, events):
+    """Oyuncunun verilen maçlarda hiç oynamadığı kadro kayıtları."""
+    rows = make_model().rows
+    gone = (rows["player_id"] == player) & rows["event_id"].isin(events)
+    return rows.loc[~gone, ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]]
+
+
+def club_events(team, year=2026):
+    return [m["event_id"] for m in season(31 if year == 2026 else 1, year) if team in (m["home_team_id"], m["away_team_id"])]
+
+
+def test_nothing_changes_while_the_club_has_no_match():
+    model = make_model(scorers=(109,))
+    summer = model.snapshot(day("2025-10-01"))["player_elo"].to_numpy()
+    assert model.snapshot(day("2026-08-31"))["player_elo"].to_numpy() == pytest.approx(summer, abs=1e-9)
+    autumn, winter = (model.values(day(d))[0] for d in ("2026-10-01", "2026-12-23"))
+    assert (winter >= autumn * (1 - 1e-9)).all()
+
+
+def test_missed_matches_cost_little_after_the_second():
+    model = make_model(lineups=without(109, club_events(TEAMS[0])))
+    before, *path = role_path(model, 109)[-7:]
+    steps = -config.ROLE_WEIGHT * np.diff([before, *path])
+    assert steps[:2] == pytest.approx([0, 0])
+    assert (steps[2:] > 0).all() and steps.max() <= config.MISSED_LOSS + 1e-9
+
+
+def test_missed_match_loss_is_capped_and_resets(monkeypatch):
+    monkeypatch.setattr(config, "MISSED_LOSS_CAP", 3.0)
+    events = club_events(TEAMS[0])
+    out = role_path(make_model(lineups=without(109, events)), 109)
+    assert config.ROLE_WEIGHT * (out[-7] - out[-1]) == pytest.approx(3.0)
+    back = role_path(make_model(lineups=without(109, events[:3] + events[4:])), 109)[-7:]
+    assert back[4] >= back[3]                               # dönüş maçında pay düşmez
+    assert back[5] == back[6] == pytest.approx(back[4])     # sayaç sıfırlandı: sonraki ilk iki maçta kayıp yok
+
+
+def test_weaker_club_is_reached_gradually(monkeypatch):
+    rows = make_model().rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]].copy()
+    rows.loc[(rows["player_id"] == 209) & (rows["event_id"] > 12), "team_id"] = TEAMS[0]
+    new = [i for i in club_events(TEAMS[0]) if i > 30]
+    rows = rows[(rows["player_id"] != 209) | (rows["event_id"] <= 12) | rows["event_id"].isin(new)]
+
+    def gap(weak, strong):
+        model = make_model(lineups=rows)
+        model.level[model.team_code[TEAMS[0]]], model.level[model.team_code[TEAMS[1]]] = weak, strong
+        model._states()
+        keys = model.state_key // pe.DAY_BASE == 209
+        return model.state[keys][:, 2]
+    carry = gap(1500.0, 1700.0)
+    carry = carry[carry > 0]
+    assert carry[0] == pytest.approx(200 * 0.5 ** (1 / config.TRANSFER_HALF_LIFE_MATCHES)) and carry[-1] < carry[0]
+    assert (np.diff(carry) <= 0).all()                      # yalnızca oynadıkça azalır
+    assert (gap(1700.0, 1500.0) == 0).all()                 # güçlü takıma geçen yeni seviyeden başlar
+
+
+def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit=1.0):
+    return pd.DataFrame([dict(player_id=player, event_id=9001, team_id=465, date=f"{date}T18:00:00Z", competition=kind, season=2026, opponent="Spain",
+                              minutes=90, goals=goals, assists=0, weight=config.INTERNATIONAL_WEIGHTS[kind], expected_conceded=1.2, conceded=1.0,
+                              credit=credit, punished=False, yellow_cards=0, red_cards=0, own_goals=0)])
+
+
+def test_international_matches_count_by_weight():
+    plain = elo(make_model(), 109, "2026-12-23")
+    gains = [elo(make_model(international=international_rows(109, kind)), 109, "2026-12-23") - plain for kind in ("INT-WC", "INT-CONT", "INT-Q", "INT-F")]
+    assert gains == sorted(gains, reverse=True) and gains[-1] > 0
+    assert list(config.INTERNATIONAL_WEIGHTS.values()) == [1.50, 1.35, 1.10, 0.50]
+    before = make_model(international=international_rows(109))
+    assert elo(before, 109, "2026-11-14") == pytest.approx(elo(make_model(), 109, "2026-11-14"))
+
+
+def test_international_matches_have_their_own_line():
+    model = make_model(international=international_rows(109))
+    s = model.season_stats(model.build())
+    assert s[109]["by_competition"]["international"] == {"matches": 1, "minutes": 90, "goals": 2, "assists": 0}
+    assert s[109]["goals"] == 0 and s[110]["by_competition"]["international"]["matches"] == 0
+    last = model.recent_matches(str.upper)[109][0]
+    assert last["competition"] == "INT-WC" and last["opponent"] == "Spain" and last["opponent_elo"] is None
 
 
 # --- Çıktılar ---

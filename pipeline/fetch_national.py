@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 import config
+import espn
 from common import RateLimitError, SourceError, get_json, get_many, setup_logging, slugify, write_csv_atomic
 from national_engine import COUNTRY_NAMES, rank_teams
 
@@ -23,7 +24,10 @@ log = logging.getLogger("pipeline.national")
 
 MATCH_COLUMNS = ["event_id", "competition", "date", "home_id", "away_id", "home_goals", "away_goals", "venue"]
 TEAM_COLUMNS = ["espn_id", "id", "name"]
+LINEUP_RETRY_DAYS, LINEUP_BATCH = 7, 400
 SQUAD_COLUMNS = ["espn_id", "player_id"]
+# Kulüp kadrolarıyla aynı sütunlar; `team_id` ESPN'in milli takım numarasıdır, uzatmalı maçta süre 120 dakikaya kadar çıkar.
+LINEUP_COLUMNS = [*espn.LINEUP_COLUMNS, *espn.INCIDENT_COLUMNS[2:]]
 MAX_LOST_RESULTS = 2
 CALL_UP_RANGE = (11, 40)   # bunun dışındaki liste aday kadro değildir (ESPN bazı ülkelerde eski oyuncuları da sayar)
 
@@ -121,6 +125,58 @@ def update_matches(today: date) -> None:
     log.info("Milli maçlar: %d istek, %d hata.", len(results) + len(errors), len(errors))
 
 
+class _Numbers:
+    """parse_lineups'a kulüp kütüğü yerine verilir: milli takım kulüp listesine yazılmaz, numarasıyla kalır."""
+
+    @staticmethod
+    def add(number: int, name: str) -> int:
+        return number
+
+
+def fetch_lineup(competition: str, event_id: int) -> list[tuple]:
+    summary = get_json(config.ESPN_BASE_URL.format(slug=competition) + "/summary", {"event": event_id})
+    try:
+        status = summary["header"]["competitions"][0]["status"]["type"]["name"]
+        rows, _, incidents = espn.parse_lineups(summary, event_id, 120 if status.endswith(("AET", "PEN")) else 90, _Numbers)
+    except (KeyError, IndexError, TypeError, ValueError) as e:
+        raise SourceError(f"{competition} {event_id}: ESPN milli maç kadrosu beklenenden farklı ({e!r})") from e
+    extra = {pid: counts for _, pid, *counts in incidents}
+    return [(*r, *extra.get(r[2], (0, 0, 0))) for r in rows]
+
+
+def load_national_lineups() -> pd.DataFrame:
+    frames = [pd.read_csv(p, dtype={"formation": str}) for p in sorted((config.NATIONAL_DIR / "lineups").glob("*.csv"))]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=LINEUP_COLUMNS)
+
+
+def update_national_lineups(matches: pd.DataFrame) -> None:
+    """Oyuncu verisinin başladığı sezondan beri oynanan milli maçların kadroları. Cache'teki maç bir daha istenmez.
+    Kadrosu yayımlanmamış maç bir süre daha denenir, sonra oyuncusuz bir satırla işaretlenir."""
+    path = config.NATIONAL_DIR / "lineups"
+    todo = matches[(matches["date"] >= f"{config.LINEUP_SEASONS[0]}-07-01")
+                   & ~matches["event_id"].isin(load_national_lineups()["event_id"])]
+    stale = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=LINEUP_RETRY_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    fetched = 0
+    for i in range(0, len(todo), LINEUP_BATCH):
+        batch = {m.event_id: m for m in todo.iloc[i:i + LINEUP_BATCH].itertuples()}
+        results, errors = get_many(list(batch), lambda e: fetch_lineup(batch[e].competition, e))
+        new: dict[str, list[tuple]] = {}
+        for event, rows in results.items():
+            if not rows and batch[event].date > stale:
+                continue
+            fetched += 1
+            new.setdefault(batch[event].date[:4], []).extend(rows or [(event, 0, 0, "", 0, 0, 0, 0, 0, 0, 0)])
+        for year, rows in new.items():
+            file = path / f"{year}.csv"
+            old = [pd.read_csv(file, dtype={"formation": str})] if file.exists() else []
+            write_csv_atomic(pd.concat([*old, pd.DataFrame(rows, columns=LINEUP_COLUMNS)]), file)
+        for event, e in list(errors.items())[:3]:
+            log.warning("Milli maç %d kadrosu alınamadı: %s", event, e)
+        if any(isinstance(e, RateLimitError) for e in errors.values()):
+            break
+    log.info("Milli maç kadroları: %d çekildi, %d sonraki çalıştırmaya kaldı.", fetched, len(todo) - fetched)
+
+
 def fetch_call_ups(number: int) -> list[int]:
     """Son açıklanan kadro; hiçbir turnuvada yoksa boş."""
     for slug in config.NATIONAL_ROSTERS:
@@ -154,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     matches = load_national_matches()
     if matches.empty:
         return 1
+    update_national_lineups(matches)
     update_call_ups([int(n) for n in rank_teams(matches)["espn_id"].head(config.NATIONAL_TOP)])
     return 0
 
