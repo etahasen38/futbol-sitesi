@@ -8,15 +8,16 @@ import { DEFAULT_LEAGUE, leagueName } from './leagues'
 import { ComparePage } from './pages/ComparePage'
 import { ExplorePage } from './pages/ExplorePage'
 import { LeaguePage } from './pages/LeaguePage'
+import { MatchPage } from './pages/MatchPage'
 import { NationalTeamPage, NationalTeamsPage } from './pages/NationalPages'
 import { PlayerPage } from './pages/PlayerPage'
 import { SimulatorPage } from './pages/SimulatorPage'
 import { TeamPage } from './pages/TeamPage'
 import { UefaPage } from './pages/UefaPage'
-import { go, link, readScenario, useRoute, type Page, type Route } from './router'
+import { matchCompetition } from './matchPredictor'
+import { go, link, readScenario, setTitle, useRoute, type Page, type Route } from './router'
 import { CUP_IDS, type CupId, type LeagueInfo } from './types'
 
-const SITE = 'TransferLab'
 const BY_LEAGUE: Page[] = ['league', 'simulator']
 
 function pageTitle({ page, id }: Route, index?: Index): string {
@@ -45,7 +46,8 @@ function Content({ route, index, simulator }: { route: Route; index: Index; simu
     case 'national-teams': return <NationalTeamsPage query={query} />
     case 'national-team': return <NationalTeamPage id={id} index={index} />
     case 'player': return <PlayerPage id={id} index={index} />
-    case 'team': return <TeamPage id={id} index={index} />
+    case 'team': return <TeamPage id={id} query={query} index={index} />
+    case 'match': return <MatchPage key={id} id={id} query={query} index={index} />
     case 'compare': return <ComparePage query={query} index={index} />
     case 'simulator': return <SimulatorPage code={id} query={query} index={index} />
     case 'missing': return <Notice>{msg.site.notFoundText} <a href={link.league(DEFAULT_LEAGUE)} className={`text-accent ${tapLink}`}>{msg.site.home}</a></Notice>
@@ -134,12 +136,18 @@ export default function App() {
   const cup = useRef<CupId>('UCL')
   const scenario = useRef({ league: '', href: '' })
   const { lang, setLang } = useLang()
-  if (page === 'uefa') cup.current = id as CupId
-  league.current = (BY_LEAGUE.includes(page) ? id : data?.index.byId.get(id)?.league) ?? league.current
+  // Maç sayfası, maçın yarışmasının sekmesinde görünür.
+  const match = page === 'match' ? matchCompetition(id) : null
+  const section: Page = match ? (match.cup ? 'uefa' : 'league') : page
+  if (section === 'uefa') cup.current = (match?.code ?? id) as CupId
+  league.current = (match && !match.cup ? match.code : BY_LEAGUE.includes(page) ? id : data?.index.byId.get(id)?.league) ?? league.current
   if (page === 'simulator') scenario.current = { league: id, href: link.simulator(id, readScenario(route.query)) }
   const simulator = scenario.current.league === league.current ? scenario.current.href : link.simulator(league.current)
 
-  useEffect(() => { document.title = `${pageTitle(route, data?.index)} | ${SITE}` }, [route, data, lang])
+  useEffect(() => {
+    // Maç sayfası takım adlarını kendi verisinden okur ve başlığı kendisi yazar.
+    if (route.page !== 'match') setTitle(pageTitle(route, data?.index))
+  }, [route, data, lang])
   useEffect(() => { scrollTo(0, 0) }, [page, id])
   useEffect(() => {
     const focusSearch = (e: KeyboardEvent) => {
@@ -169,12 +177,12 @@ export default function App() {
               <rect width="16" height="16" rx="3" className="fill-raised" />
               <path d="M3 12l4-5 3 2 3-5" fill="none" strokeWidth="2" className="stroke-accent" />
             </svg>
-            {SITE}
+            TransferLab
           </a>
           <nav aria-label={msg.nav.pages} className="flex flex-1 self-stretch max-md:hidden">
             {tabs.map(([label, href, pages]) => (
-              <a key={label} href={href} aria-current={pages.includes(page) ? 'page' : undefined}
-                className={`flex items-center border-b-2 px-1.5 text-[0.8125rem] whitespace-nowrap lg:px-2.5 lg:text-sm ${pages.includes(page) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
+              <a key={label} href={href} aria-current={pages.includes(section) ? 'page' : undefined}
+                className={`flex items-center border-b-2 px-1.5 text-[0.8125rem] whitespace-nowrap lg:px-2.5 lg:text-sm ${pages.includes(section) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
                 {label}
               </a>
             ))}
@@ -197,7 +205,7 @@ export default function App() {
         {data ? <Content key={lang} route={route} index={data.index} simulator={simulator} /> : <Notice error={error}>{msg.site.loading}</Notice>}
       </main>
       <SiteFooter lastUpdated={data?.meta.last_updated} />
-      <TabBar page={page} league={link.league(league.current)} cup={link.uefa(cup.current)} />
+      <TabBar page={section} league={link.league(league.current)} cup={link.uefa(cup.current)} />
     </div>
   )
 }

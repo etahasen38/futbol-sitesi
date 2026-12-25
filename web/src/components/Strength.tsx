@@ -170,6 +170,58 @@ export function StrengthMap({ strength, previous, people }: {
   )
 }
 
+/** Yan yana iki takım için küçük harita: dokunulmaz, on skor ekran okuyucuya da okunur. */
+export function MiniMap({ strength, team }: { strength: PositionalStrength; team: string }) {
+  return (
+    <figure className="mx-auto w-full max-w-64 min-w-0">
+      <figcaption className="mb-2 truncate text-center text-sm font-semibold">{team}</figcaption>
+      <div className="relative">
+        <PitchField label={`${team}: ${POSITIONS.map((p) => `${msg.positions[p]} ${text(strength.positions[p].score)}`).join(', ')}`} />
+        {POSITIONS.map((p) => {
+          const { score, slots } = strength.positions[p]
+          const { x, y } = PITCH_SPOTS[p]
+          return (
+            <span key={p} aria-hidden="true" title={msg.positions[p]}
+              className={`absolute flex size-7 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 bg-ground leading-none sm:size-11 ${slots === 0 || score === null ? 'opacity-50' : ''}`}
+              style={{ left: `${x}%`, top: `${y}%`, borderColor: colorOf(score) }}>
+              <span className="text-xs font-bold tabular-nums sm:text-sm">{text(score)}</span>
+              <span className="text-[0.5625rem] font-semibold opacity-80 max-sm:hidden">{p}</span>
+            </span>
+          )
+        })}
+      </div>
+    </figure>
+  )
+}
+
+/** İki takımın dört hattı, ortadan iki yana uzanan çubuklarla */
+export function LineDuel({ home, away }: { home: PositionalStrength; away: PositionalStrength }) {
+  return (
+    <dl className="space-y-3">
+      {LINES.map((line) => {
+        // Eşitlik ekrandaki tam sayılara göredir.
+        const [a, b] = [home, away].map(({ lines }) => (lines[line] === null ? null : Math.round(lines[line]))) as [Score, Score]
+        const bar = (score: Score, other: Score, color: string, right?: boolean) => (
+          <span aria-hidden="true" className={`flex h-2 flex-1 rounded-full bg-ink/10 ${right ? '' : 'justify-end'}`}>
+            <span className={`rounded-full ${color} ${(score ?? 0) < (other ?? 0) ? 'opacity-50' : ''}`} style={{ width: `${score ?? 0}%` }} />
+          </span>
+        )
+        const number = (score: Score, other: Score) => `w-7 text-lg tabular-nums ${(score ?? 0) >= (other ?? 0) ? 'font-semibold' : 'text-soft'}`
+        return (
+          <div key={line}>
+            <dt className="text-center text-xs text-soft">{msg.lines[line]}</dt>
+            <dd className="flex items-center gap-2">
+              <span className={number(a, b)}>{text(a)}</span>
+              {bar(a, b, 'bg-first')}{bar(b, a, 'bg-second', true)}
+              <span className={`text-right ${number(b, a)}`}>{text(b)}</span>
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
 /** Senaryonun değiştirdiği mevkiler ve bağlı hatları: "Stoper 63 → 54 (Savunma 61 → 58)" */
 export function StrengthChanges({ before, after }: { before: PositionalStrength; after: PositionalStrength }) {
   const moved = POSITIONS.filter((p) => scoreChange(before.positions[p].score, after.positions[p].score) !== 0)

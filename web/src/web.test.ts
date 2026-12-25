@@ -9,7 +9,7 @@ import { LEAGUE_OUTCOMES } from './outcomes'
 import { link, parseHash, readScenario } from './router'
 import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
-import { movers, playerRanks, recentForm, upcomingMatches } from './stats'
+import { movers, playerRanks, recentForm } from './stats'
 import { links, scoreChange, tone } from './strength'
 import { readExplore, readIndex, readLeague, readNationalTeams, readTournaments } from './testData'
 
@@ -29,6 +29,9 @@ describe('adresler', () => {
     expect(parseHash(link.uefa('UECL', 'whatif'))).toMatchObject({ page: 'uefa', id: 'UECL' })
     expect(parseHash('#/uefa/XYZ').page).toBe('missing')
     expect(parseHash(link.nationalTeam('turkiye'))).toMatchObject({ page: 'national-team', id: 'turkiye' })
+    expect(parseHash(link.team('galatasaray', 'fixtures')).query.get('view')).toBe('fixtures')
+    expect(parseHash(link.match('ucl-q-2026-a-b', { removedPlayerIds: ['espn-1'], transferredPlayers: [] }))).toMatchObject({ page: 'match', id: 'ucl-q-2026-a-b' })
+    expect(parseHash('#/match/abc-1-2026-a-b').page).toBe('missing')
     expect(parseHash('#/yok').page).toBe('missing')
     expect(parseHash('#/league/XXX-9').page).toBe('missing')
     expect(parseHash('#/player/%E0%A4%A').id).toBe('')
@@ -70,17 +73,6 @@ it('grafik eksenleri veriyi kapsar, uzun boşlukta çizgi kopar', () => {
 
 describe.each(Object.keys(LEAGUES))('%s', (code) => {
   const league = readLeague(code)
-  it('bütün takımların sıradaki maçları ve olasılıkları tutarlı', () => {
-    for (const t of league.teams) {
-      const matches = upcomingMatches(league, t.id)
-      expect(matches.length).toBeLessThanOrEqual(5)
-      for (const m of matches) {
-        expect(m.opponent.id).not.toBe(t.id)
-        expect(m.win + m.draw + m.loss).toBeCloseTo(1)
-        expect([0, 1, 2, 3, 4]).toContain(m.difficulty)
-      }
-    }
-  })
   it('puan durumu oynanmış maçlarla aynıdır', () => {
     const all = recentForm(league, 99)
     for (const t of league.teams) {

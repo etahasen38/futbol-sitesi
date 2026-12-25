@@ -36,9 +36,16 @@ def current_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
     return f.assign(id=outputs.fixture_ids(f))
 
 
-def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, stamp: str) -> dict:
+def uefa_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
+    """Güncel sezonun bütün UEFA maçları, elemeler dahil."""
+    f = matches[(matches["season"] == config.CURRENT_SEASON) & matches["competition"].isin(config.CUPS)]
+    return f.assign(id=outputs.fixture_ids(f))
+
+
+def build_files(matches: pd.DataFrame, model: PlayerModel, lineups: pd.DataFrame, today: pd.Timestamp, stamp: str) -> dict:
     run, name_of = model.run, TeamRegistry().names.__getitem__
-    fixtures = current_fixtures(matches)
+    fixtures = outputs.with_elo(current_fixtures(matches), run.games)
+    uefa = outputs.with_elo(uefa_fixtures(matches), run.games)
     teams = build_teams(run, today)
     simulated = [simulate_league(lg, fixtures[fixtures["competition"] == code], teams[teams["league"] == code])
                  for code, lg in config.LEAGUES.items()]
@@ -58,8 +65,10 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
     files["explore"] = outputs.explore(teams, players, charts, stats, stamp)
     league_of = dict(zip(teams["team_id"], teams["league"]))
     cups = [outputs.uefa_tournament(cup, *result, run.final, league_of, charts, name_of) for code, cup in config.CUPS.items()
-            if not cup.qualifier and (result := simulate_cup(code, matches, run.final))]
-    files["uefa_tournaments"] = {"last_updated": stamp, "season": config.CURRENT_SEASON, "tournaments": cups}
+            if not cup.qualifier and (result := simulate_cup(code, uefa, run.final))]
+    qualifying = uefa[uefa["competition"].map(lambda c: config.CUPS[c].qualifier).astype(bool)]
+    files["uefa_tournaments"] = {"last_updated": stamp, "season": config.CURRENT_SEASON, "tournaments": cups,
+                                 "qualifiers": outputs.uefa_qualifiers(qualifying, run.final, league_of, name_of)}
     files["national_teams"] = {"last_updated": stamp, "teams": build_national(
         fetch_national.load_national_matches(), fetch_national.load_national_teams(), call_ups,
         players, outputs.player_id)}
@@ -67,6 +76,15 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, today: pd.Timestamp, 
         files[f"leagues/{code}"] = outputs.league_file(
             lg, teams[teams["league"] == code], fixtures[fixtures["competition"] == code],
             players[players["league"] == code], charts, team_histories, histories, recent, stats, name_of, stamp)
+    # Lig aşaması kurası çekilmemiş turnuvanın maçları dosyada yoktur; kadroları da yazılmaz.
+    listed = {f["id"] for games in (*(c["fixtures"] for c in cups), files["uefa_tournaments"]["qualifiers"]) for f in games}
+    uefa = uefa[uefa["id"].isin(listed)]
+    names = pd.read_csv(config.PLAYERS_CSV).set_index("player_id")["name"].to_dict()
+    for code in config.LEAGUES:
+        files[f"matches/{code}"] = outputs.match_players(fixtures[fixtures["competition"] == code], lineups, names, stamp)
+    for code, cup in config.CUPS.items():
+        if not cup.qualifier:
+            files[f"matches/{code}"] = outputs.match_players(uefa[uefa["competition"].isin([code, f"{code}-Q"])], lineups, names, stamp)
     return files | outputs.legacy_files(teams, players, fixtures, name_of, stamp)
 
 
@@ -88,7 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         matches = fetch_history.load_matches()
         squads, registry = pd.read_csv(config.SQUADS_CSV), pd.read_csv(config.PLAYERS_CSV)
-        model = PlayerModel(run_pool(matches), fetch_daily.load_lineups(), squads, registry, today)
+        lineups = fetch_daily.load_lineups()
+        model = PlayerModel(run_pool(matches), lineups, squads, registry, today)
     except FileNotFoundError as e:
         log.error("%s yok; önce --skip-fetch olmadan çalıştır.", e.filename)
         return 1
@@ -97,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{code}: {factor}")
         return 0
 
-    files = build_files(matches, model, today, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    files = build_files(matches, model, lineups, today, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
     try:
         check_outputs(files)
     except ContractError as e:

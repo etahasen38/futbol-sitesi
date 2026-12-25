@@ -1,6 +1,6 @@
 # Veri Kontratı
 
-Sürüm: 3.0
+Sürüm: 3.1
 
 `pipeline/` bu dosyaları üretir, `web/` yalnızca okur. İkisi arasındaki tek arayüz bu belgedir. Şema değişecekse önce bu belge güncellenir.
 
@@ -12,6 +12,7 @@ Sürüm: 3.0
 | `uefa_rankings.json` | Avrupa geneli ilk 100 takım ve ilk 100 oyuncu | Arayüz artık okumaz; aynı sıralama Keşfet sayfasında `explore.json` ile yapılır |
 | `uefa_tournaments.json` | UCL, UEL ve UECL: puan durumu, olasılıklar, takımlar, maçlar | UEFA sayfasında |
 | `national_teams.json` | En güçlü 80 milli takım: Elo, geçmiş, 26 kişilik kadro | Milli takım sayfalarında |
+| `matches/{yarışma}.json` | Oynanmış maçlarda süre alan oyuncular; on lig ve `UCL`, `UEL`, `UECL` | Oynanmış maçın sayfasında |
 | `leagues/{lig}.json` | Bir ligin puan durumu, takımları, fikstürü, oyuncuları | O lig açılınca |
 | `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Arayüz artık okumaz; kaldırılabilir |
 
@@ -24,6 +25,7 @@ Sürüm: 3.0
 - Lig kodları: `ENG-1`, `ESP-1`, `GER-1`, `ITA-1`, `FRA-1`, `TUR-1`, `NED-1`, `POR-1`, `BEL-1`, `SCO-1`. UEFA kodları: `UCL`, `UEL`, `UECL`; elemeler `UCL-Q`, `UEL-Q`, `UECL-Q`.
 - `season` başlangıç yılıdır: `2026`, 2026/27 sezonudur.
 - Zamanlar UTC ve ISO 8601 biçimindedir (`2026-12-24T18:00:00Z`), günler `2026-12-24`.
+- Maç kimliği `{yarışma}-{sezon}-{ev}-{deplasman}` biçimindedir (`tur-1-2026-galatasaray-besiktas`, `ucl-q-2026-…`), tarih içermez; web, maçın hangi dosyada olduğunu kimlikten bulur. Aynı sahadaki ikinci maç `-2` alır.
 - Olasılıklar 0 ile 1 arasındadır. Para birimi eurodur ve tam sayıdır.
 - `*_delta_7d` = bugünkü değer eksi 7 gün önceki değer. Karşılaştırılacak kayıt yoksa `null` olur; `0` "değişmedi" demektir.
 - Bütün Elo'lar tek ölçektedir ve ligler arasında karşılaştırılabilir. `attack_rating` ve `defense_rating` ise lig içidir (lig ortalaması 1.0).
@@ -50,7 +52,7 @@ Sürüm: 3.0
   "additionalProperties": false,
   "required": ["schema_version", "last_updated", "season", "first_season", "leagues", "uefa_competitions", "total_teams", "total_players", "total_matches"],
   "properties": {
-    "schema_version": {"const": "3.0"},
+    "schema_version": {"const": "3.1"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
     "first_season": {"type": "integer"},
@@ -245,7 +247,9 @@ Yalnızca kapsamdaki on ligin takım ve oyuncuları sıralanır. Takımlar `elo`
 
 **teams**: `attack_rating` ve `defense_rating` yalnızca Elo'dan gelir ve turnuva içidir: `hücum = exp(0.0019 × (elo − turnuva ortalaması))`, `savunma = 1 / hücum`. Beklenen gol, 7. bölümdeki formülün `goal_averages` ile aynısıdır; finalde iki tarafın ortalaması kullanılır. On lig dışındaki takımlarda oyuncu verisi yoktur: `league` ve `positional_strength` `null` olur. What-If için takımın oyuncuları ve `depth_chart`'ı `leagues/{league}.json` dosyasından alınır.
 
-**fixtures**: lig aşaması ve takımları belli olan eleme maçları. `extra_time` = uzatmaya gitti; `advances` = penaltılarla turu geçen taraf, diğer maçlarda `null`.
+**fixtures**: lig aşaması ve takımları belli olan eleme maçları. `extra_time` = uzatmaya gitti; `advances` = penaltılarla turu geçen taraf, diğer maçlarda `null`. Elo alanları 7. bölümdekiyle aynıdır.
+
+**qualifiers**: bu sezonun elemelerinden (`UCL-Q`, `UEL-Q`, `UECL-Q`) on ligden en az bir takımın oynadıkları. Öteki takım turnuva listesinde olmayabileceği için adlar kayıttadır. Oynanmamış elemede `home_elo` ve `away_elo` takımların bugünkü Elo'larıdır.
 
 ```json schema=uefa_tournaments
 {
@@ -296,10 +300,38 @@ Yalnızca kapsamdaki on ligin takım ve oyuncuları sıralanır. Takımlar `elo`
   },
   "type": "object",
   "additionalProperties": false,
-  "required": ["last_updated", "season", "tournaments"],
+  "required": ["last_updated", "season", "tournaments", "qualifiers"],
   "properties": {
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
+    "qualifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "competition", "date", "home_team_id", "away_team_id", "home_name", "away_name", "status", "home_goals", "away_goals", "home_elo", "away_elo", "elo_change", "extra_time", "advances"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "competition": {"enum": ["UCL-Q", "UEL-Q", "UECL-Q"]},
+          "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+          "home_team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "away_team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "home_name": {"type": "string", "minLength": 1},
+          "away_name": {"type": "string", "minLength": 1},
+          "status": {"enum": ["FINISHED", "SCHEDULED"]},
+          "home_goals": {"type": ["integer", "null"], "minimum": 0},
+          "away_goals": {"type": ["integer", "null"], "minimum": 0},
+          "home_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "away_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "elo_change": {"type": ["number", "null"]},
+          "extra_time": {"type": "boolean"},
+          "advances": {"enum": ["home", "away", null]}
+        },
+        "if": {"properties": {"status": {"const": "FINISHED"}}},
+        "then": {"properties": {"home_goals": {"type": "integer"}, "away_goals": {"type": "integer"}}},
+        "else": {"properties": {"home_goals": {"type": "null"}, "away_goals": {"type": "null"}}}
+      }
+    },
     "tournaments": {
       "type": "array",
       "maxItems": 3,
@@ -365,7 +397,7 @@ Yalnızca kapsamdaki on ligin takım ve oyuncuları sıralanır. Takımlar `elo`
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "stage", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "extra_time", "advances"],
+              "required": ["id", "stage", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "home_elo", "away_elo", "elo_change", "extra_time", "advances"],
               "properties": {
                 "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
                 "stage": {"enum": ["league-phase", "knockout-round-playoffs", "round-of-16", "quarterfinals", "semifinals", "final"]},
@@ -375,6 +407,9 @@ Yalnızca kapsamdaki on ligin takım ve oyuncuları sıralanır. Takımlar `elo`
                 "status": {"enum": ["FINISHED", "SCHEDULED"]},
                 "home_goals": {"type": ["integer", "null"], "minimum": 0},
                 "away_goals": {"type": ["integer", "null"], "minimum": 0},
+                "home_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+                "away_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+                "elo_change": {"type": ["number", "null"]},
                 "extra_time": {"type": "boolean"},
                 "advances": {"enum": ["home", "away", null]}
               },
@@ -545,7 +580,12 @@ hat    = hattaki mevkilerin `slots` ağırlıklı ortalaması; DEF = CB, LB, RB 
 
 **depth_chart**: bu skorların ve What-If'in girdisi. `starters` ve `reserves` oyuncuların o mevkideki Elo'larıdır, en iyisi başta (en çok 6 yedek; bu sezon ve geçen sezon hiç oynamamış oyuncu yedek sayılmaz). `level`, aynı Elo farkının güçlü takımda daha çok iş görmesini sağlayan çarpandır.
 
-**fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur.
+**fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur. `home_elo` ve `away_elo` iki takımın maç öncesi Elo'su, `elo_change` maçın ev sahibine getirdiği değişimdir (deplasmanınki eksisi). Oynanmamış ve hükmen maçta üçü de `null` olur.
+
+Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
+
+- **Gelecek maç:** yukarıdaki beklenen gol formülü; finalde iki tarafa da gol ortalamalarının ortası uygulanır. Skorlar bağımsız Poisson dağılımlarından gelir. Hat skorları formüle ayrıca eklenmez: bu sezonun 1.072 lig maçında maçtan önceki veriyle denendi, katsayısı sıfırdan ayırt edilemedi (−0,0017 ± 0,0013). Kadro değişikliği `Δh` ve `Δs` ile girer.
+- **Oynanmış maçın öncesi:** yalnızca o günkü Elo'lardan. `ev_golü = ev ortalaması × exp(0.0019 × (home_elo − away_elo))`, `deplasman_golü = deplasman ortalaması × exp(−0.0019 × (home_elo − away_elo))`.
 
 **players**:
 
@@ -751,7 +791,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals"],
+        "required": ["id", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "home_elo", "away_elo", "elo_change"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
           "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
@@ -759,7 +799,10 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "away_team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
           "status": {"enum": ["FINISHED", "SCHEDULED"]},
           "home_goals": {"type": ["integer", "null"], "minimum": 0},
-          "away_goals": {"type": ["integer", "null"], "minimum": 0}
+          "away_goals": {"type": ["integer", "null"], "minimum": 0},
+          "home_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "away_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "elo_change": {"type": ["number", "null"]}
         },
         "if": {"properties": {"status": {"const": "FINISHED"}}},
         "then": {"properties": {"home_goals": {"type": "integer"}, "away_goals": {"type": "integer"}}},
@@ -902,6 +945,58 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 }
 ```
 
+### matches/{yarışma}.json
+
+Oynanmış maçlarda süre alan oyuncular; on lig ile `UCL`, `UEL`, `UECL` (elemeler ana turnuvanın dosyasındadır). `id`, fikstürdeki maçın kimliğidir. Kaynakta maç kadrosu yoksa maç listede bulunmaz; UEFA'da yalnızca on ligden bir takımın oynadığı maçların kadrosu çekilir. Bir tarafın kadrosu yayımlanmamışsa o taraf boş dizidir.
+
+Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist, kendi kalesine gol, sarı kart, kırmızı kart]`. Mevki o maçın dizilişinden gelir; sonradan girende `null` olur. Önce ilk 11, sonra girenler. Oyuncu artık on ligde olmayabilir, yani `search_index.json`'da bulunmayabilir.
+
+```json schema=match_players
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "side": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 9,
+        "maxItems": 9,
+        "prefixItems": [
+          {"type": "string", "pattern": "^espn-[0-9]+$"},
+          {"type": "string", "minLength": 1},
+          {"enum": ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST", null]},
+          {"type": "integer", "minimum": 1, "maximum": 120},
+          {"type": "integer", "minimum": 0},
+          {"type": "integer", "minimum": 0},
+          {"type": "integer", "minimum": 0},
+          {"type": "integer", "minimum": 0},
+          {"type": "integer", "minimum": 0}
+        ]
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "matches"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "home", "away"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "home": {"$ref": "#/$defs/side"},
+          "away": {"$ref": "#/$defs/side"}
+        }
+      }
+    }
+  }
+}
+```
+
 ## 8. Eski dosyalar
 
 Arayüz v2.0'dan beri bunları okumaz; pipeline kaldırılana kadar üretmeyi sürdürür. Şemaları 1.3 sürümüyle aynıdır, değerleri yeni modelden gelir. `position` on mevkinin gruplanmış halidir: `GK`; `DEF` = `CB`, `LB`, `RB`; `MID` = `DM`, `CM`, `AM`; `FWD` = `LW`, `RW`, `ST`. Dosyalar kaldırılınca bu bölüm de silinir.
@@ -995,3 +1090,4 @@ JSON Schema bunları denetleyemez; pipeline yazmadan önce kontrol eder ve biri 
 5. `search_index.json`, `explore.json` ve lig dosyaları aynı takım ve oyuncuları içerir; `meta.json` toplamları bunlarla aynıdır.
 6. UEFA turnuvalarında 36 takım vardır; `top8_prob` toplamı 8, `playoff_prob` 16, `eliminated_prob` 12, `final_prob` 2, `title_prob` 1'dir (±0.01). `played`, biten lig aşaması maçlarına eşittir.
 7. Takımların `depth_chart` oyuncuları ile milli kadrolardaki oyuncular `search_index.json`'da vardır.
+8. `matches/` altındaki her maç, lig fikstürlerinde, turnuva maçlarında ya da elemelerde vardır.

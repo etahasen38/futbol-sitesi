@@ -120,7 +120,7 @@ describe.each(Object.keys(LEAGUES))('runWhatIf %s', (code) => {
 })
 
 const match = (h: string, a: string, hg: number | null, ag: number | null, date = ''): Fixture => ({
-  id: h + a + date, date, home_team_id: h, away_team_id: a, status: hg === null ? 'SCHEDULED' : 'FINISHED', home_goals: hg, away_goals: ag })
+  id: h + a + date, date, home_team_id: h, away_team_id: a, status: hg === null ? 'SCHEDULED' : 'FINISHED', home_goals: hg, away_goals: ag, home_elo: null, away_elo: null, elo_change: null })
 const side = (id: string, points: number) => ({
   id, points, elo: 1500, attack_rating: 1, defense_rating: 1, expected_points: 0, title_prob: 0, top4_prob: 0, relegation_prob: 0 })
 

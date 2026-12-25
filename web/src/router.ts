@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { DEFAULT_LEAGUE, LEAGUES } from './leagues'
+import { matchCompetition } from './matchPredictor'
 import type { Modifications } from './sim/engine'
 import { CUP_IDS, type CupId } from './types'
 
@@ -7,7 +8,7 @@ import { CUP_IDS, type CupId } from './types'
  * Adres # işaretinden sonradır (/#/player/espn-1). Sunucuya hiç gitmediği için paylaşılan bağlantı
  * hangi barındırmada olursa olsun 404 vermez.
  */
-const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'compare', 'simulator'] as const
+const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator'] as const
 export type Page = (typeof PAGES)[number] | 'missing'
 
 export interface Route {
@@ -41,6 +42,7 @@ export function parseHash(hash: string): Route {
   if (!page) return { page: 'missing', id: '', query }
   if ((BY_LEAGUE.includes(name) || LISTS.includes(name)) && id && !(id in LEAGUES)) return { page: 'missing', id, query }
   if (page === 'uefa' && id && !CUP_IDS.some((c) => c === id)) return { page: 'missing', id, query }
+  if (page === 'match' && !matchCompetition(id)) return { page: 'missing', id, query }
   return { page, id: id || (BY_LEAGUE.includes(name) ? DEFAULT_LEAGUE : page === 'uefa' ? CUP_IDS[0] : ''), query }
 }
 
@@ -62,7 +64,11 @@ export const link = {
   nationalTeams: (confederation = '') => `#/national-teams${confederation && `?conf=${confederation}`}`,
   nationalTeam: (id: string) => `#/national-team/${id}`,
   player: (id: string) => `#/player/${id}`,
-  team: (id: string) => `#/team/${id}`,
+  team: (id: string, view?: 'fixtures') => `#/team/${id}${view ? `?view=${view}` : ''}`,
+  match: (id: string, mods?: Modifications) => {
+    const q = scenario(mods)
+    return `#/match/${id}${q && `?${q}`}`
+  },
   compare: (a?: string, b?: string) => {
     const q = [a && `a=${a}`, b && `b=${b}`].filter(Boolean).join('&')
     return `#/compare${q && `?${q}`}`
@@ -94,6 +100,8 @@ export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, () => location.hash)
   return useMemo(() => parseHash(hash), [hash])
 }
+
+export const setTitle = (page: string) => { document.title = `${page} | TransferLab` }
 
 export const go = (hash: string) => { location.hash = hash }
 

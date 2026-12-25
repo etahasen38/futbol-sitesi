@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 import config
 
-SCHEMAS = {"meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "teams", "players", "fixtures"}
+SCHEMAS = {"meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "match_players", "teams", "players", "fixtures"}
 
 
 class ContractError(Exception):
@@ -76,7 +76,7 @@ def check_outputs(files: dict[str, list | dict]) -> None:
     schemas = {k: Draft202012Validator(v) for k, v in load_schemas().items()}
     errors = []
     for name, data in files.items():
-        schema = schemas["league" if name.startswith("leagues/") else name]
+        schema = schemas[{"leagues": "league", "matches": "match_players"}.get(name.split("/")[0], name)]
         errors += [f"{name}.json {e.json_path}: {e.message[:200]}" for e in list(schema.iter_errors(data))[:5]]
     if errors:
         raise ContractError("; ".join(errors[:10]))
@@ -108,6 +108,14 @@ def check_outputs(files: dict[str, list | dict]) -> None:
     if (meta["total_teams"], meta["total_players"]) != (counts["team"], counts["player"]):
         errors.append("meta sayıları search_index ile farklı")
 
+    known = {f["id"] for code in config.LEAGUES for f in files[f"leagues/{code}"]["fixtures"]}
+    cups = files["uefa_tournaments"]
+    known |= {f["id"] for games in (*(c["fixtures"] for c in cups["tournaments"]), cups["qualifiers"]) for f in games}
+    for name, data in files.items():
+        if name.startswith("matches/"):
+            errors += _duplicates(name, data["matches"])
+            errors += [f"{name}: bilinmeyen maç {m['id']}" for m in data["matches"] if m["id"] not in known]
+    errors += _duplicates("uefa_tournaments elemeler", cups["qualifiers"])
     errors += _check_cups(files["uefa_tournaments"]["tournaments"])
     listed = {p["id"] for t in files["national_teams"]["teams"] for p in t["squad"]}
     listed |= {p["id"] for code in config.LEAGUES for t in files[f"leagues/{code}"]["teams"]

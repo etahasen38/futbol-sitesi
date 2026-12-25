@@ -184,6 +184,19 @@ export interface Fixture {
   status: 'FINISHED' | 'SCHEDULED'
   home_goals: number | null
   away_goals: number | null
+  /** Maç öncesi Elo'lar; oynanmamış ve hükmen maçta null */
+  home_elo: number | null
+  away_elo: number | null
+  /** Maçın ev sahibine getirdiği Elo değişimi; deplasmanınki eksisidir */
+  elo_change: number | null
+}
+
+/** [oyuncu id, ad, mevki (sonradan girende null), dakika, gol, asist, kendi kalesine, sarı, kırmızı] */
+export type MatchPlayer = [string, string, Position | null, number, number, number, number, number, number]
+
+export interface MatchPlayers {
+  last_updated: string
+  matches: { id: string; home: MatchPlayer[]; away: MatchPlayer[] }[]
 }
 
 export interface LeagueFile {
@@ -235,6 +248,13 @@ export interface CupFixture extends Fixture {
   advances: 'home' | 'away' | null
 }
 
+/** On ligden bir takımın oynadığı eleme; oynanmamışsa Elo'lar bugünkü değerlerdir */
+export interface CupQualifier extends Omit<CupFixture, 'stage'> {
+  competition: `${CupId}-Q`
+  home_name: string
+  away_name: string
+}
+
 export interface CupOutcome {
   expected_points: number
   top8_prob: number
@@ -269,6 +289,7 @@ export interface UefaTournaments {
   last_updated: string
   season: number
   tournaments: Tournament[]
+  qualifiers: CupQualifier[]
 }
 
 export interface NationalTeam {

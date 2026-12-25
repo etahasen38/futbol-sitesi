@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from 'react'
 import { msg } from './i18n'
-import type { Fixture, Explore, IndexEntry, LeagueFile, Meta, NationalTeams, Player, Team, UefaTournaments } from './types'
+import type { Fixture, Explore, IndexEntry, LeagueFile, MatchPlayers, Meta, NationalTeams, Player, Team, UefaTournaments } from './types'
 
 export interface League {
   id: string
@@ -53,17 +53,20 @@ export function useMeta() {
 }
 
 export const useExplore = () => useFile(() => load<Explore>('explore'))
-export const useTournaments = () => useFile(() => load<UefaTournaments>('uefa_tournaments'))
+/** `wanted` false ise dosya indirilmez. */
+export const useTournaments = (wanted = true) => useFile(wanted ? () => load<UefaTournaments>('uefa_tournaments') : null, wanted)
+/** Lig ya da kupanın oynanmış maçlarında süre alanlar; `code` null ise indirilmez */
+export const useMatchPlayers = (code: string | null) => useFile(code ? () => load<MatchPlayers>(`matches/${code}`) : null, code)
 export const useNationalTeams = () => useFile(() => load<NationalTeams>('national_teams'))
 
-function useFile<T>(start: () => Promise<T>) {
+/** `key` değişince dosya yeniden istenir; dosya adı sabitse verilmez. */
+function useFile<T>(start: (() => Promise<T>) | null, key?: unknown) {
   const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null })
   useEffect(() => {
     let live = true
-    start().then((data) => live && setState({ data, error: null }), (e) => live && setState({ data: null, error: message(e) }))
+    start?.().then((data) => live && setState({ data, error: null }), (e) => live && setState({ data: null, error: message(e) }))
     return () => { live = false }
-    // Dosya bileşen ömrü boyunca değişmez.
-  }, [])
+  }, [key])
   return state
 }
 

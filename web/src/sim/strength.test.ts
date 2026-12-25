@@ -111,7 +111,7 @@ it('eleme turlarında oynanmış maçlar ve penaltılar sonucu belirler', () => 
   const t = structuredClone(readTournaments()[0]!)
   const [a, b] = t.teams.map((x) => x.id) as [string, string]
   t.fixtures.push({ id: 'final', date: '2027-06-05T19:00:00Z', stage: 'final', home_team_id: a, away_team_id: b, status: 'FINISHED',
-    home_goals: 1, away_goals: 1, extra_time: true, advances: 'away' })
+    home_goals: 1, away_goals: 1, home_elo: null, away_elo: null, elo_change: null, extra_time: true, advances: 'away' })
   expect(simulateTournament(t, new Map(), 50, 1).get(b)!.title_prob).toBe(1)
 })
 

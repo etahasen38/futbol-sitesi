@@ -24,6 +24,7 @@ web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index
                      WhatIf.tsx lig ve UEFA simülatörünün ortak ekranı; Strength.tsx Kadro Güç Haritası ve skor kutuları;
                      Sheet.tsx telefonda alttan açılan panel; PlayerCards.tsx mobil oyuncu kartları
   src/explore.ts     Keşfet sayfasının filtre ve sıralamaları; strength.ts skor renkleri; outcomes.ts simülasyon sütunları
+  src/matchPredictor.ts  maç ihtimalleri, skorlar, zorluk, içgörüler ve takım fikstürü
   src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon);
                      strength.ts mevki güçleri, tournament.ts UEFA turnuvaları
   src/i18n/          tr.ts ve en.ts metinleri, dil seçimi (React Context)
@@ -44,7 +45,9 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 | `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
 | `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
 | `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort`) |
-| `#/team/{id}`, `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
+| `#/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar |
+| `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet ve oyuncular |
+| `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
 
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
 - **Yayın:** Site Cloudflare Pages'te, alan adının kökünde (`base: '/'`). Ayarlar: dal `main`, kök dizin `web`, komut `npm run build`, çıktı `dist`.
@@ -64,7 +67,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Kontrat.** `docs/DATA_CONTRACT.md`, `pipeline/` ile `web/` arasındaki tek arayüzdür ve şemalar doğrudan o dosyadan okunur. Alan eklerken sıra: kontrat → `outputs.py` → `web/src/types.ts`. Çıktı şemaya uymazsa hiçbir dosya yazılmaz.
 
-**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca yüklenir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
+**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca yüklenir. Takım sayfası UEFA maçları için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
 
@@ -77,6 +80,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
+
+**Maç tahminleri.** Dosyada tutulmaz, `matchPredictor.ts` hesaplar. Gelecek lig maçı sezon simülasyonuyla aynı beklenen gol formülünü kullanır; oynanmış maçın öncesi yalnızca o günkü Elo'lardan gelir. Hat skorları ihtimallere eklenmez: 1.072 lig maçında denendi, katsayısı −0,0017 ± 0,0013 çıktı ve tahmini iyileştirmedi. Zorluk etiketi ekranda yazan kazanma yüzdesine göredir (%65, 50, 35, 20). İhtimaller 90 dakika içindir; uzatmaya giden maçın skoruyla karşılaştırılmaz. Sayfada ihtimallerin tahmin olduğu ve bahis tavsiyesi olmadığı yazılı kalır.
 
 **Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.
 

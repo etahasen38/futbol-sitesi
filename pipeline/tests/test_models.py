@@ -484,10 +484,16 @@ def test_pipeline_end_to_end(web, monkeypatch):  # noqa: F811
     monkeypatch.setattr(config, "SIMULATIONS", 200)
     assert run_pipeline.main(["--skip-fetch"]) == 0
     written = {str(p.relative_to(config.OUTPUT_DIR)) for p in config.OUTPUT_DIR.rglob("*") if p.is_file()}
-    assert written == {"meta.json", "search_index.json", "explore.json", "uefa_rankings.json", "uefa_tournaments.json", "national_teams.json", "leagues/TUR-1.json",
+    assert written == {"meta.json", "search_index.json", "explore.json", "uefa_rankings.json", "uefa_tournaments.json", "national_teams.json", "leagues/TUR-1.json", "matches/TUR-1.json", "matches/UCL.json",
                        "teams.json", "players.json", "fixtures.json"}
     data = json.loads((config.OUTPUT_DIR / "leagues/TUR-1.json").read_text())
     assert len(data["teams"]) == 2 and len(data["players"]) == 32 and len(data["fixtures"]) == 2
+    played = [f for f in data["fixtures"] if f["status"] == "FINISHED"]
+    assert played and all(f["home_elo"] and f["away_elo"] and f["elo_change"] is not None for f in played)
+    assert all(f["home_elo"] is f["elo_change"] is None for f in data["fixtures"] if f["status"] == "SCHEDULED")
+    matches = json.loads((config.OUTPUT_DIR / "matches/TUR-1.json").read_text())["matches"]
+    assert {m["id"] for m in matches} <= {f["id"] for f in played}
+    assert all(len(m["home"]) >= 11 and m["home"][0][2] for m in matches)
 
 
 def test_contract_violation_writes_nothing(web, monkeypatch):  # noqa: F811

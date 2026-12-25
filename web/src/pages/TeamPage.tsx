@@ -1,13 +1,14 @@
 import { useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
 import { LineCards, StrengthMap } from '../components/Strength'
-import { button, cell, Change, fromLg, fromSm, nameCell, Notice, Panel, SortHeader, Stat, tapLink, TableFrame } from '../components/ui'
-import { useLeagues, type Index, type League } from '../data'
-import { decimal, euroMillions, integer, percent, power, shortDate } from '../format'
+import { TeamFixtures } from '../components/TeamFixtures'
+import { button, cell, Change, fromLg, fromSm, nameCell, Notice, Panel, SortHeader, Stat, SubTabs, tapLink, TableFrame } from '../components/ui'
+import { useLeagues, useTournaments, type Index, type League } from '../data'
+import { decimal, euroMillions, integer, percent, power } from '../format'
 import { msg } from '../i18n'
 import { leagueName } from '../leagues'
+import { teamMatches } from '../matchPredictor'
 import { link } from '../router'
-import { upcomingMatches } from '../stats'
 import { POSITIONS, type Player, type Position, type Team } from '../types'
 import { useSort } from '../useSort'
 import { countryName } from '../countries'
@@ -23,11 +24,6 @@ const COLUMNS = {
   impact: (p: Player) => p.impact_elo,
   value: (p: Player) => p.market_value_eur,
 }
-
-// Yeşilden kırmızıya; derece ayrıca yazıyla da belirtilir.
-const DIFFICULTY_STYLE = [
-  'bg-up/30 text-up', 'bg-up/15 text-up', 'bg-raised text-ink', 'bg-down/15 text-down', 'bg-down/30 text-down',
-]
 
 function Squad({ players }: { players: Player[] }) {
   const { sorted, sort } = useSort(players, COLUMNS, 'value')
@@ -72,37 +68,23 @@ function Squad({ players }: { players: Player[] }) {
   )
 }
 
-function Upcoming({ league, team }: { league: League; team: Team }) {
-  const matches = useMemo(() => upcomingMatches(league, team.id), [league, team])
-  if (matches.length === 0) return <p className="py-6 text-center text-sm text-soft">{msg.team.noUpcoming}</p>
+function Fixtures({ matches }: { matches: ReturnType<typeof teamMatches> }) {
   return (
-    <ol className="divide-y divide-line">
-      {matches.map((m) => (
-        <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-3 text-sm">
-          <div className="min-w-0">
-            <a href={link.team(m.opponent.id)} className={`font-medium ${tapLink}`}>{m.opponent.name}</a>
-            <p className="text-xs text-soft">{shortDate(m.date)}, {m.home ? msg.team.home : msg.team.away}</p>
-          </div>
-          <span className={`rounded px-2 py-1 text-xs font-semibold tabular-nums ${DIFFICULTY_STYLE[m.difficulty]}`}>
-            {msg.team.difficulty[m.difficulty]}
-          </span>
-          <div className="col-span-2">
-            <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-full">
-              <div className="bg-up" style={{ width: `${m.win * 100}%` }} />
-              <div className="bg-soft/50" style={{ width: `${m.draw * 100}%` }} />
-              <div className="bg-down" style={{ width: `${m.loss * 100}%` }} />
-            </div>
-            <p className="mt-1 flex justify-between text-xs text-soft tabular-nums">
-              <span>{msg.team.win} {percent(m.win)}</span><span>{msg.team.draw} {percent(m.draw)}</span><span>{msg.team.loss} {percent(m.loss)}</span>
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <Panel title={msg.team.upcomingAll} note={`${msg.team.upcomingNote} ${msg.match.estimate}`}>
+        <TeamFixtures matches={matches.upcoming} empty={msg.team.noUpcoming} limit={8} />
+      </Panel>
+      <Panel title={msg.team.played} note={msg.team.playedNote}>
+        <TeamFixtures matches={matches.played} empty={msg.team.noPlayed} limit={8} />
+      </Panel>
+    </div>
   )
 }
 
-function Profile({ team, league }: { team: Team; league: League }) {
+function Profile({ team, league, view }: { team: Team; league: League; view: 'fixtures' | null }) {
+  const cups = useTournaments()
+  const matches = useMemo(() => cups.data && teamMatches(team.id, league, cups.data), [team, league, cups.data])
+  const loading = <Notice error={cups.error}>{msg.site.loadingName(msg.team.fixtures)}</Notice>
   const squad = useMemo(() => league.players.filter((p) => p.team_id === team.id), [league, team])
   const people = (position: Position) => {
     const { slots, starters, reserves } = team.depth_chart.positions[position]
@@ -124,6 +106,11 @@ function Profile({ team, league }: { team: Team; league: League }) {
           <Stat label={msg.outcome.title_prob} sub={msg.team.chances(percent(team.top4_prob), percent(team.relegation_prob))}>{percent(team.title_prob)}</Stat>
         </dl>
       </section>
+      <SubTabs label={msg.team.view} tabs={[
+        { name: msg.team.overview, href: link.team(team.id), active: !view },
+        { name: msg.team.fixtures, href: link.team(team.id, 'fixtures'), active: !!view },
+      ]} />
+      {view ? (matches ? <Fixtures matches={matches} /> : loading) : <>
       <Panel title={msg.metric.map} action={<a href={link.simulator(league.id, undefined, team.id)} className={button}>{msg.team.simulate}</a>}
         note={msg.strength.note}>
         <div className="space-y-5">
@@ -136,18 +123,20 @@ function Profile({ team, league }: { team: Team; league: League }) {
           <LineChart label={msg.common.powerHistoryOf(team.name)} format={power}
             series={[{ name: msg.metric.power, color: 'var(--color-accent)', points: team.elo_history.map((h) => ({ date: h.date, value: h.elo })) }]} />
         </Panel>
-        <Panel title={msg.team.upcoming} note={msg.team.upcomingNote}>
-          <Upcoming league={league} team={team} />
+        <Panel title={msg.team.upcoming} note={msg.team.upcomingNote}
+          action={<a href={link.team(team.id, 'fixtures')} className={button}>{msg.team.fixtures}</a>}>
+          {matches ? <TeamFixtures matches={matches.upcoming.slice(0, 5)} empty={msg.team.noUpcoming} /> : loading}
         </Panel>
       </div>
       <Panel title={msg.team.squad} note={msg.team.squadNote}>
         <Squad players={squad} />
       </Panel>
+      </>}
     </div>
   )
 }
 
-export function TeamPage({ id, index }: { id: string; index: Index }) {
+export function TeamPage({ id, query, index }: { id: string; query: URLSearchParams; index: Index }) {
   const entry = index.byId.get(id)
   const known = entry?.type === 'team'
   const { leagues, error } = useLeagues(known ? [entry.league] : [])
@@ -155,5 +144,5 @@ export function TeamPage({ id, index }: { id: string; index: Index }) {
   const league = leagues.get(entry.league)
   const team = league?.teams.find((t) => t.id === id)
   if (!league || !team) return <Notice error={error}>{msg.site.loadingName(entry.name)}</Notice>
-  return <Profile key={id} team={team} league={league} />
+  return <Profile key={id} team={team} league={league} view={query.get('view') === 'fixtures' ? 'fixtures' : null} />
 }

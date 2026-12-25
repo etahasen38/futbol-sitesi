@@ -1,12 +1,13 @@
 import { compareRows, seasonRows } from '../compare'
 import type { League } from '../data'
-import { decimal, euroMillions, euroShort, integer, lower, power, ratio, signed } from '../format'
+import { decimal, euroMillions, euroShort, integer, lower, percentShort, power, ratio, shortDate, signed } from '../format'
 import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
+import type { Forecast, Match } from '../matchPredictor'
 import { mostAffected, type TeamSummary } from '../scenario'
 import type { playerRanks } from '../stats'
-import type { Player, Team } from '../types'
+import { LINES, type Player, type PositionalStrength, type Team } from '../types'
 import { Card, color, MARGIN, WIDTH, type CardFormat } from './canvas'
 
 const INNER = WIDTH - 2 * MARGIN
@@ -115,6 +116,98 @@ export function drawCompareCard({ format, players, teams, updated }: {
     x -= w + 64
   }
   card.chart(players.map((p, i) => ({ color: colors[i]!, points: history(p, 'market_value_eur') })), euroShort, MARGIN + 28, 1058 - shift, INNER - 56, 168)
+  return card.canvas
+}
+
+/** Gelecek maçın tahmini. Kadro verisi olmayan takım varsa hat kıyaslamasının yerini olası skorlar doldurur. */
+export function drawMatchCard({ format, match, forecast, strength, insights, competition, updated }: {
+  format: CardFormat; match: Match; forecast: Forecast; strength: { home: PositionalStrength; away: PositionalStrength } | null
+  insights: string[]; competition: string; updated: string
+}): HTMLCanvasElement {
+  const card = new Card(updated, format)
+  const soft = color('soft')
+  const square = format === 'square'
+  const colors = { home: color('first'), away: color('second') }
+  const half = INNER / 2 - 30
+  const center = WIDTH / 2
+  const pad = 28
+
+  card.text(`${msg.card.match(competition)}, ${shortDate(match.fixture.date)}`, MARGIN, 76, { size: 28, color: soft, max: INNER })
+  for (const side of ['home', 'away'] as const) {
+    const [x, align] = side === 'home' ? [MARGIN, 'left'] as const : [RIGHT, 'right'] as const
+    const team = match[side]
+    card.rect(side === 'home' ? MARGIN : RIGHT - half, 104, half, 6, colors[side], 3)
+    card.text(team.name, x, 168, { size: 54, weight: 700, align, max: half })
+    if (team.elo) card.text(`${msg.metric.power} ${power(team.elo)}`, x, 208, { size: 26, color: soft, align, max: half })
+  }
+
+  const top = square ? 250 : 280
+  const columns = [['home', MARGIN, 'left'], ['draw', center, 'center'], ['away', RIGHT, 'right']] as const
+  for (const [key, x, align] of columns) {
+    card.text(msg.match.sign[key], x, top + 20, { size: 30, weight: 700, align, color: soft })
+    card.text(percentShort(forecast[key]), x, top + 108, { size: key === 'draw' ? 64 : 92, weight: 700, align })
+  }
+  let left = MARGIN
+  for (const [key, fill] of [['home', colors.home], ['draw', color('soft')], ['away', colors.away]] as const) {
+    const w = INNER * forecast[key]
+    card.rect(left, top + 136, Math.max(2, w - 4), 30, fill, 6)
+    left += w
+  }
+
+  // Skor kutusu
+  let y = top + (square ? 192 : 210)
+  const scoreHeight = square ? 160 : 210
+  const best = forecast.scores[0]!
+  card.rect(MARGIN, y, INNER, scoreHeight, color('panel'), 16)
+  card.text(msg.card.likelyScore, MARGIN + pad, y + 46, { size: 26, color: soft })
+  const w = card.text(`${best.home} - ${best.away}`, MARGIN + pad, y + scoreHeight - (square ? 32 : 52), { size: square ? 76 : 96, weight: 700 })
+  card.text(percentShort(best.prob), MARGIN + pad + w + 20, y + scoreHeight - (square ? 32 : 52), { size: 32, color: soft })
+  const facts = [
+    [msg.match.expectedGoals, `${decimal(forecast.goals.home)} - ${decimal(forecast.goals.away)}`],
+    [msg.match.over, percentShort(forecast.over25)], [msg.match.both, percentShort(forecast.bothScore)],
+  ] as const
+  facts.forEach(([label, value], i) => {
+    const line = y + (square ? 48 : 62) + i * (square ? 42 : 54)
+    card.text(label, center + 40, line, { size: 28, color: soft })
+    card.text(value, RIGHT - pad, line, { size: 32, weight: 700, align: 'right' })
+  })
+  y += scoreHeight + 24
+
+  // Hat kıyaslaması
+  const end = card.height - 124
+  const notes = square ? [] : insights.slice(0, 2)
+  const height = end - y - notes.length * 48 - (notes.length ? 10 : 0)
+  card.rect(MARGIN, y, INNER, height, color('panel'), 16)
+  card.text(strength ? msg.card.lines : msg.match.scores, center, y + 44, { size: 26, color: soft, align: 'center' })
+  if (strength) {
+    const step = (height - 68) / LINES.length
+    LINES.forEach((line, i) => {
+      const middle = y + 60 + step * (i + 0.5)
+      const [a, b] = [Math.round(strength.home.lines[line] ?? 0), Math.round(strength.away.lines[line] ?? 0)]
+      const length = 270
+      card.text(msg.lines[line], center, middle + 9, { size: 26, align: 'center', max: 150 })
+      card.rect(center - 90 - length, middle - 9, length, 18, color('raised'), 9)
+      card.rect(center + 90, middle - 9, length, 18, color('raised'), 9)
+      card.rect(center - 90 - (length * a) / 100, middle - 9, (length * a) / 100, 18, colors.home, 9)
+      card.rect(center + 90, middle - 9, (length * b) / 100, 18, colors.away, 9)
+      card.text(String(a), MARGIN + pad, middle + 13, { size: 38, weight: a >= b ? 700 : 400, color: a >= b ? color('ink') : soft })
+      card.text(String(b), RIGHT - pad, middle + 13, { size: 38, weight: b >= a ? 700 : 400, color: b >= a ? color('ink') : soft, align: 'right' })
+    })
+  } else {
+    const step = (height - 68) / forecast.scores.length
+    forecast.scores.forEach((s, i) => {
+      const middle = y + 60 + step * (i + 0.5)
+      const length = INNER - 2 * pad - 260
+      card.text(`${s.home} - ${s.away}`, MARGIN + pad, middle + 11, { size: 34, weight: 700 })
+      card.rect(MARGIN + pad + 130, middle - 9, (length * s.prob) / best.prob, 18, color('accent'), 9)
+      card.text(percentShort(s.prob), RIGHT - pad, middle + 11, { size: 30, align: 'right' })
+    })
+  }
+  notes.forEach((text, i) => {
+    const line = end - (notes.length - 1 - i) * 48 - 8
+    card.rect(MARGIN, line - 24, 5, 32, color('accent'), 2)
+    card.text(text, MARGIN + 22, line, { size: 27, max: INNER - 22 })
+  })
   return card.canvas
 }
 
