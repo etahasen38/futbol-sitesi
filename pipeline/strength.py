@@ -24,11 +24,11 @@ def ranked(rows: list[tuple[float, int]]) -> list[tuple[int, float]]:
 
 
 def team_charts(model: PlayerModel, s: pd.DataFrame) -> dict[str, dict]:
-    """{takım: {emergency_elo, level, positions: {mevki: {slots, starters, reserves}}}}; `s`, bugünün snapshot'ıdır."""
+    """{takım: {emergency_elo, average_elo, level, positions: {mevki: {slots, starters, reserves}}}}; `s`, bugünün snapshot'ıdır."""
     p = model.players
-    starting, floor, bench = model.bench(s)
+    starting, elo, bench = model.bench(s)
+    floor = model.reserve_floor(s)
     seen = s["seen"].to_numpy()
-    elo = s["player_elo"]
     out = {}
     for team, g in p.groupby("team_id"):
         first = g.index[0]
@@ -48,7 +48,8 @@ def team_charts(model: PlayerModel, s: pd.DataFrame) -> dict[str, dict]:
                 return ranked([(e, p.at[i, "player_id"]) for e, i in rows])
             positions[position] = {"slots": slots, "starters": named(starters),
                                    "reserves": named(reserves)[:config.DEPTH_RESERVES]}
-        out[team] = {"emergency_elo": emergency, "level": round(float(model.team_level(s.at[first, "team_elo"])), 4),
+        out[team] = {"emergency_elo": emergency, "average_elo": round(float(s.at[first, "team_level"]), 1),
+                     "level": round(float(model.team_level(s.at[first, "team_elo"])), 4),
                      "positions": positions}
     return out
 

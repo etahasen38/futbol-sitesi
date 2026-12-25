@@ -179,6 +179,14 @@ def test_top_impact(players, teams):
     assert (players.loc[players["history"].str.len() == 1, "impact_elo"].abs() < 15).all()
 
 
+def test_impact_follows_playing_time(players):
+    minutes = players["minutes_season"] + players["minutes_uefa"]
+    most = minutes.groupby(players["team_id"]).transform("max")
+    rare, regular = (most > 900) & (minutes < 0.1 * most), (most > 900) & (minutes > 0.7 * most)
+    assert (players.loc[rare, "impact_elo"].abs() < 5).all()
+    assert (players.loc[regular, "impact_elo"] >= 0).mean() > 0.75
+
+
 def test_attack_and_defense_impact(players):
     p = players[players["impact_elo"] > 10]
     share = (p["attack_impact_elo"] / p["impact_elo"]).groupby(p["primary_position"]).mean()

@@ -25,7 +25,7 @@ STANDING_FIELDS = {"position": None, "team_id": "text", "played": None, "won": N
 TEAM_FIELDS = {"elo": 1, "elo_delta_7d": 1, "attack_rating": 3, "defense_rating": 3,
                "total_market_value_eur": None, "avg_age": 1, "squad_size": None}
 PLAYER_FIELDS = {"age": None, "minutes_season": None, "goals_season": None, "assists_season": None,
-                 "minutes_uefa": None, "player_elo": 1, "elo_delta_7d": 1, "impact_elo": 1, "attack_impact_elo": 1,
+                 "minutes_uefa": None, "player_elo": 1, "effective_elo": 1, "elo_delta_7d": 1, "impact_elo": 1, "attack_impact_elo": 1,
                  "defense_impact_elo": 1, "impact_weight": 4, "market_value_eur": None, "value_delta_7d": None}
 UEFA_FIELDS = {**{k: v for k, v in STANDING_FIELDS.items() if k not in ("title_prob", "top4_prob", "relegation_prob")},
                "top8_prob": 4, "playoff_prob": 4, "eliminated_prob": 4, "final_prob": 4, "title_prob": 4}
@@ -200,7 +200,7 @@ def meta_file(teams: pd.DataFrame, players: pd.DataFrame, matches: int, stamp: s
                         "team_count": len(t), "player_count": len(p), "avg_elo": round(float(t["elo"].mean()), 1),
                         "total_market_value_eur": int(p["market_value_eur"].sum())})
     leagues.sort(key=lambda x: -x["avg_elo"])
-    return {"schema_version": "3.2", "last_updated": stamp, "season": config.CURRENT_SEASON,
+    return {"schema_version": "3.3", "last_updated": stamp, "season": config.CURRENT_SEASON,
             "first_season": config.HISTORY_SEASONS[0], "leagues": leagues,
             "uefa_competitions": [{"id": c.code, "name": c.name, "k_factor": c.k_factor}
                                   for c in config.CUPS.values() if not c.qualifier],

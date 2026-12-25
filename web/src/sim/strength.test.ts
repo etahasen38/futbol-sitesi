@@ -12,7 +12,7 @@ const total = (c: { attack: number; defense: number }) => c.attack + c.defense
 /** Her mevkide bir asıl (1800) olan takım; yedekler parametreyle. */
 function chart(reserves: Partial<Record<Position, [string, number][]>> = {}, slots: Partial<Record<Position, number>> = {}): DepthChart {
   return {
-    emergency_elo: 1500, level: 1,
+    emergency_elo: 1500, average_elo: 1600, level: 1,
     positions: Object.fromEntries(POSITIONS.map((p) => [p, {
       slots: slots[p] ?? 1,
       starters: Array.from({ length: slots[p] ?? 1 }, (_, i) => ({ id: `${p}${i}`, elo: 1800 })),
@@ -21,9 +21,9 @@ function chart(reserves: Partial<Record<Position, [string, number][]>> = {}, slo
   }
 }
 function player(id: string, position: Position, elo: number, replacement: number, extra: Partial<SimPlayer> = {}): SimPlayer {
-  const impact = 45 * Math.tanh((0.2 * (elo - replacement)) / 45)
+  const impact = 45 * Math.tanh((0.2 * (0.5 * (elo - 1600) + 0.5 * Math.max(0, elo - replacement))) / 45)
   const attack = position === 'ST' ? 0.95 : 0.1
-  return { id, team_id: 'a', primary_position: position, secondary_positions: [], player_elo: elo, impact_weight: 0.2,
+  return { id, team_id: 'a', primary_position: position, secondary_positions: [], effective_elo: elo, impact_weight: 0.2,
     impact_elo: impact, attack_impact_elo: impact * attack, defense_impact_elo: impact * (1 - attack), ...extra }
 }
 
@@ -39,7 +39,7 @@ describe('changeSquad', () => {
     }
     const [strong, weak] = [drop(1780), drop(1550)]
     expect(weak.score).toBeGreaterThan(strong.score)
-    expect(weak.elo).toBeGreaterThan(strong.elo * 3)
+    expect(weak.elo).toBeGreaterThan(strong.elo * 1.5) // etkinin yarısı takım ortalamasına göredir
   })
   it('aynı mevkiden iki kişi çıkınca bir yedek yalnızca bir boşluğu doldurur', () => {
     const c = chart({ CB: [['y', 1700]] }, { CB: 2 })

@@ -234,7 +234,7 @@ def test_replacement_is_the_best_reserve_in_the_same_position():
     # 109 santrfor, 150 onun yedeği (maçların dörtte biri)
     model = make_model(rest=[(109, 150)])
     s = model.snapshot(model.today)
-    elo = pd.Series(s["player_elo"].to_numpy(), index=model.pid)
+    elo = pd.Series(model.effective_elo(s).to_numpy(), index=model.pid)
     replacement = pd.Series(model.replacement_elo(s).to_numpy(), index=model.pid)
     assert replacement[109] == pytest.approx(elo[150])
     assert replacement[111] < elo[150]                       # sol kanadın kendi yedeği yok: taban
@@ -245,14 +245,52 @@ def test_secondary_position_counts_at_85_percent():
     i, j = (list(model.pid).index(x) for x in (150, 111))
     model.players.at[i, "secondary"] = ("LW",)
     s = model.snapshot(model.today)
-    floor = s["level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
-    expected = floor[i] + 0.85 * (s.at[i, "player_elo"] - floor[i])
-    assert model.replacement_elo(s)[j] == pytest.approx(max(floor[j], expected))
+    floor = model.reserve_floor(s)
+    expected = floor[i] + 0.85 * (model.effective_elo(s)[i] - floor[i])
+    assert model.replacement_elo(s)[j] == pytest.approx(max(floor[j] - config.NO_BACKUP_PENALTY, expected))
 
 
 def test_better_reserve_lowers_impact():
     weak, strong = built(rest=[(109, 150)]), built(rest=[(109, 150)], scorers=(150,))
     assert strong.at[109, "impact_elo"] < weak.at[109, "impact_elo"]
+
+
+def with_paper_star(player=150, elo=300.0):
+    """109'un yedeği 150 neredeyse hiç oynamaz ama kâğıt üstünde ondan çok güçlüdür."""
+    model = make_model(rest=[(109, 150)])
+    rows = model.rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]]
+    keep = (rows["player_id"] != 150) | (rows["event_id"] == 32)
+    model = make_model(lineups=rows[keep].assign(minutes=rows["minutes"].where(rows["player_id"] != 150, 10)))
+    s = model.snapshot(model.today)
+    s.loc[list(model.pid).index(player), "player_elo"] += elo
+    return model, s
+
+
+def test_unused_reserve_does_not_hurt_the_starter():
+    model, s = with_paper_star()
+    out = model.impact(s).set_index(pd.Index(model.pid))
+    assert abs(out.at[150, "impact_elo"]) < 1.5                              # oynamayan sıfıra yakın
+    assert out.at[150, "effective_elo"] < s["player_elo"][list(model.pid).index(150)] - 150
+    assert out.at[109, "impact_elo"] > 0
+    plain = model.impact(model.snapshot(model.today)).set_index(pd.Index(model.pid))
+    assert out.at[109, "impact_elo"] >= plain.at[109, "impact_elo"] - 6
+
+
+def test_regular_starter_above_the_team_is_never_negative():
+    model = make_model(rest=[(109, 150)], scorers=(150,))
+    s = model.snapshot(model.today)
+    s.loc[list(model.pid).index(150), "player_elo"] += 500                   # yedek gerçekten çok daha güçlü olsa bile
+    out = model.impact(s)
+    above = out["effective_elo"] >= s["team_level"]
+    assert above.any() and (out.loc[above, "impact_elo"] >= 0).all()
+
+
+def test_usage_is_the_share_of_team_minutes():
+    model = make_model(rest=[(109, 150)])
+    share = pd.Series(model.usage(), index=model.pid)
+    assert share[101] == pytest.approx(1) and share[150] < 0.4 < share[109] < 1
+    unused = make_model(extra_squad=((150, "FWD"),))
+    assert pd.Series(unused.usage(), index=unused.pid)[150] < 0.15
 
 
 def test_impact_is_split_by_position():

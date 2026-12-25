@@ -96,6 +96,8 @@ export interface DepthEntry {
 export interface DepthChart {
   /** Mevkide yedek kalmayınca oynayacak kişinin Elo'su */
   emergency_elo: number
+  /** Takımın ortalama oyuncu seviyesi */
+  average_elo: number
   /** Aynı Elo farkının takımda ne kadar iş gördüğü */
   level: number
   positions: Record<Position, { slots: number; starters: DepthEntry[]; reserves: DepthEntry[] }>
@@ -164,6 +166,8 @@ export interface Player {
   assists_season: number
   minutes_uefa: number
   player_elo: number
+  /** Etki ve mevki gücü hesabında: az oynayanda yedek seviyesine çekilir */
+  effective_elo: number
   elo_delta_7d: number | null
   impact_elo: number
   attack_impact_elo: number

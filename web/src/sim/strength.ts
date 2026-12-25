@@ -9,6 +9,7 @@ const SCORE_ELO = 1560
 const SCORE_STEP = 8
 const SECONDARY_WEIGHT = 0.85
 const RESERVE_SHARE = 0.2
+const TEAM_PART = 0.5
 const IMPACT_MIN = -15
 const IMPACT_MAX = 45
 const ATTACK_SPLIT: Record<Position, number> = {
@@ -16,7 +17,7 @@ const ATTACK_SPLIT: Record<Position, number> = {
 }
 
 /** Oyuncunun simülasyonda kullanılan alanları */
-export type SimPlayer = Pick<Player, 'id' | 'team_id' | 'primary_position' | 'secondary_positions' | 'player_elo'
+export type SimPlayer = Pick<Player, 'id' | 'team_id' | 'primary_position' | 'secondary_positions' | 'effective_elo'
   | 'impact_elo' | 'attack_impact_elo' | 'defense_impact_elo' | 'impact_weight'>
 
 /** Kadro değişikliğinin takıma etkisi, Elo olarak. Eksi: takım zayıflar. */
@@ -93,7 +94,8 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
     const usual = elo(chart.positions[position].reserves.find((r) => r.id !== p.id))
     const entry = next(position)
     const now = elo(entry)
-    const loss = (replacement: number) => softLimit(p.impact_weight * chart.level * (p.player_elo - replacement))
+    const loss = (replacement: number) => softLimit(p.impact_weight * chart.level
+      * (TEAM_PART * (p.effective_elo - chart.average_elo) + (1 - TEAM_PART) * Math.max(0, p.effective_elo - replacement)))
     change.attack -= p.attack_impact_elo
     change.defense -= p.defense_impact_elo
     add(position, loss(usual) - loss(now))
@@ -120,24 +122,24 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
     c.starters = left
   }
 
-  for (const p of [...incoming].sort((a, b) => b.player_elo - a.player_elo || a.id.localeCompare(b.id))) {
+  for (const p of [...incoming].sort((a, b) => b.effective_elo - a.effective_elo || a.id.localeCompare(b.id))) {
     const c = after.positions[p.primary_position]
     c.starters.sort(byElo)
     const full = c.starters.length >= Math.max(c.slots, 1)
     const weakest = full ? c.starters.at(-1)! : null
     const displaced = Math.max(chart.emergency_elo, weakest?.elo ?? 0)
     const power = p.impact_weight * chart.level
-    if (p.player_elo > displaced) {
-      add(p.primary_position, softLimit(power * (p.player_elo - displaced)))
-      c.starters = [...c.starters.filter((s) => s !== weakest), { id: p.id, elo: p.player_elo }]
+    if (p.effective_elo > displaced) {
+      add(p.primary_position, softLimit(power * (p.effective_elo - displaced)))
+      c.starters = [...c.starters.filter((s) => s !== weakest), { id: p.id, elo: p.effective_elo }]
       if (weakest && !used.delete(weakest.id)) c.reserves.push(weakest)
     } else {
       const reserve = Math.max(chart.emergency_elo, next(p.primary_position)?.elo ?? 0)
-      add(p.primary_position, softLimit(RESERVE_SHARE * power * Math.max(0, p.player_elo - reserve)))
-      c.reserves.push({ id: p.id, elo: p.player_elo })
+      add(p.primary_position, softLimit(RESERVE_SHARE * power * Math.max(0, p.effective_elo - reserve)))
+      c.reserves.push({ id: p.id, elo: p.effective_elo })
       const floor = chart.emergency_elo
       for (const other of p.secondary_positions) {
-        after.positions[other].reserves.push({ id: p.id, elo: floor + SECONDARY_WEIGHT * (p.player_elo - floor) })
+        after.positions[other].reserves.push({ id: p.id, elo: floor + SECONDARY_WEIGHT * (p.effective_elo - floor) })
       }
     }
     c.reserves.sort(byElo)

@@ -44,7 +44,7 @@ it('maç olasılıkları bire tamamlanır, eşit takımlarda simetriktir', () =>
 
 describe('squadChanges', () => {
   const p: SimPlayer = {
-    id: 'p', team_id: 'a', primary_position: 'AM', secondary_positions: [], player_elo: 1700,
+    id: 'p', team_id: 'a', primary_position: 'AM', secondary_positions: [], effective_elo: 1700,
     impact_elo: 25, attack_impact_elo: 20, defense_impact_elo: 5, impact_weight: 0.3,
   }
   // Derinlik tablosu verilmeyen takımlarda etkiler düz toplanır.

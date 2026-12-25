@@ -197,7 +197,7 @@ class PlayerModel:
         count = usual.groupby(["team_id", "position"]).size() / usual.groupby("team_id")["event_id"].nunique()
         self.slots = {k: max(1, round(v)) for k, v in count.items()}
         self._tail: pd.DataFrame | None = None
-        self._targets = self._path = None
+        self._targets = self._path = self._usage = None
 
         played = r.drop_duplicates(["team_id", "event_id"]).sort_values(["day", "event_id"])
         self.team_games = {self.team_code[t]: list(zip(g["day"], g["event_id"], g["season"])) for t, g in played.groupby("team_id")}
@@ -416,36 +416,76 @@ class PlayerModel:
 
     # --- Mevki bazlı yedek ve impact_elo ---
 
+    def usage(self) -> np.ndarray:
+        """Bu sezon takımının lig ve UEFA dakikalarının ne kadarında sahadaydı (0-1).
+
+        Sezon içinde gelenin payı eski kulübündeki son maçından sonra sayılır. Sezon başındaki birkaç maç payı
+        sıçratmasın diye geçen sezon aynı takımdaki payı (yoksa RESERVE_SHARE) USAGE_PRIOR_MATCHES maç gibi katılır."""
+        if self._usage is None:
+            played: dict[tuple[int, int], list[tuple[int, int, float]]] = {}
+            for pid, season, team, day, minutes in zip(*(self.rows[c] for c in ("player_id", "season", "team_id", "day", "minutes"))):
+                played.setdefault((pid, season), []).append((self.team_code[team], day, minutes))
+            days = {}
+            for team, games in self.team_games.items():
+                for day, _, season in games:
+                    days.setdefault((team, season), []).append(day)
+
+            def counts(pid, team, season):
+                """(oynadığı maç karşılığı, takımın maçı)"""
+                rows = played.get((pid, season), ())
+                joined = max((d for t, d, _ in rows if t != team), default=-1)
+                return (sum(m for t, d, m in rows if t == team and d > joined) / 90,
+                        sum(d > joined for d in days.get((team, season), ())))
+
+            out = []
+            for pid, team in zip(self.pid, self.current_team):
+                before, games = counts(pid, team, config.CURRENT_SEASON - 1)
+                prior = before / games if before else config.RESERVE_SHARE
+                now, games = counts(pid, team, config.CURRENT_SEASON)
+                out.append((now + prior * config.USAGE_PRIOR_MATCHES) / (games + config.USAGE_PRIOR_MATCHES))
+            self._usage = np.clip(out, 0, 1)
+        return self._usage
+
+    def effective_elo(self, s: pd.DataFrame) -> pd.Series:
+        """Etki ve mevki gücünde kullanılan Elo. Düzenli oynayanda player_elo'dur; az oynayanınki, süre payı
+        USAGE_FULL_SHARE'in altında kaldığı oranda takımın sıradan yedeğinin seviyesine çekilir."""
+        floor = self.reserve_floor(s)
+        return floor + np.minimum(self.usage() / config.USAGE_FULL_SHARE, 1) * (s["player_elo"] - floor)
+
+    @staticmethod
+    def reserve_floor(s: pd.DataFrame) -> pd.Series:
+        """Takımın sıradan yedeğinin seviyesi."""
+        return s["team_level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
+
     def replacement_elo(self, s: pd.DataFrame) -> pd.Series:
-        """Oyuncu olmasa yerine geçecek en iyi yedeğin Elo'su.
+        """Oyuncu olmasa yerine geçecek en iyi yedeğin (effective) Elo'su.
 
         Takım o mevkide n kişi oynatıyorsa en çok süre alan n oyuncu asıldır; yedek, takımın hiçbir
         mevkisinde asıl olmayanlardan seçilir (başka mevkinin aslı oraya kayarsa kendi yeri boş kalır).
         Yan mevkisi uyan yedeğin tabanın (takımın sıradan yedeğinin seviyesi) üstündeki farkı 0.85 ile
         sayılır. Uygun yedek yoksa yerine tabandan NO_BACKUP_PENALTY kadar zayıf biri oynar.
         """
-        floor, bench = self.bench(s)[1:]
-        out = floor - config.NO_BACKUP_PENALTY
+        bench = self.bench(s)[2]
+        out = self.reserve_floor(s) - config.NO_BACKUP_PENALTY
         for i, key in zip(out.index, zip(self.players["team_id"], self.players["primary"])):
             out[i] = max([out[i], *(elo for elo, j in bench.get(key, ()) if j != i)])
         return out
 
     def bench(self, s: pd.DataFrame) -> tuple[pd.Series, pd.Series, dict[tuple[str, str], list[tuple[float, int]]]]:
-        """(asıl mı, yedek tabanı, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
-        p = self.players
-        floor = s["team_level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
-        order = s["share"].groupby([p["team_id"], p["primary"]]).rank(method="first", ascending=False)
+        """(asıl mı, effective Elo, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
+        p, floor, elo = self.players, self.reserve_floor(s), self.effective_elo(s)
+        order = pd.Series(self.usage(), index=p.index).groupby([p["team_id"], p["primary"]]).rank(method="first", ascending=False)
         slots = np.array([self.slots.get(k, 1) for k in zip(p["team_id"], p["primary"])])
         reserve = (order > slots) & s["seen"]
 
         bench: dict[tuple[str, str], list[tuple[float, int]]] = {}
         for i in p.index[reserve]:
-            elo, team = s.at[i, "player_elo"], p.at[i, "team_id"]
-            bench.setdefault((team, p.at[i, "primary"]), []).append((elo, i))
+            team = p.at[i, "team_id"]
+            bench.setdefault((team, p.at[i, "primary"]), []).append((elo[i], i))
             for position in p.at[i, "secondary"]:
-                part = floor[i] + config.SECONDARY_BACKUP_WEIGHT * (elo - floor[i])
+                part = floor[i] + config.SECONDARY_BACKUP_WEIGHT * (elo[i] - floor[i])
                 bench.setdefault((team, position), []).append((part, i))
-        return (order <= slots) & s["seen"], floor, bench
+        return (order <= slots) & s["seen"], elo, bench
 
     @staticmethod
     def team_level(team_elo):
@@ -453,13 +493,17 @@ class PlayerModel:
         return np.exp((team_elo - config.ANCHOR_ELO) / config.IMPACT_LEVEL_SCALE).clip(*config.IMPACT_LEVEL_RANGE)
 
     def impact(self, s: pd.DataFrame) -> pd.DataFrame:
-        replacement = self.replacement_elo(s)
+        """Süre payı * katkı. Katkının yarısı takım ortalamasına, yarısı yedeğe göredir; yedek yalnızca oyuncudan zayıf
+        olduğu kadar sayılır, bu yüzden kâğıt üstünde güçlü bir yedek kimsenin puanını eksiye çekmez."""
+        elo, replacement = self.effective_elo(s), self.replacement_elo(s)
         shrink = s["minutes"] / (s["minutes"] + config.IMPACT_PRIOR_MINUTES)
-        weight = s["share"] * shrink * config.IMPACT_WEIGHT
-        impact = soft_limit(weight * self.team_level(s["team_elo"]) * (s["player_elo"] - replacement),
-                            config.IMPACT_MIN, config.IMPACT_MAX).round(1)
-        attack = (impact * self.players["primary"].map(config.ATTACK_SPLIT)).round(1)
-        return pd.DataFrame({"replacement_elo": replacement, "impact_weight": weight, "impact_elo": impact,
+        weight = self.usage() * shrink * config.IMPACT_WEIGHT
+        gain = (config.IMPACT_TEAM_PART * (elo - s["team_level"])
+                + (1 - config.IMPACT_TEAM_PART) * (elo - replacement).clip(lower=0))
+        impact = soft_limit(weight * self.team_level(s["team_elo"]) * gain,
+                            config.IMPACT_MIN, config.IMPACT_MAX).round(1) + 0.0  # -0.0 yazılmasın
+        attack = (impact * self.players["primary"].map(config.ATTACK_SPLIT)).round(1) + 0.0
+        return pd.DataFrame({"effective_elo": elo, "minutes_share": self.usage(), "replacement_elo": replacement, "impact_weight": weight, "impact_elo": impact,
                              "attack_impact_elo": attack, "defense_impact_elo": (impact - attack).round(1)})
 
     # --- Sonuç tablosu ---

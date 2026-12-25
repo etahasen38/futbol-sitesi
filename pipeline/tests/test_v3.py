@@ -55,6 +55,7 @@ def test_team_charts_follow_the_lineups():
     assert c["positions"]["CB"]["slots"] == len(c["positions"]["CB"]["starters"]) == 2
     assert c["positions"]["LW"]["reserves"] == []
     floor = s["level"].iat[0] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
+    assert c["average_elo"] == pytest.approx(s["team_level"].iat[0], abs=0.06)
     assert c["emergency_elo"] == pytest.approx(floor - config.NO_BACKUP_PENALTY, abs=0.06)
 
 

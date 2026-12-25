@@ -263,7 +263,13 @@ MISSED_LOSS_CAP = 40.0
 TRANSFER_K = 10.0
 
 # --- impact_elo ---
-# impact = süre payı * (player_elo - yedeğin Elo'su) * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT, sonra sınır
+# impact = süre payı * katkı * dakika/(dakika + 600) * seviye * IMPACT_WEIGHT, sonra sınır
+# katkı  = IMPACT_TEAM_PART * (Elo - takım seviyesi) + kalanı * max(0, Elo - yedeğin Elo'su)
+# Süre payı bu sezon takımının dakikalarındaki paydır. Elo'lar "effective"tir: payı USAGE_FULL_SHARE'in altında olanınki
+# sıradan yedeğin seviyesine çekilir; oynamayan oyuncunun eski kulübünden gelen Elo'su kimsenin yedeği sayılmaz.
+IMPACT_TEAM_PART = 0.5
+USAGE_FULL_SHARE = 0.5
+USAGE_PRIOR_MATCHES = 3
 SECONDARY_BACKUP_WEIGHT = 0.85   # yan mevkisi uyan yedeğin, yedek tabanının üstündeki Elo'su bu oranda sayılır
 NO_BACKUP_PENALTY = 15.0         # mevkide yedek yoksa (ya da daha kötüyse) yerine sıradan yedekten bu kadar zayıf biri oynar
 IMPACT_PRIOR_MINUTES = 600

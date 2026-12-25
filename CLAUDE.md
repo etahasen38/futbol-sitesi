@@ -84,6 +84,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
 
+**Etki Puanı.** `impact_elo` = bu sezonki süre payı × katkı; katkının yarısı takım ortalamasına, yarısı yedeğe göredir ve güçlü görünen yedek puanı eksiye çekmez. Etki, mevki gücü ve What-If `player_elo` yerine `effective_elo` kullanır: az oynayanın Elo'su yedek seviyesine çekilir. `player_elo` ve piyasa değeri bundan etkilenmez.
+
 **Maç tahminleri.** Dosyada tutulmaz, `matchPredictor.ts` hesaplar. Gelecek lig maçı sezon simülasyonuyla aynı beklenen gol formülünü kullanır; oynanmış maçın öncesi yalnızca o günkü Elo'lardan gelir. Hat skorları ihtimallere eklenmez: 1.072 lig maçında denendi, katsayısı −0,0017 ± 0,0013 çıktı ve tahmini iyileştirmedi. Zorluk etiketi ekranda yazan kazanma yüzdesine göredir (%65, 50, 35, 20). İhtimaller 90 dakika içindir; uzatmaya giden maçın skoruyla karşılaştırılmaz. Sayfada ihtimallerin tahmin olduğu ve bahis tavsiyesi olmadığı yazılı kalır.
 
 **Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.

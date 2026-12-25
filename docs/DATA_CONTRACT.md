@@ -1,6 +1,6 @@
 # Veri Kontratı
 
-Sürüm: 3.2
+Sürüm: 3.3
 
 `pipeline/` bu dosyaları üretir, `web/` yalnızca okur. İkisi arasındaki tek arayüz bu belgedir. Şema değişecekse önce bu belge güncellenir.
 
@@ -52,7 +52,7 @@ Sürüm: 3.2
   "additionalProperties": false,
   "required": ["schema_version", "last_updated", "season", "first_season", "leagues", "uefa_competitions", "total_teams", "total_players", "total_matches"],
   "properties": {
-    "schema_version": {"const": "3.2"},
+    "schema_version": {"const": "3.3"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
     "first_season": {"type": "integer"},
@@ -566,7 +566,7 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. `Δh` takım�
 
 - **Tek oyuncu çıkınca** değişim, eksi `attack_impact_elo` ve `defense_impact_elo`'dur.
 - **Aynı mevkiden birkaç oyuncu çıkınca** her asıl oyuncunun yerini sıradaki yedek alır; bir yedek yalnızca bir boşluğu doldurur, yedek kalmayınca `emergency_elo` kullanılır. Bu yüzden etkilerin toplamından fazlası kaybedilir.
-- **Gelen oyuncunun** katkısı, yeni takımında yerini aldığı oyuncuya göre hesaplanır: `impact_weight` × `level` × (Elo farkı). İlk 11'e giremiyorsa yalnızca yedeği iyileştirdiği kadar (bunun %20'si) sayılır.
+- **Gelen oyuncunun** katkısı, yeni takımında yerini aldığı oyuncuya göre hesaplanır: `impact_weight` × `level` × (`effective_elo` farkı). İlk 11'e giremiyorsa yalnızca yedeği iyileştirdiği kadar (bunun %20'si) sayılır.
 
 **positional_strength**: 10 mevkinin ve 4 hattın 0-100 skoru.
 
@@ -578,7 +578,7 @@ hat    = hattaki mevkilerin `slots` ağırlıklı ortalaması; DEF = CB, LB, RB 
 
 Ölçek bütün mevkilerde ve liglerde aynıdır: 50, on ligin ortalama ilk 11 oyuncusudur. `starters` ve `depth`, ilk 11'in ve sıradaki yedeğin aynı ölçekteki skorudur. `slots`, takımın bu sezon o mevkide genelde kaç kişi oynattığıdır; 0 ise takım o mevkiyi kullanmıyordur, skor yine de oraya en uygun oyuncularla hesaplanır ama hatta katılmaz.
 
-**depth_chart**: bu skorların ve What-If'in girdisi. `starters` ve `reserves` oyuncuların o mevkideki Elo'larıdır, en iyisi başta (en çok 6 yedek; bu sezon ve geçen sezon hiç oynamamış oyuncu yedek sayılmaz). `level`, aynı Elo farkının güçlü takımda daha çok iş görmesini sağlayan çarpandır.
+**depth_chart**: bu skorların ve What-If'in girdisi. `starters` ve `reserves` oyuncuların o mevkideki `effective_elo`'larıdır, en iyisi başta (en çok 6 yedek; bu sezon ve geçen sezon hiç oynamamış oyuncu yedek sayılmaz). `level`, aynı Elo farkının güçlü takımda daha çok iş görmesini sağlayan çarpandır.
 
 **fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur. `home_elo` ve `away_elo` iki takımın maç öncesi Elo'su, `elo_change` maçın ev sahibine getirdiği değişimdir (deplasmanınki eksisi). Oynanmamış ve hükmen maçta üçü de `null` olur.
 
@@ -596,7 +596,8 @@ Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 | `is_external_uefa` | Oyuncu ilk kez on ligin dışındaki bir takımın UEFA maçında göründü, sonra kapsamdaki bir takıma geldi. İlk 3 maçında Elo'su sönümlenir (1. maçta farkın %25'i, 2.'de %50'si, 3.'de %75'i sayılır). Bu sezon lig ve UEFA'da toplam 270 dakikaya ulaşmadan `uefa_rankings.json`'a ve haftanın kazananları/kaybedenleri listesine girmez |
 | `minutes_season`, `goals_season`, `assists_season` | Bu sezon ligde |
 | `minutes_uefa` | Bu sezon UEFA maçlarında, elemeler dahil |
-| `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Kıyas, aynı mevkideki en iyi yedekledir (aşağıda) |
+| `impact_elo` | Oyuncu çıkınca takımın kaybedeceği Elo. Takım ortalamasına ve aynı mevkideki en iyi yedeğe göre hesaplanır, süre payıyla çarpılır (aşağıda) |
+| `effective_elo` | Yalnızca etki ve mevki gücünde kullanılan Elo. Bu sezon takımının dakikalarının en az yarısında oynayanda `player_elo`'ya eşittir; daha az oynayanda, payı azaldıkça takımın sıradan yedeğinin seviyesine çekilir |
 | `attack_impact_elo`, `defense_impact_elo` | `impact_elo`'nun mevkiye göre bölünmüş hali; toplamları `impact_elo`'dur |
 | `impact_weight` | Süre payı × dakika/(dakika + 600) × 0.5. What-If, kadro değişince etkiyi bununla yeniden hesaplar |
 | `season_stats` | Bu sezonun lig ve UEFA maçları birlikte (elemeler dahil). `ga` = gol + asist; `*_per_90` ve `avg_minutes` hiç oynamayanda `null`. `clean_sheets` yalnızca `GK`, `CB`, `LB`, `RB` için doludur: takımının gol yemediği ve oyuncunun en az 60 dakika oynadığı maçlar. `by_competition` aynı sayıları `league` ve `uefa` olarak ayırır; `international` bu sezonun (1 Ağustos'tan sonraki) milli maçlarıdır ve toplamlara girmez |
@@ -604,7 +605,11 @@ Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 | `history` | Ay sonu ve bugünkü `elo` ile `market_value_eur`. Hiç oynamamış oyuncuda yalnızca bugün vardır |
 | `recent_matches` | Bu sezon oynadığı son 6 maç, milli maçlar dahil, en yenisi başta. Milli maçta `competition` `INT-WC`, `INT-CONT`, `INT-Q` ya da `INT-F`, `opponent_elo` ise `null` olur (milli Elo ayrı bir ölçektir). `elo_delta` ve `value_delta` o gün sonu ile bir önceki günün farkıdır; ilk maçında `null`. `value_delta` ilk değerleme döneminde de `null` olur |
 
-`impact_elo` = süre payı × (`player_elo` − yedeğin Elo'su) × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır. Yedek, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir. Yedeğin yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Uygun yedek yoksa ya da daha kötüyse yerine sıradan yedekten 15 Elo zayıf biri oynar (`emergency_elo`). Değer eksi olabilir: yedeği o an daha formdadır.
+`impact_elo` = süre payı × katkı × dakika/(dakika + 600) × takım seviyesi × 0.5, [-15, +45] aralığında yumuşakça sınırlanır.
+
+- **Süre payı:** bu sezon takımının lig ve UEFA dakikalarının ne kadarında sahadaydı. Sezon içinde gelenin payı gelişinden sonra sayılır; geçen sezonki payı 3 maç gibi katılır.
+- **Katkı** = 0.5 × (`effective_elo` − takım seviyesi (`average_elo`)) + 0.5 × max(0, `effective_elo` − yedeğin `effective_elo`'su). Yedeğin oyuncudan güçlü görünmesi puanı eksiye çekmez; puan ancak oyuncu takım ortalamasının altındaysa eksi olur.
+- **Yedek**, takımın hiçbir mevkisinde asıl olmayan oyuncular arasından seçilir; asıllar bu sezonki süre payına göre belirlenir. Yalnızca yan mevkisi uyuyorsa, sıradan yedek seviyesinin üstündeki Elo'su %85 sayılır. Uygun yedek yoksa ya da daha kötüyse yerine sıradan yedekten 15 Elo zayıf biri oynar (`emergency_elo`).
 
 Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı; sıkıştırmadan sonra yaş çarpanıyla çarpılır. `market_value_eur` bu hedefi yavaşça izler.
 
@@ -675,9 +680,10 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
     "depth_chart": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["emergency_elo", "level", "positions"],
+      "required": ["emergency_elo", "average_elo", "level", "positions"],
       "properties": {
         "emergency_elo": {"type": "number", "exclusiveMinimum": 0},
+        "average_elo": {"type": "number", "exclusiveMinimum": 0},
         "level": {"type": "number", "exclusiveMinimum": 0},
         "positions": {
           "type": "object",
@@ -836,6 +842,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "assists_season",
           "minutes_uefa",
           "player_elo",
+          "effective_elo",
           "elo_delta_7d",
           "impact_elo",
           "attack_impact_elo",
@@ -862,6 +869,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "assists_season": {"type": "integer", "minimum": 0},
           "minutes_uefa": {"type": "integer", "minimum": 0},
           "player_elo": {"type": "number", "exclusiveMinimum": 0},
+          "effective_elo": {"type": "number", "exclusiveMinimum": 0},
           "elo_delta_7d": {"type": ["number", "null"]},
           "impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
           "attack_impact_elo": {"type": "number", "minimum": -15, "maximum": 45},
