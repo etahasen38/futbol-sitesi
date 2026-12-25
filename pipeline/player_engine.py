@@ -99,10 +99,13 @@ class PlayerModel:
         games = self.run.games.set_index("event_id")
         rows = lineups[lineups["event_id"].isin(games.index)].join(
             games[["season", "competition", "date", "home_team_id", "away_team_id", "home_goals", "away_goals",
-                   "home_elo", "away_elo"]], on="event_id")
+                   "home_elo", "away_elo", "neutral"]], on="event_id")
         home = (rows["team_id"] == rows["home_team_id"]).to_numpy()
         rows["opponent"] = np.where(home, rows["away_team_id"], rows["home_team_id"])
         rows["opponent_elo"] = np.where(home, rows["away_elo"], rows["home_elo"])
+        # Takımın maç öncesi Elo üstünlüğü (saha avantajıyla) ve sonucu: 1 galibiyet, 0,5 beraberlik, 0 mağlubiyet
+        rows["edge"] = np.where(home, 1, -1) * (rows["home_elo"] - rows["away_elo"] + np.where(rows["neutral"], 0, config.HOME_ADVANTAGE))
+        rows["result"] = (np.where(home, 1, -1) * np.sign((rows["home_goals"] - rows["away_goals"]).astype(float)) + 1) / 2
         rows["conceded"] = np.where(home, rows["away_goals"], rows["home_goals"]).astype(float)
         rows["day"] = day_number(rows["date"])
         for column in ("red_cards", "own_goals", "yellow_cards"):
@@ -232,8 +235,9 @@ class PlayerModel:
 
         Kulüp değiştirenin eski kulübündeki son maçı ile yenisindeki ilk maçı arasında ne zaman ayrıldığı bilinmez;
         bu aradaki maçlar kaçırılmış sayılmaz."""
-        role_decay, form_decay, transfer_decay = (0.5 ** (1 / n) for n in (
-            config.FORM_HALF_LIFE_MATCHES, config.FORM_HALF_LIFE_MATCHES, config.TRANSFER_HALF_LIFE_MATCHES))
+        role_decay, form_decay = (0.5 ** (1 / n) for n in (
+            config.FORM_HALF_LIFE_MATCHES, config.FORM_HALF_LIFE_MATCHES))
+        league_code = [self.last_league[name] for name in self.team_code]
         club = {pid: g for pid, g in self.rows.groupby("player_id")}
         abroad = {pid: g for pid, g in self.international.groupby("player_id")}
         keys, states, missed_days, missed_players = [], [], [], []
@@ -241,10 +245,10 @@ class PlayerModel:
             g = club.get(pid)
             if g is None:
                 continue
-            events: list[tuple] = []  # (gün, tür, takım, sezon, dakika, katkı, beklenen gol, yenen gol, ağırlık)
+            events: list[tuple] = []  # (gün, tür, takım, sezon, dakika, katkı, beklenen gol, yenen gol, ağırlık, üstünlük, sonuç)
             team = g["team_id"].map(self.team_code).to_numpy()
             contribution = (g["goals"] + config.ASSIST_WEIGHT * g["assists"]).to_numpy(float)
-            events += zip(g["day"], repeat("play"), team, g["season"], g["minutes"], contribution, g["expected_conceded"], g["conceded"], repeat(1.0))
+            events += zip(g["day"], repeat("play"), team, g["season"], g["minutes"], contribution, g["expected_conceded"], g["conceded"], repeat(1.0), g["edge"], g["result"])
             on = set(g["event_id"])
             starts = np.flatnonzero(np.r_[True, team[1:] != team[:-1]])
             ends = np.r_[starts[1:] - 1, len(team) - 1]
@@ -255,18 +259,18 @@ class PlayerModel:
             elif g["season"].iat[-1] < config.CURRENT_SEASON:  # yaz arasında geldi, yeni kulübünde henüz oynamadı
                 opening = next((d for d, _, s in self.team_games.get(home, ()) if s == config.CURRENT_SEASON), self.today + 1)
                 spans.append((home, opening, self.today))
-            events += [(d, "miss", t, s, 0, 0.0, 0.0, 0.0, 1.0) for t, a, b in spans for d, e, s in self.team_games.get(t, ())
+            events += [(d, "miss", t, s, 0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0) for t, a, b in spans for d, e, s in self.team_games.get(t, ())
                        if a <= d <= b and e not in on]
             if (n := abroad.get(pid)) is not None:
                 gained = (n["goals"] + config.ASSIST_WEIGHT * n["assists"]) * n["credit"]
-                events += zip(n["day"], repeat("abroad"), repeat(-1), n["season"], n["minutes"], gained, n["expected_conceded"], n["conceded"], n["weight"])
+                events += zip(n["day"], repeat("abroad"), repeat(-1), n["season"], n["minutes"], gained, n["expected_conceded"], n["conceded"], n["weight"], repeat(0.0), repeat(0.0))
             events.sort(key=lambda x: x[0])
 
             role, matches = config.RESERVE_SHARE, float(config.ROLE_PRIOR_MATCHES)
             left = 0  # eski kulübündeki son maçının günü
-            at, before, old, carry, apps, missed, series, season, lost = -1, -1, 0.0, 0.0, 0, 0, 0.0, None, 0.0
+            at, before, brought, carry, apps, missed, series, season, lost = -1, -1, 0.0, 0.0, 0, 0, 0.0, None, 0.0
             minutes = scored = expected = conceded = 0.0
-            for d, kind, t, s, m, c, x, k, w in events:
+            for d, kind, t, s, m, c, x, k, w, edge, result in events:
                 if kind == "miss":
                     if s != season:
                         season, lost = s, 0.0
@@ -284,11 +288,15 @@ class PlayerModel:
                 if kind == "play":
                     if s != season:
                         season, lost = s, 0.0
-                    if at not in (-1, t):  # yeni kulüp: eski seviyesinden başlar; az oynayan o seviyeyi kanıtlamamıştır
-                        before, old = at, min(role / config.TRANSFER_PROVEN_SHARE, 1.0)
-                        carry = old * max(0.0, carry + float(self._team_level(at, left) - self._team_level(t, d - 1)))
-                        old *= carry > 0
-                    carry, old = carry * transfer_decay, old * transfer_decay
+                    if at not in (-1, t):  # yeni kulüp: Elo'su olduğu gibi gelir, güçlü takıma geçen yeni seviyeden başlar
+                        kept_share = carry / brought if brought else 0.0
+                        carry = max(0.0, carry + float(self._team_level(at, left) - self._team_level(t, d - 1)))
+                        if not (kept_share and league_code[at] == league_code[t]):
+                            before, kept_share = at, 1.0
+                        brought = carry / kept_share
+                    if carry:  # getirdiği fazlalık yalnızca maç sonuçlarıyla, rakibin gücüne göre güncellenir
+                        expected_result = 1 / (1 + 10 ** (-(edge + carry) / 400))
+                        carry = max(0.0, carry + config.TRANSFER_K * min(m / 90, 1.0) * (result - expected_result))
                     # Boş geçen en çok iki maç da ortalamaya girer; rotasyon oyuncusunun payı böylece şişmez. Ama her zamanki
                     # kadar süre alanın payı düşmez: sakatlıktan dönen, kaçırdığı ilk iki maçın cezasını sonradan ödemez.
                     weight = 1 + min(missed, config.MISSED_FREE)
@@ -299,7 +307,8 @@ class PlayerModel:
                     at, left, apps, missed, series = t, d, apps + 1, 0, 0.0
                 if apps:
                     keys.append(pid * DAY_BASE + d)
-                    states.append((at, role, carry, apps, minutes, scored, expected, conceded, before, old, left))
+                    states.append((at, role, carry, apps, minutes, scored, expected, conceded, before,
+                                   min(carry / brought, 1.0) if brought else 0.0, left))
         self.state_key = np.array(keys, dtype="int64")
         self.state = np.array(states, dtype=float).reshape(-1, 11)
         self.state_first = np.searchsorted(self.state_key, self.pid * DAY_BASE)
@@ -320,27 +329,27 @@ class PlayerModel:
         played_for = state[:, 0].astype(int)
         share, carry, apps, minutes, scored, expected, conceded, before, old, left = state[:, 1:].T
 
-        # Geçmişte oyuncunun o günkü takımı, bugün ise güncel kadrosu. Yeni kulübünde henüz oynamadıysa geçiş başlamamıştır.
+        # Geçmişte oyuncunun o günkü takımı, bugün ise güncel kadrosu. Kulüp değiştirenin Elo'su olduğu gibi gelir.
         team = np.where(seen & (day < self.today), played_for, self.current_team)
         now = self._team_level(team, day)
         moved = seen & (team != played_for)
-        proven = np.where(moved, np.minimum(share / config.TRANSFER_PROVEN_SHARE, 1.0), 1.0)
         # Kulüpten ayrılanın seviyesi oradaki son maçının gününde donar; eski kulübünün sonraki maçları onu etkilemez.
         following = np.minimum(end, len(self.state) - 1)
         same = (end < len(self.state)) & (self.state_key[following] // DAY_BASE == self.pid)
         leaving = seen & (np.where(same, self.state[following, 0], self.current_team) != played_for)
         old_level = self._team_level(played_for, np.where(leaving, left.astype(int), day))
         now = np.where(leaving & ~moved, old_level, now)
-        drop = old_level + carry - now
-        proven = np.where(moved & (drop <= 0), 0.0, proven)
-        level = np.where(moved, now + proven * drop, now + np.where(seen, carry, 0.0))
+        extra = np.where(moved, np.maximum(old_level + carry - now, 0.0), np.where(seen, carry, 0.0))
+        level = now + extra
         elo = self._team_elo(team, day)
         names = list(self.team_code)
         league = np.array([self.league_of.get(names[c]) or home for c, home in zip(team, p["league"])])
         base = {lg: values[day - self.day0 + 1] for lg, values in self.league_base.items()}
-        # Kulüp değiştirende eski ligin kalan payı: ligin değer ölçeği de Elo ile birlikte kademeli geçer.
-        before, old = np.where(moved, played_for, before).astype(int), np.where(moved, proven, old)
-        old_league = np.where(old > 0, np.array([self.last_league[n] for n in names])[before], league)
+        # Eski liginden getirdiği Elo'nun kalan payı kadar eski ligin değer ölçeği geçerlidir; transfer tek başına değeri değiştirmez.
+        last_league = np.array([self.last_league[n] for n in names])
+        fresh = moved & ((old == 0) | (last_league[played_for] != league))
+        before, old = np.where(fresh, played_for, before).astype(int), np.where(fresh, 1.0, old) * (extra > 0)
+        old_league = np.where(old > 0, last_league[before], league)
         gap = lambda codes: max(base.values()) - np.array([base[lg] for lg in codes])
         league_gap = (1 - old) * gap(league) + old * gap(old_league)
 
@@ -361,7 +370,7 @@ class PlayerModel:
         uefa = np.where(last > year_ago, self.cum["uefa"][last] - self.cum["uefa"][year_ago], 0)
         uefa_minutes = np.where(last > year_ago, self.cum["uefa_minutes"][last] - self.cum["uefa_minutes"][year_ago], 0)
         out = pd.DataFrame({
-            "seen": seen, "share": share, "minutes": minutes, "team_elo": elo, "level": level,
+            "seen": seen, "share": share, "minutes": minutes, "team_elo": elo, "level": level, "team_level": now,
             "league": league, "old_league": old_league, "old_share": old, "league_gap": league_gap, "performance": performance, "player_elo": player_elo,
             "uefa_factor": 1 + uefa / np.maximum(uefa_minutes, config.UEFA_FULL_MINUTES)}, index=p.index)
         out["age_factor"] = age_factor((day - self.birth_day) / 365.25, p["primary"].to_numpy())
@@ -424,7 +433,7 @@ class PlayerModel:
     def bench(self, s: pd.DataFrame) -> tuple[pd.Series, pd.Series, dict[tuple[str, str], list[tuple[float, int]]]]:
         """(asıl mı, yedek tabanı, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
         p = self.players
-        floor = s["level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
+        floor = s["team_level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
         order = s["share"].groupby([p["team_id"], p["primary"]]).rank(method="first", ascending=False)
         slots = np.array([self.slots.get(k, 1) for k in zip(p["team_id"], p["primary"])])
         reserve = (order > slots) & s["seen"]
@@ -648,11 +657,18 @@ def round_change(value):
     return np.round(value / 1_000) * 1_000
 
 
+def league_targets() -> dict[str, float]:
+    """Liglerin hedef toplam değeri: Transfermarkt toplamı, en büyük ligle makası VALUE_LEAGUE_SOFTENING kadar daraltılmış."""
+    top = max(lg.market_target_eur for lg in config.LEAGUES.values())
+    return {c: lg.market_target_eur * (top / lg.market_target_eur) ** config.VALUE_LEAGUE_SOFTENING for c, lg in config.LEAGUES.items()}
+
+
 def market_factors(model: PlayerModel) -> dict[str, float]:
-    """Her ligin toplam değerini Transfermarkt toplamına getiren çarpanlar."""
+    """Her ligin toplam değerini league_targets() toplamına getiren çarpanlar."""
+    target = league_targets()
     factors = {c: lg.market_factor for c, lg in config.LEAGUES.items()}
     league = model.players["league"].to_numpy()
     for _ in range(8):
         total = pd.Series(round_value(model._walk(factors)[0][-1])).groupby(league).sum()
-        factors = {c: f * config.LEAGUES[c].market_target_eur / total[c] for c, f in factors.items()}
+        factors = {c: f * target[c] / total[c] for c, f in factors.items()}
     return {c: round(f, 3) for c, f in factors.items()}

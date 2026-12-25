@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 import config
+from player_engine import league_targets
 from contract import check_outputs
 from elo_engine import expected_score, run_pool
 from fetch_history import load_matches
@@ -197,7 +198,7 @@ def test_value_bands(players):
 @pytest.mark.parametrize("league", LEAGUES)
 def test_league_value_total(players, league):
     total = players.loc[players["league"] == league, "market_value_eur"].sum()
-    assert total == pytest.approx(config.LEAGUES[league].market_target_eur, rel=0.35)
+    assert total == pytest.approx(league_targets()[league], rel=0.35)
 
 
 def test_squad_values_track_transfermarkt(players):

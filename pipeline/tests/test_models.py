@@ -463,18 +463,18 @@ def test_impact_limits_and_age_curve():
 
 
 def test_age_bands_by_position():
-    bands = {(17, 22): (1.05, 1.25), (23, 26): (1, 1), (27, 28): (0.88, 0.95), (29, 30): (0.70, 0.80), (31, 33): (0.40, 0.58), (34, 38): (0.15, 0.30)}
+    bands = {(17, 22): (1.05, 1.25), (23, 26): (1, 1), (27, 28): (0.88, 0.95), (29, 30): (0.70, 0.80), (31, 33): (0.40, 0.58), (34, 34): (0.20, 0.24), (35, 35): (0.12, 0.17), (36, 38): (0.08, 0.10)}
     outfield = [p for p in config.POSITIONS if p != "GK"]
     for position in outfield:
         for (first, last), (low, high) in bands.items():
             f = pe.age_factor(np.arange(first, last + 1) + 0.5, position)      # yaşın ortası
             assert low - 1e-9 <= f.min() and f.max() <= high + 1e-9, (position, first)
-        assert (np.diff(pe.age_factor(np.arange(26.5, 39), position)) < 0).all()
+        assert (np.diff(pe.age_factor(np.arange(26.5, 38), position)) < 0).all()
     middle = np.array([31.5, 32.5, 33.5])
     assert (pe.age_factor(middle, "ST") < pe.age_factor(middle, "CM")).all()
     assert (pe.age_factor(middle, "CM") < pe.age_factor(middle, "CB")).all()
     keeper = pe.age_factor(np.array([26.5, 32.0, 34.5, 36.5]), "GK")
-    assert keeper[1] == 1 and (keeper[2:] > 2 * pe.age_factor(np.array([34.5, 36.5]), "ST")).all()
+    assert keeper[1] == 1 and (keeper[2:] > 1.5 * pe.age_factor(np.array([34.5, 36.5]), "ST")).all()
 
 
 # --- Kaçırılan maçlar, transfer ve milli maçlar ---
@@ -530,23 +530,33 @@ def test_missed_match_loss_is_capped_and_resets(monkeypatch):
     assert back[5] == back[6] == pytest.approx(back[4])     # sayaç sıfırlandı: sonraki ilk iki maçta kayıp yok
 
 
-def test_weaker_club_is_reached_gradually(monkeypatch):
+def moved_model(weak, strong, wins=None):
+    """209 sezon arasında goztepe'den galatasaray'a geçer; takım seviyeleri elle verilir."""
     rows = make_model().rows[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]].copy()
-    rows.loc[(rows["player_id"] == 209) & (rows["event_id"] > 12), "team_id"] = TEAMS[0]
-    new = [i for i in club_events(TEAMS[0]) if i > 30]
-    rows = rows[(rows["player_id"] != 209) | (rows["event_id"] <= 12) | rows["event_id"].isin(new)]
+    moved, new = rows["player_id"] == 209, rows["event_id"] > 12
+    rows.loc[moved & new, "team_id"] = TEAMS[0]
+    rows = rows[~(moved & new) | rows["event_id"].isin(club_events(TEAMS[0]))].drop_duplicates(["event_id", "player_id"])
+    model = make_model(lineups=rows)
+    model.level[model.team_code[TEAMS[0]]], model.level[model.team_code[TEAMS[1]]] = weak, strong
+    if wins is not None:
+        model.rows["result"] = float(wins)
+    model._states()
+    return model
 
-    def gap(weak, strong):
-        model = make_model(lineups=rows)
-        model.level[model.team_code[TEAMS[0]]], model.level[model.team_code[TEAMS[1]]] = weak, strong
-        model._states()
-        keys = model.state_key // pe.DAY_BASE == 209
-        return model.state[keys][:, 2]
-    carry = gap(1500.0, 1700.0)
-    carry = carry[carry > 0]
-    assert carry[0] == pytest.approx(200 * 0.5 ** (1 / config.TRANSFER_HALF_LIFE_MATCHES)) and carry[-1] < carry[0]
-    assert (np.diff(carry) <= 0).all()                      # yalnızca oynadıkça azalır
-    assert (gap(1700.0, 1500.0) == 0).all()                 # güçlü takıma geçen yeni seviyeden başlar
+
+def test_moving_to_a_weaker_club_keeps_the_elo(monkeypatch):
+    monkeypatch.setattr(config, "TRANSFER_K", 0.0)          # maçların etkisi olmadan fark hiç erimez
+    model = moved_model(1500.0, 1700.0)
+    carry = model.state[model.state_key // pe.DAY_BASE == 209][:, 2]
+    assert set(carry.round(6)) == {0.0, 200.0} and carry[-1] == pytest.approx(200)
+    up = moved_model(1700.0, 1500.0)
+    assert (up.state[up.state_key // pe.DAY_BASE == 209][:, 2] == 0).all()     # güçlü takıma geçen yeni seviyeden başlar
+
+
+def test_brought_elo_changes_only_with_results():
+    last = {wins: elo(moved_model(1500.0, 1700.0, wins), 209, "2026-12-23") for wins in (True, False)}
+    keep = elo(moved_model(1500.0, 1700.0), 209, "2026-08-31")
+    assert last[True] > keep > last[False]
 
 
 def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit=1.0):

@@ -71,7 +71,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
 
-**Oyuncu Elo'sunda zaman maçla ölçülür.** Takvime bağlı sönümleme yoktur: kulübün maçı yokken Elo ve değer düşmez. Kulübü oynarken 0 dakika alan ilk 2 maçta kaybetmez, sonraki her maçta en çok 2, seride ve sezonda en çok 40 Elo kaybeder. Zayıf takıma geçenin Elo'su yeni seviyeye 10 maçlık yarı ömürle iner. Milli maçlar (`national_engine.player_games`) turnuva ağırlığıyla girer, `season_stats` toplamlarına girmez. Milli kadro bilgisi `pipeline/cache/national/lineups/` içindedir, silinirse yaklaşık 1.400 maç yeniden indirilir.
+**Oyuncu Elo'sunda zaman maçla ölçülür.** Takvime bağlı sönümleme yoktur: kulübün maçı yokken Elo ve değer düşmez. Kulübü oynarken 0 dakika alan ilk 2 maçta kaybetmez, sonraki her maçta en çok 2, seride ve sezonda en çok 40 Elo kaybeder. Zayıf takıma ya da lige geçen Elo'suyla aynen gelir; getirdiği fazlalık kendiliğinden erimez, yalnızca maç sonuçlarıyla rakibin gücüne göre değişir (`TRANSFER_K`) ve değerinde eski ligin ölçeği sürer. Milli maçlar (`national_engine.player_games`) turnuva ağırlığıyla girer, `season_stats` toplamlarına girmez. Milli kadro bilgisi `pipeline/cache/national/lineups/` içindedir, silinirse yaklaşık 1.400 maç yeniden indirilir.
 
 **Piyasa değeri ataleti** (`config.py`, `VALUE_*`; `player_engine.py`, `match_step`):
 - Formül bir *hedef değer* verir; yayımlanan değer her maçta aradaki farkın %12'sini kapatır.
