@@ -21,12 +21,14 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
 web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index.css)
   public/data/       pipeline çıktısı; elle düzenlenmez
   src/pages, src/components
-                     WhatIf.tsx lig ve UEFA simülatörünün ortak ekranı; Strength.tsx Kadro Güç Haritası ve skor kutuları
+                     WhatIf.tsx lig ve UEFA simülatörünün ortak ekranı; Strength.tsx Kadro Güç Haritası ve skor kutuları;
+                     Sheet.tsx telefonda alttan açılan panel; PlayerCards.tsx mobil oyuncu kartları
   src/explore.ts     Keşfet sayfasının filtre ve sıralamaları; strength.ts skor renkleri; outcomes.ts simülasyon sütunları
   src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon);
                      strength.ts mevki güçleri, tournament.ts UEFA turnuvaları
-  src/countries.ts   ülke adlarının Türkçesi
-  src/card/          Canvas ile 2x PNG kartları
+  src/i18n/          tr.ts ve en.ts metinleri, dil seçimi (React Context)
+  src/countries.ts   ülke adlarının Türkçesi; İngilizcede kaynaktaki ad yazılır
+  src/card/          Canvas ile 2x PNG kartları: Story 9:16, dikey 4:5, kare 1:1
   src/router.ts      hash adresleri; senaryo ve kıyaslama adreste durur
 docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 .github/workflows/   daily_update.yml, deploy.yml
@@ -34,7 +36,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 ## Durum (25 Aralık 2026)
 
-- v3.0 veri, simülasyon motoru ve arayüz tamam.
+- v3.0 veri, simülasyon motoru ve arayüz tamam. Site Türkçe ve İngilizce; telefon görünümü 375-430 px'te denendi (Chrome'un telefon öykünmesiyle).
 
 | Adres | Sayfa |
 |---|---|
@@ -49,6 +51,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 ### Doğrulanmadı
 
+- PNG paylaşma menüsü ve Story kartı gerçek iPhone / Android cihazda denenmedi; tarayıcı testinde paylaşma çağrısı taklit edildi.
 - Botun gece commit'inin Cloudflare yayınını tetiklediği. Cloudflare panelindeki yayın listesinden bakılmalı.
 
 ### Açık kararlar (kullanıcı henüz yanıtlamadı; sormadan uygulama)
@@ -77,7 +80,11 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.
 
-**Arayüz dili.** Ekranda ve PNG kartlarında ürün adları kullanılır: Elo → **Güç İndeksi**, `positional_strength` → **Mevki Skoru** / hat skoru, `impact_elo` → **Etki Puanı**. Ham hücum/savunma katsayısı, `impact_weight`, Baseline ve xPts gösterilmez. Metodoloji metni genel ilkeleri anlatır, formül ve katsayı vermez; ama şunlar her zaman yazılı kalır: değerler model tahminidir, hangi mevki ve yaşların tahmin olduğu, milli kadronun resmi olmadığı, veri kaynakları. Tescilli marka iddiasında bulunulmaz.
+**Arayüz dili.** Ekranda ve PNG kartlarında ürün adları kullanılır: Elo → **Güç İndeksi**, `positional_strength` → **Mevki Skoru** / hat skoru, `impact_elo` → **Etki Puanı**. İngilizcede bunlar Power Index, Positional Rating ve Impact Score'dur. Ham hücum/savunma katsayısı, `impact_weight`, Baseline ve xPts gösterilmez. Metodoloji metni genel ilkeleri anlatır, formül ve katsayı vermez; ama şunlar her zaman yazılı kalır: değerler model tahminidir, hangi mevki ve yaşların tahmin olduğu, milli kadronun resmi olmadığı, veri kaynakları. Tescilli marka iddiasında bulunulmaz.
+
+**İki dil.** Ekrana ya da karta çıkan her metin `src/i18n/tr.ts` ve `en.ts`'dedir; bileşene metin yazılmaz (test yakalar). Metin `msg.bölüm.anahtar` diye çizim sırasında okunur, modül düzeyinde sabite kopyalanmaz: dil değişince eski dilde kalır. Sayı, yüzde ve tarihler `format.ts`'ten geçer (`%62,5` / `62.5%`). İlk açılışta tarayıcının dili seçilir; `localStorage`'a yalnızca TR | EN'e dokunulunca `transferlab-lang` yazılır. Tarayıcıda başka bir şey saklanırsa gizlilik metni iki dilde de güncellenir.
+
+**Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları `sm` altında karta döner. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
 
 **Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. G+A/90 sıralamasında 270 dakikanın altı sona kalır.
 

@@ -34,8 +34,6 @@ export function playerRanks(player: Player, players: Player[]) {
   return { league: rank(players), position: rank(players.filter((p) => p.primary_position === player.primary_position)) }
 }
 
-export const DIFFICULTY = ['Çok kolay', 'Kolay', 'Orta', 'Zor', 'Çok zor'] as const
-
 export interface UpcomingMatch {
   id: string
   date: string

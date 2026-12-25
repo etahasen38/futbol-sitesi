@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Index } from '../data'
 import { euroMillions } from '../format'
+import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import { useSearch } from '../search'
 import type { IndexEntry } from '../types'
@@ -55,7 +56,7 @@ export function SearchBox({ index, label, placeholder, onPick, only, limit = 8, 
         onFocus={() => setOpen(true)} onKeyDown={onKey} className={`${field} w-full`} />
       <ul id={listId} role="listbox" aria-label={label} hidden={!show}
         className="absolute top-full right-0 z-30 mt-1 max-h-[70vh] w-full min-w-72 overflow-y-auto rounded-md border border-line bg-raised shadow-xl shadow-black/40">
-        {show && results.length === 0 && <li className="px-3 py-3 text-sm text-soft">Sonuç yok.</li>}
+        {show && results.length === 0 && <li className="px-3 py-3 text-sm text-soft">{msg.search.none}</li>}
         {show && results.map((entry, i) => (
           <li key={entry.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
             onPointerDown={(e) => e.preventDefault()} onClick={() => pick(entry)} onPointerMove={() => setActive(i)}
@@ -63,11 +64,11 @@ export function SearchBox({ index, label, placeholder, onPick, only, limit = 8, 
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{entry.name}</span>
               <span className="block truncate text-xs text-soft">
-                {entry.team ? `${index.byId.get(entry.team)?.name}, ${entry.position}` : `Takım, ${leagueName(entry.league)}`}
+                {entry.team ? `${index.byId.get(entry.team)?.name}, ${entry.position}` : msg.search.team(leagueName(entry.league))}
               </span>
             </span>
             <span className="text-right text-xs tabular-nums">
-              <span className="block font-semibold" title="Güç İndeksi">{entry.elo}</span>
+              <span className="block font-semibold" title={msg.metric.power}>{entry.elo}</span>
               <span className="block text-soft">{euroMillions(entry.market_value_eur)}</span>
             </span>
           </li>

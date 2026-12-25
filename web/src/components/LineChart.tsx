@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { scale, segments, type Point } from '../chart'
 import { monthYear, shortDate } from '../format'
+import { msg } from '../i18n'
 
 export interface Series {
   name: string
@@ -31,7 +32,7 @@ export function LineChart({ label, series, format, axisFormat = format }: Props)
 
   const all = series.flatMap((s) => s.points)
   const dates = [...new Set(all.map((p) => p.date))].sort()
-  if (dates.length < 2) return <div ref={frame} className="py-10 text-center text-sm text-soft">Grafik için yeterli geçmiş yok.</div>
+  if (dates.length < 2) return <div ref={frame} className="py-10 text-center text-sm text-soft">{msg.common.noHistory}</div>
 
   const { values, x, y } = scale(all, { left: PAD.left, right: width - PAD.right, top: PAD.top, bottom: HEIGHT - PAD.bottom })
   const every = Math.ceil(dates.length / Math.max(2, Math.floor((width - PAD.left) / 90)))
@@ -62,7 +63,7 @@ export function LineChart({ label, series, format, axisFormat = format }: Props)
         </ul>
       )}
       <svg width={width} height={HEIGHT} role="img" aria-label={label} tabIndex={0} onKeyDown={onKey}
-        onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)}
+        onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)} onBlur={() => setActive(null)}
         className="block touch-pan-y">
         {values.map((v) => (
           <g key={v}>
@@ -103,11 +104,11 @@ export function LineChart({ label, series, format, axisFormat = format }: Props)
         </div>
       )}
       <details className="mt-1 text-xs text-soft">
-        <summary className="w-fit cursor-pointer hover:text-ink">Tablo olarak göster</summary>
+        <summary className="w-fit cursor-pointer hover:text-ink max-md:py-3.5">{msg.common.showTable}</summary>
         <div className="mt-2 max-h-56 overflow-y-auto">
           <table className="w-full max-w-md tabular-nums">
             <thead><tr>
-              <th scope="col" className="py-1 text-left font-medium">Tarih</th>
+              <th scope="col" className="py-1 text-left font-medium">{msg.common.date}</th>
               {series.map((s) => <th key={s.name} scope="col" className="py-1 text-right font-medium">{s.name}</th>)}
             </tr></thead>
             <tbody>

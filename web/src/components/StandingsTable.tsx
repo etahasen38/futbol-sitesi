@@ -1,12 +1,13 @@
 import { useMemo } from 'react'
 import type { League } from '../data'
 import { goalDifference } from '../format'
+import { msg } from '../i18n'
 import { LEAGUES } from '../leagues'
 import { link } from '../router'
 import { recentForm, type FormMatch } from '../stats'
 import type { Team } from '../types'
 import { useSort } from '../useSort'
-import { cell, Chance, fromLg, fromSm, headCell, heat, nameCell, SortHeader, TableFrame } from './ui'
+import { cell, Chance, fromLg, fromSm, headCell, heat, nameCell, tapLink, SortHeader, TableFrame } from './ui'
 
 const COLUMNS = {
   // Sıra küçükten büyüğe iyidir; eksiyle çevrilince ilk tıklamada lider üstte kalır.
@@ -24,10 +25,10 @@ const COLUMNS = {
 }
 
 const RESULTS = {
-  G: { name: 'galibiyet', style: 'bg-up/20 text-up' },
-  B: { name: 'beraberlik', style: 'bg-line text-ink' },
-  M: { name: 'mağlubiyet', style: 'bg-down/20 text-down' },
-}
+  G: { key: 'won', style: 'bg-up/20 text-up' },
+  B: { key: 'drawn', style: 'bg-line text-ink' },
+  M: { key: 'lost', style: 'bg-down/20 text-down' },
+} as const
 
 function Form({ matches }: { matches: FormMatch[] }) {
   if (matches.length === 0) return <span className="text-soft">—</span>
@@ -36,8 +37,8 @@ function Form({ matches }: { matches: FormMatch[] }) {
       {matches.map((m) => (
         <li key={m.id} title={`${m.opponent}, ${m.score}`}
           className={`flex size-5 items-center justify-center rounded-full text-[0.6875rem] font-semibold ${RESULTS[m.result].style}`}>
-          <span aria-hidden="true">{m.result}</span>
-          <span className="sr-only">{RESULTS[m.result].name}, {m.opponent}, {m.score}</span>
+          <span aria-hidden="true">{msg.league[RESULTS[m.result].key]}</span>
+          <span className="sr-only">{msg.league[`${RESULTS[m.result].key}Hint`]}, {m.opponent}, {m.score}</span>
         </li>
       ))}
     </ol>
@@ -56,21 +57,21 @@ export function StandingsTable({ league }: { league: League }) {
   return (
     <div>
       <TableFrame>
-        <caption className="sr-only">Puan durumu</caption>
+        <caption className="sr-only">{msg.league.standings}</caption>
         <thead className="border-b border-line">
           <tr>
-            <SortHeader column="position" sort={sort} title="Sıra">#</SortHeader>
-            <SortHeader column="name" sort={sort} left>Takım</SortHeader>
-            <SortHeader column="played" sort={sort} title="Oynanan maç">O</SortHeader>
-            <SortHeader column="won" sort={sort} title="Galibiyet" className={fromLg}>G</SortHeader>
-            <SortHeader column="drawn" sort={sort} title="Beraberlik" className={fromLg}>B</SortHeader>
-            <SortHeader column="lost" sort={sort} title="Mağlubiyet" className={fromLg}>M</SortHeader>
-            <SortHeader column="difference" sort={sort} title="Averaj" className={fromSm}>Av</SortHeader>
-            <SortHeader column="points" sort={sort} title="Puan">P</SortHeader>
-            <th scope="col" title="En yeni maç sağda" className={`${headCell} ${fromLg} text-left`}>Son 5 maç</th>
-            <SortHeader column="title" sort={sort}><span className="sm:hidden">Şamp.</span><span className="max-sm:hidden">Şampiyonluk</span></SortHeader>
-            <SortHeader column="top4" sort={sort}>İlk 4</SortHeader>
-            <SortHeader column="relegation" sort={sort} title="Doğrudan küme düşme; play-off sırası dahil değil" className={fromSm}>Düşme</SortHeader>
+            <SortHeader column="position" sort={sort} title={msg.common.rank}>#</SortHeader>
+            <SortHeader column="name" sort={sort} left>{msg.common.team}</SortHeader>
+            <SortHeader column="played" sort={sort} title={msg.league.playedHint}>{msg.league.played}</SortHeader>
+            <SortHeader column="won" sort={sort} title={msg.league.wonHint} className={fromLg}>{msg.league.won}</SortHeader>
+            <SortHeader column="drawn" sort={sort} title={msg.league.drawnHint} className={fromLg}>{msg.league.drawn}</SortHeader>
+            <SortHeader column="lost" sort={sort} title={msg.league.lostHint} className={fromLg}>{msg.league.lost}</SortHeader>
+            <SortHeader column="difference" sort={sort} title={msg.league.differenceHint} className={fromSm}>{msg.league.difference}</SortHeader>
+            <SortHeader column="points" sort={sort} title={msg.league.pointsHint}>{msg.league.points}</SortHeader>
+            <th scope="col" title={msg.league.formHint} className={`${headCell} ${fromLg} text-left`}>{msg.league.form}</th>
+            <SortHeader column="title" sort={sort}><span className="sm:hidden">{msg.outcomeShort.title_prob}</span><span className="max-sm:hidden">{msg.outcome.title_prob}</span></SortHeader>
+            <SortHeader column="top4" sort={sort} className={fromSm}>{msg.outcome.top4_prob}</SortHeader>
+            <SortHeader column="relegation" sort={sort} title={msg.league.relegationHint} className={fromSm}>{msg.outcome.relegation_prob}</SortHeader>
           </tr>
         </thead>
         <tbody>
@@ -78,26 +79,26 @@ export function StandingsTable({ league }: { league: League }) {
             <tr key={t.id} className="border-b border-line last:border-0 hover:bg-raised">
               <td className={`${cell} text-soft ${edge(t.position)}`}>{t.position}</td>
               <th scope="row" className={nameCell}>
-                <a href={link.team(t.id)} className="hover:underline">{t.name}</a>
+                <a href={link.team(t.id)} className={tapLink}>{t.name}</a>
               </th>
               <td className={cell}>{t.played}</td>
               <td className={`${cell} ${fromLg}`}>{t.won}</td>
               <td className={`${cell} ${fromLg}`}>{t.drawn}</td>
               <td className={`${cell} ${fromLg}`}>{t.lost}</td>
-              <td className={`${cell} ${fromSm}`} title={`${t.goals_for} attı, ${t.goals_against} yedi`}>{goalDifference(t.goal_difference)}</td>
+              <td className={`${cell} ${fromSm}`} title={msg.league.goals(t.goals_for, t.goals_against)}>{goalDifference(t.goal_difference)}</td>
               <td className={`${cell} text-base font-bold`}>{t.points}</td>
               <td className={`px-3 py-3 ${fromLg}`}><Form matches={form.get(t.id) ?? []} /></td>
               <td className={cell} style={heat(t.title_prob)}><Chance value={t.title_prob} /></td>
-              <td className={cell} style={heat(t.top4_prob)}><Chance value={t.top4_prob} /></td>
+              <td className={`${cell} ${fromSm}`} style={heat(t.top4_prob)}><Chance value={t.top4_prob} /></td>
               <td className={`${cell} ${fromSm}`} style={heat(t.relegation_prob, 'down')}><Chance value={t.relegation_prob} /></td>
             </tr>
           ))}
         </tbody>
       </TableFrame>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-soft">
-        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px] bg-accent" />İlk 4</span>
-        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px] bg-down" />Doğrudan düşme</span>
-        <span>Yüzdeler, sezon sonu için hesaplanan olasılıklardır. Her gece güncellenir.</span>
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px] bg-accent" />{msg.outcome.top4_prob}</span>
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px] bg-down" />{msg.league.direct}</span>
+        <span>{msg.league.note}</span>
       </div>
     </div>
   )

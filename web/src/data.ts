@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
+import { msg } from './i18n'
 import type { Fixture, Explore, IndexEntry, LeagueFile, Meta, NationalTeams, Player, Team, UefaTournaments } from './types'
 
 export interface League {
@@ -22,9 +23,9 @@ function load<T>(name: string): Promise<T> {
   let request = requests.get(name) as Promise<T> | undefined
   if (!request) {
     request = fetch(`${import.meta.env.BASE_URL}data/${name}.json`).catch(() => {
-      throw new Error('Sunucuya bağlanılamadı')
+      throw new Error(msg.site.offline)
     }).then((response) => {
-      if (!response.ok) throw new Error(`${name}.json yüklenemedi (HTTP ${response.status})`)
+      if (!response.ok) throw new Error(msg.site.fileFailed(`${name}.json`, response.status))
       return response.json() as Promise<T>
     })
     request.catch(() => requests.delete(name))

@@ -1,4 +1,5 @@
-import type { CupId, Line, Position } from './types'
+import { msg } from './i18n'
+import type { Line, Position } from './types'
 
 export interface LeagueRules {
   name: string
@@ -25,22 +26,8 @@ export const DEFAULT_LEAGUE = 'TUR-1'
 
 export const leagueName = (code: string) => LEAGUES[code]?.name ?? code
 
-const CUPS: Record<string, string> = {
-  UCL: 'Şampiyonlar Ligi', UEL: 'Avrupa Ligi', UECL: 'Konferans Ligi',
-  'UCL-Q': 'Şampiyonlar Ligi elemesi', 'UEL-Q': 'Avrupa Ligi elemesi', 'UECL-Q': 'Konferans Ligi elemesi',
-}
-export const competitionName = (code: string) => CUPS[code] ?? leagueName(code)
+export const competitionName = (code: string) => (msg.competitions as Record<string, string>)[code] ?? leagueName(code)
 
-export const POSITION_NAMES: Record<Position, string> = {
-  GK: 'Kaleci', CB: 'Stoper', LB: 'Sol bek', RB: 'Sağ bek', DM: 'Ön libero', CM: 'Merkez orta saha',
-  AM: 'Ofansif orta saha', LW: 'Sol kanat', RW: 'Sağ kanat', ST: 'Santrfor',
-}
-
-export const CUP_NAMES: Record<CupId, string> = {
-  UCL: 'UEFA Şampiyonlar Ligi', UEL: 'UEFA Avrupa Ligi', UECL: 'UEFA Konferans Ligi',
-}
-
-export const LINE_NAMES: Record<Line, string> = { GK: 'Kaleci', DEF: 'Savunma', MID: 'Orta saha', ATT: 'Hücum' }
 // pipeline/config.py ile aynı
 export const LINE_POSITIONS: Record<Line, Position[]> = {
   GK: ['GK'], DEF: ['CB', 'LB', 'RB'], MID: ['DM', 'CM', 'AM'], ATT: ['LW', 'RW', 'ST'],

@@ -1,4 +1,6 @@
 import { collator } from './format'
+import { msg } from './i18n'
+import { tr } from './i18n/tr'
 
 /** Verideki İngilizce ülke adlarının Türkçesi. Aynı yazılanlar listede yoktur. */
 const TURKISH: Record<string, string> = {
@@ -25,5 +27,5 @@ const TURKISH: Record<string, string> = {
   Uzbekistan: 'Özbekistan', Wales: 'Galler', Zambia: 'Zambiya', Zimbabwe: 'Zimbabve',
 }
 
-export const countryName = (name: string) => TURKISH[name] ?? name
+export const countryName = (name: string) => (msg === tr && TURKISH[name]) || name
 export const byCountryName = (a: string, b: string) => collator.compare(countryName(a), countryName(b))

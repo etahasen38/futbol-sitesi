@@ -2,13 +2,24 @@ import { scale as chartScale, segments, type Point } from '../chart'
 import { PITCH_SPOTS } from '../leagues'
 import { shortDate } from '../format'
 import type { PitchPlayer } from '../components/Pitch'
+import { msg } from '../i18n'
 import { POSITIONS } from '../types'
 
 export const WIDTH = 1080
-export const HEIGHT = 1350
 export const MARGIN = 72
-/** 2160 x 2700 piksel: Instagram'ın 4:5 gönderi ölçüsünün iki katı */
+/** PNG, bu ölçülerin iki katı piksel içerir. */
 const PIXEL_RATIO = 2
+
+/**
+ * `content` yazıların sığdığı yükseklik, `top` onun üstündeki boşluktur.
+ * Story'de üst 250 ve alt 340 pikseli Instagram'ın kendi düğmeleri kapatır; içerik bu alanın dışında kalır.
+ */
+export const FORMATS = {
+  story: { width: WIDTH, height: 1920, top: 270, content: 1350 },
+  portrait: { width: WIDTH, height: 1350, top: 0, content: 1350 },
+  square: { width: WIDTH, height: 1080, top: 0, content: 1080 },
+}
+export type CardFormat = keyof typeof FORMATS
 
 /** Sitedeki renkler, src/index.css'teki temadan okunur. */
 export function color(name: string): string {
@@ -29,14 +40,32 @@ export class Card {
   readonly ctx: CanvasRenderingContext2D
   private readonly family = getComputedStyle(document.body).fontFamily
 
-  constructor(updated: string) {
+  /** İçerik alanının yüksekliği */
+  readonly height: number
+
+  constructor(updated: string, format: CardFormat) {
+    const { height, top, content } = FORMATS[format]
+    this.height = content
     this.canvas.width = WIDTH * PIXEL_RATIO
-    this.canvas.height = HEIGHT * PIXEL_RATIO
+    this.canvas.height = height * PIXEL_RATIO
     this.ctx = this.canvas.getContext('2d')!
     this.ctx.scale(PIXEL_RATIO, PIXEL_RATIO)
-    this.rect(0, 0, WIDTH, HEIGHT, color('ground'))
+    this.rect(0, 0, WIDTH, height, color('ground'))
+    if (top) this.pitchLines(height)
     this.rect(0, 0, WIDTH, 12, color('accent'))
+    this.ctx.translate(0, top)
     this.signature(updated)
+  }
+
+  /** Story'nin boş kalan üst ve alt bölümünde saha çizgileri */
+  private pitchLines(height: number) {
+    this.ctx.strokeStyle = color('raised')
+    this.ctx.lineWidth = 4
+    for (const y of [0, height]) {
+      this.ctx.beginPath()
+      this.ctx.arc(WIDTH / 2, y, 210, 0, Math.PI * 2)
+      this.ctx.stroke()
+    }
   }
 
   rect(x: number, y: number, w: number, h: number, fill: string, radius = 0) {
@@ -85,12 +114,12 @@ export class Card {
   }
 
   private signature(updated: string) {
-    const y = HEIGHT - 56
+    const y = this.height - 56
     const w = this.text('TransferLab', WIDTH - MARGIN, y, { size: 36, weight: 700, align: 'right' })
     const x = WIDTH - MARGIN - w - 54
     this.rect(x, y - 32, 40, 40, color('raised'), 8)
     this.line([[x + 7.5, y - 2], [x + 17.5, y - 14.5], [x + 25, y - 9.5], [x + 32.5, y - 22]], color('accent'), 5)
-    this.text(`Model tahmini, ${shortDate(updated, true)}`, MARGIN, y, { size: 24, color: color('soft') })
+    this.text(msg.card.estimate(shortDate(updated, true)), MARGIN, y, { size: 24, color: color('soft') })
   }
 
   pitch(player: PitchPlayer, x: number, y: number, width: number, dot: string) {
@@ -129,7 +158,7 @@ export class Card {
 
   chart(series: { color: string; points: Point[] }[], format: (v: number) => string, x: number, y: number, w: number, h: number) {
     const all = series.flatMap((s) => s.points)
-    if (all.length < 2) return void this.text('Yeterli geçmiş yok', x, y + h / 2, { size: 24, color: color('soft') })
+    if (all.length < 2) return void this.text(msg.card.noHistory, x, y + h / 2, { size: 24, color: color('soft') })
     const box = { left: x + 92, right: x + w - 10, top: y, bottom: y + h - 40 }
     const s = chartScale(all, box)
     for (const v of s.values) {

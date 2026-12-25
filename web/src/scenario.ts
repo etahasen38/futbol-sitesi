@@ -1,6 +1,7 @@
 import type { Index, League } from './data'
 import { signed } from './format'
-import type { OutcomeColumn, OutcomeRow } from './outcomes'
+import { msg } from './i18n'
+import type { OutcomeColumn, OutcomeKey, OutcomeRow } from './outcomes'
 import { squadChanges, type Modifications, type Squad } from './sim/engine'
 import type { SquadChange } from './sim/strength'
 import type { Player } from './types'
@@ -56,21 +57,21 @@ export function summarize(mods: Modifications, players: Player[], index: Index, 
 export function scenarioTitle(mods: Modifications, index: Index): string {
   const { removedPlayerIds: out, transferredPlayers: moved } = mods
   const name = (id: string) => index.byId.get(id)!.name
-  if (out.length > 0 && out.length <= 3 && moved.length === 0) return `${listOf(out.map(name))} olmasaydı`
+  if (out.length > 0 && out.length <= 3 && moved.length === 0) return msg.whatIf.without(listOf(out.map(name)))
   const target = moved[0]?.toTeamId
   if (out.length === 0 && target && moved.every((m) => m.toTeamId === target)) {
     return moved.length === 1
-      ? `${name(moved[0]!.playerId)}, ${name(target)} kadrosunda olsaydı`
-      : `${name(target)} kadrosuna ${moved.length} transfer`
+      ? msg.whatIf.joined(name(moved[0]!.playerId), name(target))
+      : msg.whatIf.transfers(name(target), moved.length)
   }
-  return 'Kadrolar değişseydi'
+  return msg.whatIf.mixed
 }
 
 const listOf = (names: string[]) =>
-  names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`
+  names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} ${msg.and} ${names.at(-1)}`
 
 /** Sonucu en çok değişen takımlar; farkları yuvarlanınca sıfır kalanlar alınmaz. */
-export function mostAffected<K extends string>(rows: OutcomeRow<K>[], outcomes: OutcomeColumn<K>[], count = 5): OutcomeRow<K>[] {
+export function mostAffected<K extends OutcomeKey>(rows: OutcomeRow<K>[], outcomes: OutcomeColumn<K>[], count = 5): OutcomeRow<K>[] {
   // Beklenen puanda puan, olasılıklarda yüzde puanı
   const biggest = ({ delta }: OutcomeRow<K>) => Math.max(...outcomes.map((o) => Math.abs(delta[o.key]) * o.scale))
   return rows.filter((r) => signed(biggest(r))).sort((a, b) => biggest(b) - biggest(a)).slice(0, count)

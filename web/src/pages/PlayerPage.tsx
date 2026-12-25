@@ -5,16 +5,15 @@ import { LineChart } from '../components/LineChart'
 import { Pitch } from '../components/Pitch'
 import { RecentMatches } from '../components/RecentMatches'
 import { SeasonStats } from '../components/SeasonStats'
-import { button, Change, Notice, Panel, primaryButton, Stat, ValueChange } from '../components/ui'
+import { button, Change, Notice, Panel, primaryButton, Stat, tapLink, ValueChange } from '../components/ui'
 import { countryName } from '../countries'
 import { useLeagues, type Index, type League } from '../data'
-import { decimal, euroMillions, euroShort, fileSlug, power } from '../format'
-import { leagueName, POSITION_NAMES } from '../leagues'
+import { decimal, euroMillions, euroShort, fileSlug, lower, power } from '../format'
+import { msg } from '../i18n'
+import { leagueName } from '../leagues'
 import { link } from '../router'
 import { playerRanks } from '../stats'
 import type { Player } from '../types'
-
-export const HISTORY_NOTE = 'Geçmiş değerler bugünkü yöntemle geriye dönük hesaplanır; o gün yayımlanmış piyasa değerleri değildir. Oyuncu verisi 2025/26 sezonunda başlar.'
 
 function Tag({ children, estimated }: { children: ReactNode; estimated?: boolean }) {
   return <span className={`rounded border px-2 py-0.5 text-sm ${estimated ? 'border-dashed border-soft text-soft' : 'border-line bg-raised'}`}>{children}</span>
@@ -30,51 +29,51 @@ function Profile({ player, league, updated }: { player: Player; league: League; 
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-2xl font-semibold outline-none sm:text-3xl">{player.name}</h1>
           <p className="mt-1 text-sm text-soft">
-            <a href={link.team(team.id)} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{team.name}</a>
-            {', '}<a href={link.league(league.id)} className="hover:text-ink hover:underline">{leagueName(league.id)}</a>
-            {', '}{player.age === null ? 'yaşı bilinmiyor' : `${player.age} yaşında`}
-            {player.nationality && <>{', '}<a href={link.list('players', '', { nat: player.nationality })} className="hover:text-ink hover:underline">{countryName(player.nationality)}</a></>}
+            <a href={link.team(team.id)} className={`text-ink underline decoration-line underline-offset-4 hover:decoration-ink ${tapLink}`}>{team.name}</a>
+            {', '}<a href={link.league(league.id)} className={`hover:text-ink ${tapLink}`}>{leagueName(league.id)}</a>
+            {', '}{player.age === null ? msg.common.ageUnknown : msg.common.years(player.age)}
+            {player.nationality && <>{', '}<a href={link.list('players', '', { nat: player.nationality })} className={`hover:text-ink ${tapLink}`}>{countryName(player.nationality)}</a></>}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Tag estimated={player.position_estimated}>
-              {player.primary_position}, {POSITION_NAMES[player.primary_position]}{player.position_estimated && ' (tahmini)'}
+              {player.primary_position}, {msg.positions[player.primary_position]}{player.position_estimated && ` (${msg.common.estimated})`}
             </Tag>
-            {player.secondary_positions.map((p) => <span key={p} className="text-sm text-soft">{p}, {POSITION_NAMES[p]}</span>)}
+            {player.secondary_positions.map((p) => <span key={p} className="text-sm text-soft">{p}, {msg.positions[p]}</span>)}
           </div>
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-            <Stat label="Güç İndeksi" sub={<>7 gün: <Change value={player.elo_delta_7d} /></>}>{power(player.player_elo)}</Stat>
-            <Stat label="Tahmini piyasa değeri" sub={<>7 gün: <ValueChange value={player.value_delta_7d} /></>}>{euroMillions(player.market_value_eur)}</Stat>
-            <Stat label="Etki Puanı" sub="Takımı onsuz ne kadar zayıflar">{decimal(player.impact_elo)}</Stat>
-            <Stat label="Ligdeki güç sırası" sub={`${ranks.position.place}. ${player.primary_position} (${ranks.position.of} oyuncu)`}>
-              {ranks.league.place}. <span className="text-sm font-normal text-soft">/ {ranks.league.of}</span>
+            <Stat label={msg.metric.power} sub={<>{msg.common.sevenDays}: <Change value={player.elo_delta_7d} /></>}>{power(player.player_elo)}</Stat>
+            <Stat label={msg.metric.marketValue} sub={<>{msg.common.sevenDays}: <ValueChange value={player.value_delta_7d} /></>}>{euroMillions(player.market_value_eur)}</Stat>
+            <Stat label={msg.metric.impact} sub={msg.player.impactSub}>{decimal(player.impact_elo)}</Stat>
+            <Stat label={msg.player.leagueRank} sub={msg.player.positionRank(ranks.position.place, player.primary_position, ranks.position.of)}>
+              {msg.player.rank(ranks.league.place)} <span className="text-sm font-normal text-soft">/ {ranks.league.of}</span>
             </Stat>
           </dl>
           {(player.position_estimated || player.age === null) && (
             <ul className="mt-3 space-y-1 border-l-2 border-line pl-3 text-xs text-soft">
-              {player.position_estimated && <li>Mevki tahminidir: son iki sezonda ilk 11'de başladığı maç yok, kadro listesindeki grubundan ({POSITION_NAMES[player.primary_position].toLocaleLowerCase('tr')}) alındı.</li>}
-              {player.age === null && <li>Kaynakta doğum tarihi yok. Değer, 25 yaşında sayılarak hesaplandı.</li>}
+              {player.position_estimated && <li>{msg.player.positionNote(lower(msg.positions[player.primary_position]))}</li>}
+              {player.age === null && <li>{msg.player.ageNote}</li>}
             </ul>
           )}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <a href={simulate} className={primaryButton}>Bu oyuncuyu kadrodan çıkar ve ligi simüle et</a>
-            <a href={link.compare(player.id)} className={button}>Başka oyuncuyla kıyasla</a>
-            <DownloadButton fileName={fileSlug(player.name)} draw={() => drawPlayerCard({ player, team, league, ranks, updated })} />
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <a href={simulate} className={`${primaryButton} max-sm:col-span-2`}>{msg.player.simulate}</a>
+            <a href={link.compare(player.id)} className={button}>{msg.player.compare}</a>
+            <DownloadButton fileName={fileSlug(player.name)} draw={(format) => drawPlayerCard({ format, player, team, league, ranks, updated })} />
           </div>
         </div>
         <Pitch player={player} />
       </section>
       <SeasonStats player={player} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Tahmini piyasa değeri" note={HISTORY_NOTE}>
-          <LineChart label={`${player.name} piyasa değeri geçmişi`} format={euroMillions} axisFormat={euroShort}
-            series={[{ name: 'Değer', color: 'var(--color-accent)', points: player.history.map((h) => ({ date: h.date, value: h.market_value_eur })) }]} />
+        <Panel title={msg.metric.marketValue} note={msg.common.historyNote}>
+          <LineChart label={msg.common.valueHistoryOf(player.name)} format={euroMillions} axisFormat={euroShort}
+            series={[{ name: msg.metric.valueShort, color: 'var(--color-accent)', points: player.history.map((h) => ({ date: h.date, value: h.market_value_eur })) }]} />
         </Panel>
-        <Panel title="Güç İndeksi" note="Ay sonu değerleri ve bugün.">
-          <LineChart label={`${player.name} Güç İndeksi geçmişi`} format={power}
-            series={[{ name: 'Güç İndeksi', color: 'var(--color-accent)', points: player.history.map((h) => ({ date: h.date, value: h.elo })) }]} />
+        <Panel title={msg.metric.power} note={msg.player.monthEnds}>
+          <LineChart label={msg.common.powerHistoryOf(player.name)} format={power}
+            series={[{ name: msg.metric.power, color: 'var(--color-accent)', points: player.history.map((h) => ({ date: h.date, value: h.elo })) }]} />
         </Panel>
       </div>
-      <Panel title="Son maçlar" note="Güç ve değer sütunları, maç gününün getirdiği değişimdir. Oyuncunun kayıtlardaki ilk maçlarında değer değişimi gösterilmez.">
+      <Panel title={msg.common.recentMatches} note={msg.player.matchesNote}>
         <RecentMatches matches={player.recent_matches} />
       </Panel>
     </div>
@@ -85,9 +84,9 @@ export function PlayerPage({ id, index }: { id: string; index: Index }) {
   const entry = index.byId.get(id)
   const known = entry?.type === 'player'
   const { leagues, error } = useLeagues(known ? [entry.league] : [])
-  if (!known) return <Notice>Bu oyuncu bulunamadı. Kapsamdaki liglerden ayrılmış olabilir.</Notice>
+  if (!known) return <Notice>{msg.player.missing}</Notice>
   const league = leagues.get(entry.league)
   const player = league?.players.find((p) => p.id === id)
-  if (!league || !player) return <Notice error={error}>{entry.name} yükleniyor…</Notice>
+  if (!league || !player) return <Notice error={error}>{msg.site.loadingName(entry.name)}</Notice>
   return <Profile key={id} player={player} league={league} updated={index.lastUpdated} />
 }

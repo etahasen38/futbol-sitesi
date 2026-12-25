@@ -1,3 +1,4 @@
+import { msg } from '../i18n'
 import type { Position } from '../types'
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 export function PositionText({ player }: { player: Props }) {
   return (
     <>
-      <span title={player.position_estimated ? 'Tahmini mevki' : undefined}>
+      <span title={player.position_estimated ? msg.common.estimatedPosition : undefined}>
         {player.primary_position}{player.position_estimated && '?'}
       </span>
       {player.secondary_positions.length > 0 && <span className="text-soft"> {player.secondary_positions.join(', ')}</span>}

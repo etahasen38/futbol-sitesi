@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { msg } from '../i18n'
 import type { Job, JobRows, SimRequest, SimResponse } from './simWorker'
 
 export interface SimState<R> {
@@ -21,7 +22,7 @@ export function useSimulation<J extends Job>(input: J): SimState<JobRows<J>> {
         ? { rows: data.rows as JobRows<J>, running: false, error: null }
         : { ...s, running: false, error: data.error })
     }
-    w.onerror = (e) => setState((s) => ({ ...s, running: false, error: e.message || 'Simülasyon başlatılamadı' }))
+    w.onerror = (e) => setState((s) => ({ ...s, running: false, error: e.message || msg.whatIf.notStarted }))
     worker.current = w
     return () => w.terminate()
   }, [])

@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { LINE_NAMES, LINE_POSITIONS, PITCH_SPOTS, POSITION_NAMES } from '../leagues'
+import { lower } from '../format'
+import { msg } from '../i18n'
+import { LINE_POSITIONS, PITCH_SPOTS } from '../leagues'
 import { link } from '../router'
 import { links, scoreChange, tone, TONES } from '../strength'
 import { LINES, POSITIONS, type Position, type PositionalStrength, type Score } from '../types'
 import { PitchField } from './PitchField'
-import { DeltaBadge } from './ui'
+import { DeltaBadge, tapLink } from './ui'
 
 const text = (score: Score) => (score === null ? '—' : String(Math.round(score)))
 const colorOf = (score: Score) => tone(score)?.color ?? 'var(--color-soft)'
@@ -21,7 +23,7 @@ export function ScoreChip({ score, label }: { score: Score; label?: string }) {
 }
 
 export function LineChips({ lines }: { lines: PositionalStrength['lines'] }) {
-  return <span className="inline-flex gap-1">{LINES.map((l) => <ScoreChip key={l} score={lines[l]} label={LINE_NAMES[l]} />)}</span>
+  return <span className="inline-flex gap-1">{LINES.map((l) => <ScoreChip key={l} score={lines[l]} label={msg.lines[l]} />)}</span>
 }
 
 /** Dört ana hattın skoru; `previous` verilirse senaryonun getirdiği değişim de görünür. */
@@ -35,7 +37,7 @@ export function LineCards({ strength, previous }: { strength: PositionalStrength
         return (
           <div key={line} className="min-w-0 rounded-lg px-3 py-2.5" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
             <dt className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="font-semibold">{line}</span><span className="truncate text-soft">{LINE_NAMES[line]}</span>
+              <span className="font-semibold">{line}</span><span className="truncate text-soft">{msg.lines[line]}</span>
             </dt>
             <dd className="mt-1 flex items-center gap-2">
               <span className="text-3xl font-semibold tabular-nums" style={{ color }}>{text(score)}</span>
@@ -63,15 +65,15 @@ function Detail({ position, strength, previous, people, weak, strong }: {
   const now = strength.positions[position]
   const before = previous?.positions[position]
   const change = before ? scoreChange(before.score, now.score) : 0
-  const bars: [string, Score][] = [['İlk 11', now.starters], ['İlk yedek', now.depth]]
+  const bars: [string, Score][] = [[msg.strength.starters, now.starters], [msg.strength.firstReserve, now.depth]]
   return (
     <div aria-live="polite" className="rounded-lg border border-line bg-raised p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold">{POSITION_NAMES[position]}</h3>
+          <h3 className="font-semibold">{msg.positions[position]}</h3>
           <p className="text-xs text-soft">
-            {now.score === null ? 'Bu mevkide verisi olan oyuncu yok' : now.slots === 0 ? 'Takım bu mevkiyi genelde kullanmıyor'
-              : [`${tone(now.score)!.name} düzey`, strong && 'takımın güçlü halkası', weak && 'takımın zayıf halkası'].filter(Boolean).join(', ')}
+            {now.score === null ? msg.strength.noData : now.slots === 0 ? msg.strength.unused
+              : [msg.strength.level(msg.tone[tone(now.score)!.name]), strong && msg.strength.strongLink, weak && msg.strength.weakLink].filter(Boolean).join(', ')}
           </p>
         </div>
         <p className="flex items-center gap-2 text-3xl font-semibold tabular-nums" style={{ color: colorOf(now.score) }}>
@@ -81,7 +83,7 @@ function Detail({ position, strength, previous, people, weak, strong }: {
       {now.score !== null && (
         <dl className="mt-3 space-y-2 text-xs">
           {bars.map(([label, score]) => (
-            <div key={label} className="grid grid-cols-[4.5rem_minmax(0,1fr)_1.5rem] items-center gap-2">
+            <div key={label} className="grid grid-cols-[5.5rem_minmax(0,1fr)_1.5rem] items-center gap-2">
               <dt className="text-soft">{label}</dt>
               <dd aria-hidden="true" className="h-1.5 rounded-full bg-line">
                 <div className="h-1.5 rounded-full" style={{ width: `${score ?? 0}%`, background: colorOf(score) }} />
@@ -95,7 +97,7 @@ function Detail({ position, strength, previous, people, weak, strong }: {
         <p key={g.label} className="mt-3 text-sm">
           <span className="block text-xs text-soft">{g.label}</span>
           {g.players.map((p, i) => (
-            <span key={p.id}>{i > 0 && ', '}<a href={link.player(p.id)} className="hover:underline">{p.name}</a></span>
+            <span key={p.id}>{i > 0 && ', '}<a href={link.player(p.id)} className={tapLink}>{p.name}</a></span>
           ))}
         </p>
       ))}
@@ -113,7 +115,7 @@ export function StrengthMap({ strength, previous, people }: {
   // Seçim yapılmadıysa en çok değişen, değişiklik yoksa en zayıf mevki açıktır.
   const size = (p: Position) => Math.abs(scoreChange(previous!.positions[p].score, strength.positions[p].score))
   const selected = picked ?? [...changed].sort((a, b) => size(b) - size(a))[0] ?? weak[0] ?? 'GK'
-  const names = (list: Position[]) => list.map((p) => POSITION_NAMES[p]).join(' ve ')
+  const names = (list: Position[]) => list.map((p) => msg.positions[p]).join(` ${msg.and} `)
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div className="relative mx-auto w-full max-w-80">
@@ -122,11 +124,11 @@ export function StrengthMap({ strength, previous, people }: {
           const { score, slots } = strength.positions[p]
           const { x, y } = PITCH_SPOTS[p]
           const change = previous ? scoreChange(previous.positions[p].score, score) : 0
-          const note = strong.includes(p) ? 'güçlü halka' : weak.includes(p) ? 'zayıf halka' : ''
+          const note = strong.includes(p) ? msg.strength.strong : weak.includes(p) ? msg.strength.weak : ''
           const color = colorOf(score)
           return (
             <button key={p} type="button" aria-pressed={p === selected} onClick={() => setPicked(p)}
-              aria-label={`${POSITION_NAMES[p]}: ${score === null ? 'veri yok' : Math.round(score)}${note && `, ${note}`}${change ? `, değişim ${change}` : ''}`}
+              aria-label={`${msg.positions[p]}: ${score === null ? msg.strength.none : Math.round(score)}${note && `, ${note}`}${change ? `, ${msg.strength.change(change)}` : ''}`}
               className={`absolute flex size-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full border-2 leading-none transition-transform hover:scale-110 ${p === selected ? 'scale-110 ring-2 ring-ink' : ''} ${slots === 0 || score === null ? 'opacity-60' : ''}`}
               style={{ left: `${x}%`, top: `${y}%`, borderColor: color, borderStyle: weak.includes(p) ? 'dashed' : 'solid',
                 background: strong.includes(p) ? color : 'var(--color-ground)', color: strong.includes(p) ? 'var(--color-ground)' : 'var(--color-ink)' }}>
@@ -147,19 +149,19 @@ export function StrengthMap({ strength, previous, people }: {
         {strong.length > 0 && (
           <dl className="space-y-2 text-sm">
             <div className="flex items-center gap-2.5">
-              <dt className="flex items-center gap-2 whitespace-nowrap text-soft"><span aria-hidden="true" className="size-3 rounded-full bg-ink" />Güçlü halka</dt>
+              <dt className="flex items-center gap-2 whitespace-nowrap text-soft"><span aria-hidden="true" className="size-3 rounded-full bg-ink" />{msg.strength.strong}</dt>
               <dd>{names(strong)}</dd>
             </div>
             <div className="flex items-center gap-2.5">
-              <dt className="flex items-center gap-2 whitespace-nowrap text-soft"><span aria-hidden="true" className="size-3 rounded-full border-2 border-dashed border-ink" />Zayıf halka</dt>
+              <dt className="flex items-center gap-2 whitespace-nowrap text-soft"><span aria-hidden="true" className="size-3 rounded-full border-2 border-dashed border-ink" />{msg.strength.weak}</dt>
               <dd>{names(weak)}</dd>
             </div>
           </dl>
         )}
-        <ul aria-label="Skor aralıkları" className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-soft">
+        <ul aria-label={msg.strength.scale} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-soft">
           {[...TONES].reverse().map((t) => (
             <li key={t.name} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-full" style={{ background: t.color }} />{t.name} {t.min > 0 ? `${t.min}+` : ''}
+              <span aria-hidden="true" className="size-2 rounded-full" style={{ background: t.color }} />{msg.tone[t.name]} {t.min > 0 ? `${t.min}+` : ''}
             </li>
           ))}
         </ul>
@@ -174,15 +176,15 @@ export function StrengthChanges({ before, after }: { before: PositionalStrength;
   const arrow = (a: Score, b: Score) => (
     <span className="tabular-nums">{text(a)} → <span className={(b ?? 0) > (a ?? 0) ? 'font-semibold text-up' : (b ?? 0) < (a ?? 0) ? 'font-semibold text-down' : ''}>{text(b)}</span></span>
   )
-  if (moved.length === 0) return <p className="text-xs text-soft">Mevki skorları değişmedi.</p>
+  if (moved.length === 0) return <p className="text-xs text-soft">{msg.strength.unchanged}</p>
   return (
     <ul className="space-y-0.5 text-xs">
       {moved.map((p) => {
         const line = LINES.find((l) => LINE_POSITIONS[l].includes(p))!
         return (
           <li key={p}>
-            {POSITION_NAMES[p]} {arrow(before.positions[p].score, after.positions[p].score)}
-            {line !== 'GK' && <span className="text-soft"> ({LINE_NAMES[line].toLocaleLowerCase('tr')} hattı {arrow(before.lines[line], after.lines[line])})</span>}
+            {msg.positions[p]} {arrow(before.positions[p].score, after.positions[p].score)}
+            {line !== 'GK' && <span className="text-soft"> ({msg.strength.line(lower(msg.lines[line]))} {arrow(before.lines[line], after.lines[line])})</span>}
           </li>
         )
       })}

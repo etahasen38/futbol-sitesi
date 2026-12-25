@@ -133,7 +133,7 @@ it('sezon satırları lig ve UEFA toplamını gösterir', () => {
   const scorer = players.reduce((a, b) => (b.season_stats.goals > a.season_stats.goals ? b : a))
   const unused = players.find((p) => p.season_stats.matches === 0)!
   const rows = seasonRows(scorer, unused)
-  expect(rows.map((r) => r.label)).toEqual(['Maç', 'Dakika', 'Gol', 'Asist', 'G+A / 90 dk'])
+  expect(rows.map((r) => r.label)).toEqual(['Maç', 'Dakika', 'Gol', 'Asist', 'G+A / 90'])
   expect(rows[2]).toMatchObject({ text: [String(scorer.season_stats.goals), '0'], better: 0 })
   expect(rows[4]).toMatchObject({ better: null })
 })
@@ -207,7 +207,7 @@ describe('keşif filtreleri', () => {
 
 describe('mevki gücü gösterimi', () => {
   it('renk ekranda yazan tam sayıya göre seçilir', () => {
-    expect([tone(79.4)!.name, tone(79.6)!.name, tone(0)!.name, tone(100)!.name]).toEqual(['Güçlü', 'Elit', 'Zayıf', 'Elit'])
+    expect([tone(79.4)!.name, tone(79.6)!.name, tone(0)!.name, tone(100)!.name]).toEqual(['strong', 'elite', 'weak', 'elite'])
     expect(tone(null)).toBeNull()
     expect(scoreChange(62.6, 54.4)).toBe(-9)
     expect(scoreChange(null, 50)).toBe(0)

@@ -1,4 +1,5 @@
-import { PITCH_SPOTS, POSITION_NAMES } from '../leagues'
+import { msg } from '../i18n'
+import { PITCH_SPOTS } from '../leagues'
 import { POSITIONS, type Player } from '../types'
 import { PitchField } from './PitchField'
 
@@ -7,8 +8,8 @@ export type PitchPlayer = Pick<Player, 'primary_position' | 'secondary_positions
 /** Yan mevkiler soluk, asıl mevki parlak; tahmini mevki kesik çizgiyle çizilir. */
 export function Pitch({ player, color = 'var(--color-ink)' }: { player: PitchPlayer; color?: string }) {
   const { primary_position: primary, secondary_positions: secondary, position_estimated: estimated } = player
-  const label = `${estimated ? 'Tahmini mevki' : 'Mevki'}: ${POSITION_NAMES[primary]}${
-    secondary.length ? `. Yan mevki: ${secondary.map((p) => POSITION_NAMES[p]).join(', ')}` : ''}`
+  const label = `${estimated ? msg.common.estimatedPosition : msg.common.position}: ${msg.positions[primary]}${
+    secondary.length ? `. ${msg.common.otherPositions}: ${secondary.map((p) => msg.positions[p]).join(', ')}` : ''}`
   return (
     <PitchField label={label} className="mx-auto max-w-52">
       {POSITIONS.map((p) => {

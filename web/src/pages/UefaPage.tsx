@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { ScenarioTeam } from '../components/SquadPanel'
-import { Badge, cell, Chance, fromLg, fromSm, headCell, heat, Highlights, nameCell, Notice, TableFrame } from '../components/ui'
+import { Badge, cell, Chance, fromLg, fromSm, headCell, heat, Highlights, nameCell, tapLink, Notice, SubTabs, TableFrame } from '../components/ui'
 import { PRECISION, WhatIf, type Precision } from '../components/WhatIf'
 import { useLeagues, useTournaments, type Index } from '../data'
 import { goalDifference, percent } from '../format'
-import { CUP_NAMES } from '../leagues'
+import { msg } from '../i18n'
 import { cupOutcomes } from '../outcomes'
 import { link, readScenario, replace } from '../router'
 import { knownScenario, playerIds, scenarioPlayers, summarize } from '../scenario'
@@ -13,13 +13,11 @@ import type { CupInput } from '../sim/tournament'
 import { useSimulation } from '../sim/useSimulation'
 import type { CupId, Player, Tournament } from '../types'
 
-const OUTSIDE_NOTE = 'Genel Güç İndeksi ile simüle edilir'
-
 const ZONES = [
-  { name: 'İlk 8, son 16 turuna doğrudan', color: 'var(--color-up)', until: 8 },
-  { name: '9-24, play-off', color: 'var(--color-mid)', until: 24 },
-  { name: '25-36, elenir', color: 'var(--color-down)', until: 36 },
-]
+  { key: 'top8', color: 'var(--color-up)', until: 8 },
+  { key: 'playoff', color: 'var(--color-mid)', until: 24 },
+  { key: 'out', color: 'var(--color-down)', until: 36 },
+] as const
 const zone = (position: number) => ZONES.find((z) => position <= z.until)!
 
 function Standings({ tournament }: { tournament: Tournament }) {
@@ -27,20 +25,20 @@ function Standings({ tournament }: { tournament: Tournament }) {
   return (
     <div>
       <TableFrame>
-        <caption className="sr-only">{CUP_NAMES[tournament.id]} lig aşaması puan durumu</caption>
+        <caption className="sr-only">{msg.uefa.caption(msg.cups[tournament.id])}</caption>
         <thead className="border-b border-line">
           <tr>
-            <th scope="col" title="Sıra" className={`${headCell} text-right`}>#</th>
-            <th scope="col" className={`${headCell} text-left`}>Takım</th>
-            <th scope="col" title="Oynanan maç" className={`${headCell} ${fromSm} text-right`}>O</th>
-            <th scope="col" title="Galibiyet" className={`${headCell} ${fromLg} text-right`}>G</th>
-            <th scope="col" title="Beraberlik" className={`${headCell} ${fromLg} text-right`}>B</th>
-            <th scope="col" title="Mağlubiyet" className={`${headCell} ${fromLg} text-right`}>M</th>
-            <th scope="col" title="Averaj" className={`${headCell} ${fromSm} text-right`}>Av</th>
-            <th scope="col" title="Puan" className={`${headCell} text-right`}>P</th>
-            <th scope="col" className={`${headCell} text-right`}>İlk 8</th>
-            <th scope="col" className={`${headCell} text-right`}>Play-off</th>
-            <th scope="col" className={`${headCell} text-right`}><span className="sm:hidden">Şamp.</span><span className="max-sm:hidden">Şampiyonluk</span></th>
+            <th scope="col" title={msg.common.rank} className={`${headCell} text-right`}>#</th>
+            <th scope="col" className={`${headCell} text-left`}>{msg.common.team}</th>
+            <th scope="col" title={msg.league.playedHint} className={`${headCell} text-right`}>{msg.league.played}</th>
+            <th scope="col" title={msg.league.wonHint} className={`${headCell} ${fromLg} text-right`}>{msg.league.won}</th>
+            <th scope="col" title={msg.league.drawnHint} className={`${headCell} ${fromLg} text-right`}>{msg.league.drawn}</th>
+            <th scope="col" title={msg.league.lostHint} className={`${headCell} ${fromLg} text-right`}>{msg.league.lost}</th>
+            <th scope="col" title={msg.league.differenceHint} className={`${headCell} ${fromSm} text-right`}>{msg.league.difference}</th>
+            <th scope="col" title={msg.league.pointsHint} className={`${headCell} text-right`}>{msg.league.points}</th>
+            <th scope="col" className={`${headCell} text-right`}>{msg.outcome.top8_prob}</th>
+            <th scope="col" className={`${headCell} ${fromSm} text-right`}>{msg.outcome.playoff_prob}</th>
+            <th scope="col" className={`${headCell} text-right`}><span className="sm:hidden">{msg.outcomeShort.title_prob}</span><span className="max-sm:hidden">{msg.outcome.title_prob}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -52,17 +50,17 @@ function Standings({ tournament }: { tournament: Tournament }) {
               <tr key={r.team_id} className={`border-b last:border-0 hover:bg-raised ${last ? 'border-soft/60' : 'border-line'}`}>
                 <td className={cell} style={{ boxShadow: `inset 3px 0 0 ${color}`, color }}>{r.position}</td>
                 <th scope="row" className={nameCell}>
-                  {team.league ? <a href={link.team(team.id)} className="hover:underline">{team.name}</a> : team.name}
-                  {!team.league && <span className="ml-2 font-normal max-sm:hidden"><Badge title={OUTSIDE_NOTE}>Genel indeks</Badge></span>}
+                  {team.league ? <a href={link.team(team.id)} className={tapLink}>{team.name}</a> : team.name}
+                  {!team.league && <span className="ml-2 font-normal max-sm:hidden"><Badge title={msg.uefa.outside}>{msg.uefa.outsideShort}</Badge></span>}
                 </th>
-                <td className={`${cell} ${fromSm}`}>{r.played}</td>
+                <td className={cell}>{r.played}</td>
                 <td className={`${cell} ${fromLg}`}>{r.won}</td>
                 <td className={`${cell} ${fromLg}`}>{r.drawn}</td>
                 <td className={`${cell} ${fromLg}`}>{r.lost}</td>
                 <td className={`${cell} ${fromSm}`}>{goalDifference(r.goal_difference)}</td>
                 <td className={`${cell} text-base font-bold`}>{r.points}</td>
                 <td className={cell} style={heat(r.top8_prob, 'up')}><Chance value={r.top8_prob} /></td>
-                <td className={cell} style={heat(r.playoff_prob, 'mid')}><Chance value={r.playoff_prob} /></td>
+                <td className={`${cell} ${fromSm}`} style={heat(r.playoff_prob, 'mid')}><Chance value={r.playoff_prob} /></td>
                 <td className={cell} style={heat(r.title_prob)}><Chance value={r.title_prob} /></td>
               </tr>
             )
@@ -70,13 +68,13 @@ function Standings({ tournament }: { tournament: Tournament }) {
         </tbody>
       </TableFrame>
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-soft">
-        {ZONES.map((z) => <li key={z.name} className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px]" style={{ background: z.color }} />{z.name}</li>)}
+        {ZONES.map((z) => <li key={z.key} className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-[3px]" style={{ background: z.color }} />{msg.uefa[z.key]}</li>)}
       </ul>
       <p className="mt-2 text-xs text-soft">
         {tournament.league_phase_complete
-          ? 'Lig aşaması tamamlandı; ilk 8 ve play-off kesinleşti. Şampiyonluk olasılığı eleme turlarının simülasyonundan gelir.'
-          : 'İlk 8 ve play-off, lig aşaması sonundaki sıra için; şampiyonluk, kupanın sonu için hesaplanan olasılıktır.'}
-        {' '}On ligin dışından gelen takımların kadro verisi yoktur, bu takımlar Genel Güç İndeksi ile simüle edilir.
+          ? msg.uefa.complete
+          : msg.uefa.ongoing}
+        {' '}{msg.uefa.outsideNote}
       </p>
     </div>
   )
@@ -112,8 +110,8 @@ function CupSimulator({ index, tournament, players, squads, mods, dropped, wante
 
   return (
     <>
-      {error && <p role="alert" className="mb-3 text-sm text-down">Kadro yüklenemedi: {error}</p>}
-      <WhatIf index={index} competition={CUP_NAMES[tournament.id]} teams={teams} own={own} involved={players} teamId={teamId} onTeam={setPicked}
+      {error && <p role="alert" className="mb-3 text-sm text-down">{msg.uefa.squadFailed(error)}</p>}
+      <WhatIf index={index} competition={msg.cups[tournament.id]} teams={teams} own={own} involved={players} teamId={teamId} onTeam={setPicked}
         mods={mods} dropped={dropped} onChange={(next) => replace(link.uefa(tournament.id, 'whatif', next))} summary={summary}
         outcomes={cupOutcomes(tournament.league_phase_complete)} sim={sim} precision={precision} onPrecision={setPrecision} />
     </>
@@ -130,33 +128,32 @@ function CupScenario({ index, tournament, query }: { index: Index; tournament: T
     const changed = new Set([...players.map((p) => p.team_id), ...mods.transferredPlayers.map((t) => t.toTeamId)])
     return ready ? [...leagues.values()].flatMap((l) => l.teams).filter((t) => changed.has(t.id)).map(({ id, depth_chart }) => ({ id, depth_chart })) : []
   }, [ready, players, leagues, mods])
-  if (!ready) return <Notice error={error}>Simülatör yükleniyor…</Notice>
+  if (!ready) return <Notice error={error}>{msg.site.loadingName(msg.nav.simulator)}</Notice>
   return <CupSimulator index={index} tournament={tournament} players={players} squads={squads} mods={mods} dropped={dropped} wanted={query.get('team')} />
 }
 
 export function UefaPage({ cup, query, index }: { cup: CupId; query: URLSearchParams; index: Index }) {
   const { data, error } = useTournaments()
-  if (!data) return <Notice error={error}>UEFA turnuvaları yükleniyor…</Notice>
+  if (!data) return <Notice error={error}>{msg.site.loadingName(msg.nav.uefa)}</Notice>
   const tournament = data.tournaments.find((t) => t.id === cup)
-  if (!tournament) return <Notice>{CUP_NAMES[cup]} kurası henüz çekilmedi.</Notice>
+  if (!tournament) return <Notice>{msg.uefa.notDrawn(msg.cups[cup])}</Notice>
   const mods = readScenario(query)
   const whatIf = query.get('view') === 'whatif' || mods.removedPlayerIds.length + mods.transferredPlayers.length > 0
   const name = new Map(tournament.teams.map((t) => [t.id, t]))
   const favourites = [...tournament.standings].sort((a, b) => b.title_prob - a.title_prob).slice(0, 3)
-  const tab = (active: boolean) => `border-b-2 px-1 pb-2 text-sm ${active ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{CUP_NAMES[cup]}</h1>
-      <nav aria-label="Turnuva görünümü" className="flex gap-6 border-b border-line">
-        <a href={link.uefa(cup)} aria-current={whatIf ? undefined : 'page'} className={tab(!whatIf)}>Puan durumu ve olasılıklar</a>
-        <a href={link.uefa(cup, 'whatif', mods)} aria-current={whatIf ? 'page' : undefined} className={tab(whatIf)}>What-If simülatörü</a>
-      </nav>
+      <h1 className="text-2xl font-semibold">{msg.cups[cup]}</h1>
+      <SubTabs label={msg.uefa.view} tabs={[
+        { name: msg.uefa.table, href: link.uefa(cup), active: !whatIf },
+        { name: msg.league.whatIf, href: link.uefa(cup, 'whatif', mods), active: whatIf },
+      ]} />
       {whatIf
         ? <CupScenario key={cup} index={index} tournament={tournament} query={query} />
         : <>
           <Highlights items={favourites.map((r, i) => {
             const team = name.get(r.team_id)!
-            return { label: `Şampiyonluk favorisi, ${i + 1}.`, name: team.name, href: team.league ? link.team(team.id) : undefined, value: percent(r.title_prob) }
+            return { label: msg.uefa.favourite(i + 1), name: team.name, href: team.league ? link.team(team.id) : undefined, value: percent(r.title_prob) }
           })} />
           <Standings tournament={tournament} />
         </>}

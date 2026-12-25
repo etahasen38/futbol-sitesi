@@ -1,14 +1,14 @@
 import { POSITIONS, type Position, type PositionalStrength, type Score } from './types'
 
 export const TONES = [
-  { min: 80, name: 'Elit', color: 'var(--color-score-5)' },
-  { min: 65, name: 'Güçlü', color: 'var(--color-score-4)' },
-  { min: 50, name: 'İyi', color: 'var(--color-score-3)' },
-  { min: 35, name: 'Orta', color: 'var(--color-score-2)' },
-  { min: 0, name: 'Zayıf', color: 'var(--color-score-1)' },
+  { min: 80, name: 'elite', color: 'var(--color-score-5)' },
+  { min: 65, name: 'strong', color: 'var(--color-score-4)' },
+  { min: 50, name: 'good', color: 'var(--color-score-3)' },
+  { min: 35, name: 'fair', color: 'var(--color-score-2)' },
+  { min: 0, name: 'weak', color: 'var(--color-score-1)' },
 ] as const
 
-/** Skorun rengi ve sözcüğü; skor yoksa null */
+/** Skorun rengi ve düzeyi (adı msg.tone'da); skor yoksa null */
 export const tone = (score: Score) => (score === null ? null : TONES.find((t) => Math.round(score) >= t.min)!)
 
 /** Takımın kendi içindeki en güçlü ve en zayıf iki mevkisi. Kullanmadığı mevkiler sayılmaz. */

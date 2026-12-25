@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { ScenarioTeam } from '../components/SquadPanel'
-import { Notice } from '../components/ui'
+import { Notice, SubTabs } from '../components/ui'
 import { PRECISION, WhatIf, type Precision } from '../components/WhatIf'
 import { useLeagues, type Index, type League } from '../data'
+import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import { LEAGUE_OUTCOMES } from '../outcomes'
 import { link, readScenario, replace } from '../router'
@@ -36,12 +37,16 @@ function Simulator({ index, league, players, squads, mods, dropped, wanted }: {
   const own = useMemo(() => league.players.filter((p) => p.team_id === teamId), [league, teamId])
 
   return (
-    <>
-      <h1 className="mb-5 text-2xl font-semibold">{leagueName(league.id)} simülatörü</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{leagueName(league.id)}</h1>
+      <SubTabs label={msg.league.view} tabs={[
+        { name: msg.league.standings, href: link.league(league.id), active: false },
+        { name: msg.league.whatIf, href: link.simulator(league.id, mods), active: true },
+      ]} />
       <WhatIf index={index} competition={leagueName(league.id)} teams={teams} own={own} involved={players} teamId={teamId} onTeam={setPicked}
         mods={mods} dropped={dropped} onChange={(next) => replace(link.simulator(league.id, next))} summary={summary}
         outcomes={LEAGUE_OUTCOMES} sim={sim} precision={precision} onPrecision={setPrecision} />
-    </>
+    </div>
   )
 }
 
@@ -50,6 +55,6 @@ export function SimulatorPage({ code, query, index }: { code: string; query: URL
   const { leagues, ready, error } = useLeagues([code, ...playerIds(mods).map((id) => index.byId.get(id)!.league)])
   const players = useMemo(() => (ready ? scenarioPlayers(mods, index, leagues) : []), [ready, mods, index, leagues])
   const squads = useMemo(() => (ready ? [...leagues.values()].flatMap((l) => l.teams) : []), [ready, leagues, mods])
-  if (!ready) return <Notice error={error}>Simülatör yükleniyor…</Notice>
+  if (!ready) return <Notice error={error}>{msg.site.loadingName(msg.nav.simulator)}</Notice>
   return <Simulator key={code} index={index} league={leagues.get(code)!} players={players} squads={squads} mods={mods} dropped={dropped} wanted={query.get('team')} />
 }

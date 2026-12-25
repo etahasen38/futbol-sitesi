@@ -1,4 +1,5 @@
 import { decimal, euroMillions, integer, ratio, signed } from './format'
+import { msg } from './i18n'
 import type { Player } from './types'
 
 export interface CompareRow {
@@ -26,15 +27,15 @@ const rowOf = (a: Player, b: Player) =>
 export function compareRows(a: Player, b: Player): CompareRow[] {
   const row = rowOf(a, b)
   return [
-    row('Güç İndeksi', (p) => p.player_elo, (p) => String(Math.round(p.player_elo))),
-    row('Tahmini değer', (p) => p.market_value_eur, (p) => euroMillions(p.market_value_eur)),
-    row('Etki Puanı', (p) => p.impact_elo, (p) => decimal(p.impact_elo)),
-    row('Son 6 maç, güç', (p) => trend(p, 'elo_delta'), (p) => {
+    row(msg.metric.power, (p) => p.player_elo, (p) => String(Math.round(p.player_elo))),
+    row(msg.metric.value, (p) => p.market_value_eur, (p) => euroMillions(p.market_value_eur)),
+    row(msg.metric.impact, (p) => p.impact_elo, (p) => decimal(p.impact_elo)),
+    row(msg.compare.last6Power, (p) => trend(p, 'elo_delta'), (p) => {
       const t = trend(p, 'elo_delta')
       return t === null ? '—' : signed(t) ?? '0'
     }),
-    row('Son 6 maç, değer', (p) => trend(p, 'value_delta'), (p) => signedEuro(trend(p, 'value_delta'))),
-    row('Yaş', (p) => p.age, (p) => (p.age === null ? 'Bilinmiyor' : String(p.age)), false),
+    row(msg.compare.last6Value, (p) => trend(p, 'value_delta'), (p) => signedEuro(trend(p, 'value_delta'))),
+    row(msg.common.age, (p) => p.age, (p) => (p.age === null ? msg.compare.unknown : String(p.age)), false),
   ]
 }
 
@@ -44,10 +45,10 @@ export function seasonRows(a: Player, b: Player): CompareRow[] {
   const count = (key: 'matches' | 'minutes' | 'goals' | 'assists') => (p: Player) => p.season_stats[key]
   const whole = (key: Parameters<typeof count>[0]) => (p: Player) => integer(p.season_stats[key])
   return [
-    row('Maç', count('matches'), whole('matches'), false),
-    row('Dakika', count('minutes'), whole('minutes'), false),
-    row('Gol', count('goals'), whole('goals')),
-    row('Asist', count('assists'), whole('assists')),
-    row('G+A / 90 dk', (p) => p.season_stats.ga_per_90, (p) => (p.season_stats.ga_per_90 === null ? '—' : ratio(p.season_stats.ga_per_90))),
+    row(msg.common.matches, count('matches'), whole('matches'), false),
+    row(msg.common.minutes, count('minutes'), whole('minutes'), false),
+    row(msg.common.goals, count('goals'), whole('goals')),
+    row(msg.common.assists, count('assists'), whole('assists')),
+    row(msg.metric.ga90, (p) => p.season_stats.ga_per_90, (p) => (p.season_stats.ga_per_90 === null ? '—' : ratio(p.season_stats.ga_per_90))),
   ]
 }

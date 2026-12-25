@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { drawScenarioCard } from '../card/cards'
 import type { Index } from '../data'
 import { fileSlug } from '../format'
-import type { OutcomeColumn, OutcomeRow } from '../outcomes'
+import { msg } from '../i18n'
+import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
 import { NO_CHANGES, scenarioTitle, type TeamSummary } from '../scenario'
 import { DEFAULT_ITERATIONS, type Modifications } from '../sim/engine'
 import type { SimState } from '../sim/useSimulation'
@@ -17,7 +18,7 @@ import { DeltaBadge, Panel, Toggle } from './ui'
 export const PRECISION = { fast: DEFAULT_ITERATIONS, high: 10_000 }
 export type Precision = keyof typeof PRECISION
 
-interface Props<K extends string> {
+interface Props<K extends OutcomeKey> {
   index: Index
   /** Lig ya da kupa adı; PNG kartında yazar */
   competition: string
@@ -39,7 +40,7 @@ interface Props<K extends string> {
 }
 
 /** Lig ve UEFA simülatörünün ortak ekranı: solda kadro, sağda sonuçlar. */
-export function WhatIf<K extends string>({
+export function WhatIf<K extends OutcomeKey>({
   index, competition, teams, own, involved, teamId, onTeam, mods, dropped, onChange, summary, outcomes, sim, precision, onPrecision,
 }: Props<K>) {
   const { rows, running, error } = sim
@@ -49,6 +50,14 @@ export function WhatIf<K extends string>({
   const affected = summary.some((s) => names.has(s.teamId))
   const change = summary.find((s) => s.teamId === teamId)?.strength
   const result = rows?.find((r) => r.teamId === teamId)
+  // Dar ekranda sonuçlar kadronun altında kalır; değişikliğin etkisi altta sabit bir özetle görünür.
+  const results = useRef<HTMLElement>(null)
+  const [below, setBelow] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setBelow(!entry!.isIntersecting && entry!.boundingClientRect.top > 0), { rootMargin: '0px 0px -160px' })
+    observer.observe(results.current!)
+    return () => observer.disconnect()
+  }, [])
   const [showMap, setShowMap] = useState(true)
 
   return (
@@ -62,25 +71,25 @@ export function WhatIf<K extends string>({
         })}
         onReset={() => onChange(NO_CHANGES)} />
 
-      <section aria-label="Sonuçlar" aria-busy={running} className="min-w-0 space-y-5">
-        {dropped > 0 && <p role="status" className="text-sm text-soft">Bağlantıdaki {dropped} değişiklik artık veride olmayan bir oyuncu ya da takım içerdiği için uygulanmadı.</p>}
+      <section ref={results} aria-label={msg.whatIf.results} aria-busy={running} className="min-w-0 scroll-mt-20 space-y-5">
+        {dropped > 0 && <p role="status" className="text-sm text-soft">{msg.whatIf.dropped(dropped)}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{affected ? scenarioTitle(mods, index) : 'Kadroyu değiştir, etkisini gör'}</h2>
+          <h2 className="text-lg font-semibold">{affected ? scenarioTitle(mods, index) : msg.whatIf.start}</h2>
           <div className="flex flex-wrap items-center gap-3">
-            <Toggle label="Hassasiyet" options={{ fast: 'Hızlı', high: 'Hassas' }} value={precision} onChange={onPrecision} />
-            <DownloadButton disabled={!affected || running || !rows} fileName={fileSlug('senaryo', competition, scenarioTitle(mods, index))}
-              draw={() => drawScenarioCard({
+            <Toggle label={msg.whatIf.precision} options={{ fast: msg.whatIf.fast, high: msg.whatIf.high }} value={precision} onChange={onPrecision} />
+            <DownloadButton disabled={!affected || running || !rows} fileName={fileSlug(msg.whatIf.fileName, competition, scenarioTitle(mods, index))}
+              draw={(format) => drawScenarioCard({ format,
                 title: scenarioTitle(mods, index), competition, summary, rows: rows!, outcomes, nameOf, updated: index.lastUpdated,
               })} />
           </div>
         </div>
 
         {summary.length > 0 && (
-          <ul aria-label="Değişiklik özeti" className="grid gap-3 sm:grid-cols-2">
+          <ul aria-label={msg.whatIf.summary} className="grid gap-3 sm:grid-cols-2">
             {summary.map((s) => (
               <li key={s.teamId} className="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm">
                 <p className="font-semibold">{names.has(s.teamId)
-                  ? <button type="button" onClick={() => onTeam(s.teamId)} className="cursor-pointer hover:underline">{s.name}</button> : s.name}</p>
+                  ? <button type="button" onClick={() => onTeam(s.teamId)} className="cursor-pointer hover:underline max-md:min-h-11">{s.name}</button> : s.name}</p>
                 <p className="mb-2 text-soft">{s.text}</p>
                 {s.strength && <StrengthChanges {...s.strength} />}
               </li>
@@ -88,29 +97,29 @@ export function WhatIf<K extends string>({
           </ul>
         )}
 
-        {error && <p role="alert" className="text-sm text-down">Simülasyon çalışmadı: {error}</p>}
+        {error && <p role="alert" className="text-sm text-down">{msg.whatIf.failed(error)}</p>}
         <div className={running && rows ? 'opacity-60' : ''}>
           <h3 className="mb-2 text-sm text-soft">{team.name}</h3>
           <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {outcomes.map((o) => (
               <div key={o.key} className="min-w-0 rounded-xl border border-line bg-panel px-4 py-3">
-                <dt className="text-xs text-soft">{o.label}</dt>
+                <dt className="text-xs text-soft">{msg.outcome[o.key]}</dt>
                 <dd className="mt-1 flex items-center gap-2 text-2xl font-semibold tabular-nums">
                   {result ? o.format(result.scenario[o.key]) : '…'}
                   {result && <DeltaBadge value={result.delta[o.key] * o.scale} good={o.good} />}
                 </dd>
-                <dd className="text-xs text-soft tabular-nums">Önce {result ? o.format(result.baseline[o.key]) : '…'}</dd>
+                <dd className="text-xs text-soft tabular-nums">{msg.whatIf.before(result ? o.format(result.baseline[o.key]) : '…')}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         {team.strength && (
-          <Panel title="Kadro Güç Haritası" action={
-            <button type="button" aria-expanded={showMap} onClick={() => setShowMap((x) => !x)} className="cursor-pointer text-sm text-accent hover:underline">
-              {showMap ? 'Sahayı gizle' : 'Sahayı göster'}
+          <Panel title={msg.metric.map} action={
+            <button type="button" aria-expanded={showMap} onClick={() => setShowMap((x) => !x)} className="cursor-pointer text-sm text-accent hover:underline max-md:min-h-11">
+              {showMap ? msg.whatIf.hideMap : msg.whatIf.showMap}
             </button>}
-            note={change ? 'Rozetler, senaryonun Mevki Skoru ve hat skorlarında yarattığı farktır.' : undefined}>
+            note={change ? msg.whatIf.mapNote : undefined}>
             <div className="space-y-5">
               <LineCards strength={change?.after ?? team.strength} previous={change?.before} />
               {showMap && <StrengthMap key={teamId} strength={change?.after ?? team.strength} previous={change?.before} />}
@@ -119,17 +128,34 @@ export function WhatIf<K extends string>({
         )}
 
         <div>
-          <h2 className="mb-3 text-lg font-semibold">Bütün takımlar</h2>
+          <h2 className="mb-3 text-lg font-semibold">{msg.whatIf.allTeams}</h2>
           {rows
             ? <div className={running ? 'opacity-60' : ''}>
               <ResultsTable rows={rows} outcomes={outcomes} nameOf={nameOf} selected={teamId} onSelect={onTeam} />
             </div>
-            : !error && <p className="rounded-xl border border-line bg-panel px-3 py-12 text-center text-sm text-soft">Simüle ediliyor…</p>}
+            : !error && <p className="rounded-xl border border-line bg-panel px-3 py-12 text-center text-sm text-soft">{msg.whatIf.running}</p>}
           <p className="mt-3 text-xs text-soft" aria-live="polite">
-            {running ? 'Hesaplanıyor…' : 'Rozetler mevcut duruma göre farktır; olasılıklarda yüzde puanı olarak yazılır.'}
+            {running ? msg.whatIf.running : msg.whatIf.note}
           </p>
         </div>
       </section>
+
+      {affected && below && (
+        <button type="button" onClick={() => results.current!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+          className="fixed inset-x-0 bottom-(--tabbar) z-10 flex min-h-14 cursor-pointer items-center justify-between gap-3 border-t border-line bg-raised px-4 py-2 text-left text-sm lg:hidden">
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{team.name}</span>
+            <span className={`mt-0.5 flex flex-wrap gap-x-3 text-xs text-soft ${running ? 'opacity-60' : ''}`}>
+              {result
+                ? outcomes.filter((o, i) => i === 0 || o.key === 'title_prob').map((o) => (
+                  <span key={o.key}>{msg.outcomeShort[o.key]} {o.format(result.scenario[o.key])} <DeltaBadge value={result.delta[o.key] * o.scale} good={o.good} /></span>
+                ))
+                : msg.whatIf.running}
+            </span>
+          </span>
+          <span className="font-semibold whitespace-nowrap text-accent">{msg.whatIf.toResults}</span>
+        </button>
+      )}
     </div>
   )
 }

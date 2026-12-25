@@ -29,9 +29,36 @@
   color-scheme: dark;
 }
 
+/* Alt sekme çubuğunun yüksekliği; geniş ekranda çubuk yoktur. */
+:root {
+  --tabbar: 0rem;
+}
+@media (width < 48rem) {
+  :root {
+    --tabbar: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: sheet 0.22s ease-out;
+  }
+  @keyframes sheet {
+    from {
+      transform: translateY(3rem);
+      opacity: 0;
+    }
+  }
+}
+
 body {
   background: var(--color-ground);
   color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
