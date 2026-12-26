@@ -70,22 +70,22 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca yüklenir. Takım sayfası UEFA maçları için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
-**Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz. Oyuncu Elo'sundaki takım payı son 10 maçın ortalamasıdır.
+**Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz.
 
-**Oyuncu Elo'sunda zaman maçla ölçülür.** Takvime bağlı sönümleme yoktur: kulübün maçı yokken Elo ve değer düşmez. Kulübü oynarken 0 dakika alan ilk 2 maçta kaybetmez, sonraki her maçta en çok 2, seride ve sezonda en çok 40 Elo kaybeder. Zayıf takıma ya da lige geçen Elo'suyla aynen gelir; getirdiği fazlalık kendiliğinden erimez, yalnızca maç sonuçlarıyla rakibin gücüne göre değişir (`TRANSFER_K`) ve değerinde eski ligin ölçeği sürer. Milli maçlar (`national_engine.player_games`) turnuva ağırlığıyla girer, `season_stats` toplamlarına girmez. Milli kadro bilgisi `pipeline/cache/national/lineups/` içindedir, silinirse yaklaşık 1.400 maç yeniden indirilir.
+**Oyuncu Elo'su yalnızca oynadığı resmi maçta değişir.** Transfer, lig değişikliği, sezon başı, kaçırılan maç, hazırlık maçı ve başka takımların sonuçları Elo'yu değiştirmez; yeni takımın ya da ligin ortalamasına çekme yoktur. Takım payı ilk maçta kulüp seviyesinden başlar, oyuncuyla taşınır ve maç sonuçlarıyla değişir (`RESULT_K`). Tek maçta en çok 30 Elo (`MATCH_ELO_LIMIT`). Bu kuralı `test_elo_changes_only_in_official_matches` korur. Milli maçlar (`national_engine.player_games`) turnuva ağırlığıyla girer, `season_stats` toplamlarına girmez. Milli kadro bilgisi `pipeline/cache/national/lineups/` içindedir, silinirse yaklaşık 1.400 maç yeniden indirilir.
 
 **Piyasa değeri ataleti** (`config.py`, `VALUE_*`; `player_engine.py`, `match_step`):
 - Formül bir *hedef değer* verir; yayımlanan değer her maçta aradaki farkın %12'sini kapatır.
 - Maç başı sınır: lig +%3,5 / −%2,5, UEFA +%5 / −%3; ayrıca en çok +2,5 M€ / −2 M€.
 - Gol (+%0,8) ve asist (+%0,5) takım sonucundan bağımsız eklenir. Gol ya da asist yapanın değeri o maçta düşmez; kırmızı kart ve kendi kalesine gol istisnadır.
-- Kayıttaki ilk 15 maçta sınırlar uygulanmaz, `value_delta` `null` olur. Elo kaybettiren her kaçırılan maçta değer en çok ‰5 düşer.
+- Kayıttaki ilk 15 maçta sınırlar uygulanmaz, `value_delta` `null` olur. Kaçırılan maçta ve hazırlık maçında değer değişmez.
 - Yaş çarpanı (`AGE_CURVES`, mevkiye göre) sıkıştırmadan sonra uygulanır; önce uygulanırsa yıldızlarda etkisi kaybolur.
 - Bugünkü değer, `value_delta`, `value_delta_7d` ve `history` aynı yoldan (`_walk`) gelir; ayrı hesaplanmaz.
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
 
-**Mevki performansı.** Oyuncu Elo'su = takım seviyesi (takım sonuçları) + süre + mevki içi z-skoru × `PERFORMANCE_ELO`. Sinyaller ve ağırlıkları `config.SCORE_WEIGHTS`'tedir. Ek istatistikler maç kadrosuyla aynı `/summary` yanıtından okunur, `pipeline/cache/stats/` içindedir; silinirse yaklaşık 6.700 maç yeniden indirilir (8 dakika). Boş hücre "kaynakta yok" demektir, sıfır sayılmaz. Oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım kaynakta yoktur; takım toplamını oyunculara bölüştürme. Savunmacının ve kalecinin skoru büyük ölçüde takımıyla paylaşılan yenen gole dayanır, bu yüzden hücumcununkinden daha az güvenilirdir.
+**Mevki performansı.** Oyuncu Elo'su = takım sonuçlarının payı + süre + mevki içi z-skoru × `PERFORMANCE_ELO`. Sinyaller ve ağırlıkları `config.SCORE_WEIGHTS`'tedir. Ek istatistikler maç kadrosuyla aynı `/summary` yanıtından okunur, `pipeline/cache/stats/` içindedir; silinirse yaklaşık 6.700 maç yeniden indirilir (8 dakika). Boş hücre "kaynakta yok" demektir, sıfır sayılmaz. Oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım kaynakta yoktur; takım toplamını oyunculara bölüştürme. Savunmacının ve kalecinin skoru büyük ölçüde takımıyla paylaşılan yenen gole dayanır, bu yüzden hücumcununkinden daha az güvenilirdir.
 
 **Etki Puanı.** `impact_elo` = bu sezonki süre payı × katkı; katkının yarısı takım ortalamasına, yarısı yedeğe göredir ve güçlü görünen yedek puanı eksiye çekmez. Etki, mevki gücü ve What-If `player_elo` yerine `effective_elo` kullanır: az oynayanın Elo'su yedek seviyesine çekilir. `player_elo` ve piyasa değeri bundan etkilenmez.
 

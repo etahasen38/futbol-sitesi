@@ -368,7 +368,8 @@ def external_model(matches):
     return make_model(lineups=pd.concat([rows, abroad, extra]), cups=cups, extra_squad=[(150, "FWD")])
 
 
-def test_player_from_outside_is_flagged_and_damped():
+def test_player_from_outside_is_flagged_and_damped(monkeypatch):
+    monkeypatch.setattr(config, "MATCH_ELO_LIMIT", 1e9)
     elo = {}
     for n in (1, 2, 3, 4):
         model = external_model(n)
@@ -376,6 +377,7 @@ def test_player_from_outside_is_flagged_and_damped():
         assert model.players["is_external_uefa"].sum() == 1 and model.players.at[i, "is_external_uefa"]
         damped = model.snapshot(model.today).at[i, "player_elo"]
         model.players["is_external_uefa"] = False
+        model._states()
         free = model.snapshot(model.today)
         start = free.at[i, "level"] + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5)
         elo[n] = (damped - start) / (free.at[i, "player_elo"] - start)
@@ -559,22 +561,34 @@ def test_nothing_changes_while_the_club_has_no_match():
     assert (winter >= autumn * (1 - 1e-9)).all()
 
 
-def test_missed_matches_cost_little_after_the_second():
-    model = make_model(lineups=without(109, club_events(TEAMS[0])))
-    before, *path = role_path(model, 109)[-7:]
-    steps = -config.ROLE_WEIGHT * np.diff([before, *path])
-    assert steps[:2] == pytest.approx([0, 0])
-    assert (steps[2:] > 0).all() and steps.max() <= config.MISSED_LOSS + 1e-9
+def official_days(model):
+    club = set(zip(model.rows["player_id"], model.rows["day"]))
+    games = model.international[model.international["weight"] > 0]
+    return club | set(zip(games["player_id"], games["day"]))
 
 
-def test_missed_match_loss_is_capped_and_resets(monkeypatch):
-    monkeypatch.setattr(config, "MISSED_LOSS_CAP", 3.0)
+def test_elo_changes_only_in_official_matches():
+    """Kaçırılan maç, sezon arası, transfer ve hazırlık maçı Elo'yu değiştirmez; tek maçtaki değişim sınırlıdır."""
+    lineups = moved_model(1500.0, 1700.0).rows
+    lineups = lineups[~((lineups["player_id"] == 109) & lineups["event_id"].isin(club_events(TEAMS[0])[2:]))]
+    friendly = international_rows(110, "INT-F", goals=5)
+    model = make_model(lineups=lineups[["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]],
+                       international=pd.concat([friendly, international_rows(111, "INT-WC", goals=5)]))
+    played, before = official_days(model), None
+    for d in range(model.day0, model.today + 1):
+        s = model.snapshot(d)
+        now = s["player_elo"].to_numpy()
+        if before is not None:
+            change = np.where(seen, np.abs(now - before), 0)
+            assert change.max() <= config.MATCH_ELO_LIMIT + 1e-9
+            assert all((model.pid[i], d) in played for i in np.flatnonzero(change > 1e-9))
+        before, seen = now, s["seen"].to_numpy()
+
+
+def test_return_from_injury_is_not_punished():
     events = club_events(TEAMS[0])
-    out = role_path(make_model(lineups=without(109, events)), 109)
-    assert config.ROLE_WEIGHT * (out[-7] - out[-1]) == pytest.approx(3.0)
-    back = role_path(make_model(lineups=without(109, events[:3] + events[4:])), 109)[-7:]
-    assert back[4] >= back[3]                               # dönüş maçında pay düşmez
-    assert back[5] == back[6] == pytest.approx(back[4])     # sayaç sıfırlandı: sonraki ilk iki maçta kayıp yok
+    back = role_path(make_model(lineups=without(109, events[:4])), 109)
+    assert (np.diff(back) >= -1e-9).all()
 
 
 def moved_model(weak, strong, wins=None):
@@ -591,19 +605,26 @@ def moved_model(weak, strong, wins=None):
     return model
 
 
-def test_moving_to_a_weaker_club_keeps_the_elo(monkeypatch):
-    monkeypatch.setattr(config, "TRANSFER_K", 0.0)          # maçların etkisi olmadan fark hiç erimez
-    model = moved_model(1500.0, 1700.0)
-    carry = model.state[model.state_key // pe.DAY_BASE == 209][:, 2]
-    assert set(carry.round(6)) == {0.0, 200.0} and carry[-1] == pytest.approx(200)
-    up = moved_model(1700.0, 1500.0)
-    assert (up.state[up.state_key // pe.DAY_BASE == 209][:, 2] == 0).all()     # güçlü takıma geçen yeni seviyeden başlar
+@pytest.mark.parametrize("old, new", [(1700.0, 1500.0), (1500.0, 1800.0)])
+def test_transfer_keeps_the_elo_in_both_directions(monkeypatch, old, new):
+    monkeypatch.setattr(config, "RESULT_K", 0.0)            # maç sonuçlarının etkisi olmadan taban hiç değişmez
+    model = moved_model(new, old)
+    base = model.state[model.state_key // pe.DAY_BASE == 209][:, 2]
+    assert base == pytest.approx(np.full(len(base), old))
 
 
-def test_brought_elo_changes_only_with_results():
+def test_results_move_a_transferred_player():
     last = {wins: elo(moved_model(1500.0, 1700.0, wins), 209, "2026-12-23") for wins in (True, False)}
     keep = elo(moved_model(1500.0, 1700.0), 209, "2026-08-31")
     assert last[True] > keep > last[False]
+
+
+def test_player_weaker_than_the_new_team_rises_faster():
+    def gain(level):
+        path = moved_model(1500.0, level, True)
+        base = path.state[path.state_key // pe.DAY_BASE == 209][:, 2]
+        return base[-1] - base[-7]
+    assert gain(1300.0) > gain(1500.0) > gain(1700.0) > 0
 
 
 def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit=1.0):
@@ -612,11 +633,12 @@ def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit
                               credit=credit, punished=False, yellow_cards=0, red_cards=0, own_goals=0)])
 
 
-def test_international_matches_count_by_weight():
+def test_international_matches_count_by_weight(monkeypatch):
+    monkeypatch.setattr(config, "MATCH_ELO_LIMIT", 1e9)
     plain = elo(make_model(), 109, "2026-12-23")
     gains = [elo(make_model(international=international_rows(109, kind)), 109, "2026-12-23") - plain for kind in ("INT-WC", "INT-CONT", "INT-Q", "INT-F")]
-    assert gains == sorted(gains, reverse=True) and gains[-1] > 0
-    assert list(config.INTERNATIONAL_WEIGHTS.values()) == [1.50, 1.35, 1.10, 0.50]
+    assert gains == sorted(gains, reverse=True) and gains[-2] > 0 and gains[-1] == 0     # hazırlık maçı sayılmaz
+    assert list(config.INTERNATIONAL_WEIGHTS.values()) == [1.50, 1.35, 1.10, 0.0]
     before = make_model(international=international_rows(109))
     assert elo(before, 109, "2026-11-14") == pytest.approx(elo(make_model(), 109, "2026-11-14"))
 

@@ -217,8 +217,7 @@ class PlayerModel:
     def _levels(self) -> None:
         """Takım seviyesi (takım × gün): lig ortalaması + TEAM_WEIGHT * (takımın son maçlardaki Elo'su - lig ortalaması).
 
-        Yalnızca takımın kendi maç günlerinde yenilenir; öteki takımların maçları ve sezon başı ayarı, kulübü
-        oynamayan oyuncunun Elo'sunu değiştirmez."""
+        Yalnızca takımın kendi maç günlerinde yenilenir. Oyuncunun Elo'su buraya yalnızca ilk maçında bağlanır."""
         days = np.arange(self.day0 - 1, self.today + 1)
         form = np.array([self._team_elo(np.full(len(days), c), days, self.elo_form) for c in range(len(self.team_code))])
         names = list(self.team_code)
@@ -229,97 +228,90 @@ class PlayerModel:
         self.last_league = {t: lg for _, leagues in sorted(self.run.members.items()) for lg, teams in leagues.items() for t in teams}
         self.league_base = {lg: form[c].mean(axis=0) for lg, c in codes.items()}
         self.level = np.empty_like(form)
+        self.opening_level = np.empty(len(form))
         for c, name in enumerate(names):
             base = self.league_base[self.last_league[name]]
             raw = base + config.TEAM_WEIGHT * (form[c] - base)
             own = np.array([d for d, *_ in self.team_games.get(c, [])], dtype=int) - days[0]
             last = np.searchsorted(own, days - days[0], side="right") - 1
+            opening = next((d for d, _, s in self.team_games.get(c, ()) if s == config.CURRENT_SEASON), self.today) - days[0] - 1
+            self.opening_level[c] = raw[max(opening, 0)]
             self.level[c] = np.where(last >= 0, raw[own[np.maximum(last, 0)]] if len(own) else raw, raw)
 
     def _team_level(self, code, day):
         return self.level[code, np.clip(day - self.day0 + 1, 0, self.level.shape[1] - 1)]
 
     def _states(self) -> None:
-        """Her oyuncuyu kendi maçlarında yürütür ve her maçtan sonraki durumunu saklar. Durum yalnızca kulübünün oynadığı
-        ya da oyuncunun milli maça çıktığı gün değişir; ilk kulüp maçından öncesi yazılmaz.
+        """Her oyuncuyu oynadığı resmi maçlarda yürütür ve her maçtan sonraki durumunu saklar. Elo başka hiçbir gün değişmez:
+        transfer, sezon başı, kaçırılan maç, hazırlık maçı ve öteki takımların sonuçları onu etkilemez.
 
-        Kulüp değiştirenin eski kulübündeki son maçı ile yenisindeki ilk maçı arasında ne zaman ayrıldığı bilinmez;
-        bu aradaki maçlar kaçırılmış sayılmaz."""
-        role_decay, form_decay = (0.5 ** (1 / n) for n in (
-            config.FORM_HALF_LIFE_MATCHES, config.FORM_HALF_LIFE_MATCHES))
+        `base` Elo'nun takım sonuçlarından gelen payıdır. İlk maçta kulübün seviyesinden başlar, sonra oyuncuyla taşınır ve
+        yalnızca oynadığı maçların sonucuyla, rakibin gücüne göre değişir. Elo = base + süre payı + mevki performansı; bir maçta
+        en çok MATCH_ELO_LIMIT değişir, artan fark sonraki maçlara kalır."""
+        decay = 0.5 ** (1 / config.FORM_HALF_LIFE_MATCHES)
         league_code = [self.last_league[name] for name in self.team_code]
         club = {pid: g for pid, g in self.rows.groupby("player_id")}
-        abroad = {pid: g for pid, g in self.international.groupby("player_id")}
-        keys, states, missed_days, missed_players = [], [], [], []
-        for index, (pid, home) in enumerate(zip(self.pid, self.current_team)):
+        official = self.international[self.international["weight"] > 0]
+        abroad = {pid: g for pid, g in official.groupby("player_id")}
+        keys, states = [], []
+        for pid, external in zip(self.pid, self.players["is_external_uefa"]):
             g = club.get(pid)
             if g is None:
                 continue
-            events: list[tuple] = []  # (gün, tür, takım, sezon, dakika, skor, ağırlık, üstünlük, sonuç)
             team = g["team_id"].map(self.team_code).to_numpy()
-            events += zip(g["day"], repeat("play"), team, g["season"], g["minutes"], g["score"], repeat(1.0), g["edge"], g["result"])
-            on = set(g["event_id"])
+            # (gün, tür, takım, dakika, skor, ağırlık, üstünlük, sonuç)
+            events: list[tuple] = [*zip(g["day"], repeat("play"), team, g["minutes"], g["score"], repeat(1.0), g["edge"], g["result"])]
+            on, day = set(g["event_id"]), g["day"].to_numpy()
             starts = np.flatnonzero(np.r_[True, team[1:] != team[:-1]])
             ends = np.r_[starts[1:] - 1, len(team) - 1]
-            day = g["day"].to_numpy()
-            spans = [(team[a], day[a], day[b]) for a, b in zip(starts, ends)]
-            if team[-1] == home:
-                spans[-1] = (home, spans[-1][1], self.today)
-            elif g["season"].iat[-1] < config.CURRENT_SEASON:  # yaz arasında geldi, yeni kulübünde henüz oynamadı
-                opening = next((d for d, _, s in self.team_games.get(home, ()) if s == config.CURRENT_SEASON), self.today + 1)
-                spans.append((home, opening, self.today))
-            events += [(d, "miss", t, s, 0, 0.0, 1.0, 0.0, 0.0) for t, a, b in spans for d, e, s in self.team_games.get(t, ())
-                       if a <= d <= b and e not in on]
+            events += [(d, "miss", team[a], 0, 0.0, 0.0, 0.0, 0.0) for a, b in zip(starts, ends) for d, e, _ in self.team_games.get(team[a], ())
+                       if day[a] <= d <= day[b] and e not in on]
             if (n := abroad.get(pid)) is not None:
-                events += zip(n["day"], repeat("abroad"), repeat(-1), n["season"], n["minutes"], n["score"], n["weight"], repeat(0.0), repeat(0.0))
+                events += zip(n["day"], repeat("abroad"), repeat(-1), n["minutes"], n["score"], n["weight"], repeat(0.0), repeat(0.0))
             events.sort(key=lambda x: x[0])
 
             role, matches = config.RESERVE_SHARE, float(config.ROLE_PRIOR_MATCHES)
-            left = 0  # eski kulübündeki son maçının günü
-            at, before, brought, carry, apps, missed, series, season, lost = -1, -1, 0.0, 0.0, 0, 0, 0.0, None, 0.0
-            minutes = score = 0.0
-            for d, kind, t, s, m, z, w, edge, result in events:
+            at, before, brought, kept_share, apps, missed = -1, -1, 0.0, 0.0, 0, 0
+            base = elo = minutes = score = 0.0
+            for d, kind, t, m, z, w, edge, result in events:
                 if kind == "miss":
-                    if s != season:
-                        season, lost = s, 0.0
                     missed += 1
-                    loss = min(config.MISSED_LOSS, config.ROLE_WEIGHT * role * (1 - role_decay),
-                               config.MISSED_LOSS_CAP - lost, config.MISSED_LOSS_CAP - series)
-                    if missed > config.MISSED_FREE and loss > 0:
-                        role, lost, series = role - loss / config.ROLE_WEIGHT, lost + loss, series + loss
-                        missed_days.append(d)
-                        missed_players.append(index)
-                else:
-                    fade = form_decay ** w
-                    minutes, score = minutes * fade + w * m, score * fade + w * z
+                    continue
+                fade = decay ** w
+                minutes, score = minutes * fade + w * m, score * fade + w * z
                 if kind == "play":
-                    if s != season:
-                        season, lost = s, 0.0
-                    if at not in (-1, t):  # yeni kulüp: Elo'su olduğu gibi gelir, güçlü takıma geçen yeni seviyeden başlar
-                        kept_share = carry / brought if brought else 0.0
-                        carry = max(0.0, carry + float(self._team_level(at, left) - self._team_level(t, d - 1)))
+                    level, part = float(self._team_level(t, d - 1)), min(m / 90, 1.0)
+                    if not apps:
+                        base = level
+                        elo = base + config.ROLE_WEIGHT * (role - 0.5)
+                    elif at != t:  # Elo aynen taşınır; yalnızca değerin hangi ligin ölçeğiyle okunacağı yenilenir
                         if not (kept_share and league_code[at] == league_code[t]):
                             before, kept_share = at, 1.0
-                        brought = carry / kept_share
-                    if carry:  # getirdiği fazlalık yalnızca maç sonuçlarıyla, rakibin gücüne göre güncellenir
-                        expected_result = 1 / (1 + 10 ** (-(edge + carry) / 400))
-                        carry = max(0.0, carry + config.TRANSFER_K * min(m / 90, 1.0) * (result - expected_result))
+                        brought = max(base - level, 0.0) / kept_share
+                    # Beklenen sonuç takımın değil oyuncunun seviyesine göredir: takımından zayıf görünen kazandıkça yükselir.
+                    expected = 1 / (1 + 10 ** (-(edge + base - level) / 400))
+                    base += config.RESULT_K * part * (result - expected)
+                    kept_share = min(max(base - level, 0.0) / brought, 1.0) if brought else 0.0
                     # Boş geçen en çok iki maç da ortalamaya girer; rotasyon oyuncusunun payı böylece şişmez. Ama her zamanki
-                    # kadar süre alanın payı düşmez: sakatlıktan dönen, kaçırdığı ilk iki maçın cezasını sonradan ödemez.
-                    weight = 1 + min(missed, config.MISSED_FREE)
-                    kept = matches * role_decay ** weight
-                    played = min(m / 90, 1.0)
-                    new = (role * kept + played) / (kept + weight)
-                    role, matches = max(role, new) if played >= role else new, kept + weight
-                    at, left, apps, missed, series = t, d, apps + 1, 0, 0.0
+                    # kadar süre alanın payı düşmez: sakatlıktan dönen, kaçırdığı maçların cezasını sonradan ödemez.
+                    weight = 1 + min(missed, config.MISSED_COUNTED)
+                    kept = matches * decay ** weight
+                    new = (role * kept + part) / (kept + weight)
+                    role, matches = max(role, new) if part >= role else new, kept + weight
+                    at, apps, missed = t, apps + 1, 0
                 if apps:
+                    # Dış ligden gelenin ilk maçları tek başına Elo'yu sıçratmaz.
+                    known = min(apps / (config.EXTERNAL_DAMPED_MATCHES + 1), 1.0) if external else 1.0
+                    share = config.RESERVE_SHARE + known * (role - config.RESERVE_SHARE)
+                    # Mevki içi z-skoru; az oynayanınki ortalamaya çekilir.
+                    shown = known * float(soft_cap(config.PERFORMANCE_ELO * score / ((minutes + config.STATS_PRIOR_MINUTES) / 90), config.PERFORMANCE_CAP))
+                    goal = base + config.ROLE_WEIGHT * (share - 0.5) + shown
+                    elo += min(max(goal - elo, -config.MATCH_ELO_LIMIT), config.MATCH_ELO_LIMIT)
                     keys.append(pid * DAY_BASE + d)
-                    states.append((at, role, carry, apps, minutes, score, before,
-                                   min(carry / brought, 1.0) if brought else 0.0, left))
+                    states.append((at, role, base, minutes, shown, before, kept_share, elo))
         self.state_key = np.array(keys, dtype="int64")
-        self.state = np.array(states, dtype=float).reshape(-1, 9)
+        self.state = np.array(states, dtype=float).reshape(-1, 8)
         self.state_first = np.searchsorted(self.state_key, self.pid * DAY_BASE)
-        self.missed = pd.DataFrame({"day": missed_days, "index": missed_players}, dtype=int)
 
     def _team_elo(self, code, day, values=None):
         i = np.searchsorted(self.elo_key, code * DAY_BASE + day, side="right") - 1
@@ -334,40 +326,26 @@ class PlayerModel:
         seen = end > self.state_first
         state = np.where(seen[:, None], self.state[np.maximum(end - 1, 0)], 0.0)
         played_for = state[:, 0].astype(int)
-        share, carry, apps, minutes, score, before, old, left = state[:, 1:].T
+        share, base, minutes, performed, before, old, player_elo = state[:, 1:].T
 
-        # Geçmişte oyuncunun o günkü takımı, bugün ise güncel kadrosu. Kulüp değiştirenin Elo'su olduğu gibi gelir.
+        # Geçmişte oyuncunun o günkü takımı, bugün ise güncel kadrosu. Kulüp değiştirenin Elo'su olduğu gibi kalır.
         team = np.where(seen & (day < self.today), played_for, self.current_team)
         now = self._team_level(team, day)
         moved = seen & (team != played_for)
-        # Kulüpten ayrılanın seviyesi oradaki son maçının gününde donar; eski kulübünün sonraki maçları onu etkilemez.
-        following = np.minimum(end, len(self.state) - 1)
-        same = (end < len(self.state)) & (self.state_key[following] // DAY_BASE == self.pid)
-        leaving = seen & (np.where(same, self.state[following, 0], self.current_team) != played_for)
-        old_level = self._team_level(played_for, np.where(leaving, left.astype(int), day))
-        now = np.where(leaving & ~moved, old_level, now)
-        extra = np.where(moved, np.maximum(old_level + carry - now, 0.0), np.where(seen, carry, 0.0))
-        level = now + extra
+        # Hiç oynamayanın Elo'su, takımının sezon başındaki seviyesinde bir yedeğinkidir.
+        level = np.where(seen, base, self.opening_level[self.current_team])
+        player_elo = np.where(seen, player_elo, level + config.ROLE_WEIGHT * (config.RESERVE_SHARE - 0.5))
         elo = self._team_elo(team, day)
         names = list(self.team_code)
         league = np.array([self.league_of.get(names[c]) or home for c, home in zip(team, p["league"])])
-        base = {lg: values[day - self.day0 + 1] for lg, values in self.league_base.items()}
+        league_base = {lg: values[day - self.day0 + 1] for lg, values in self.league_base.items()}
         # Eski liginden getirdiği Elo'nun kalan payı kadar eski ligin değer ölçeği geçerlidir; transfer tek başına değeri değiştirmez.
         last_league = np.array([self.last_league[n] for n in names])
         fresh = moved & ((old == 0) | (last_league[played_for] != league))
-        before, old = np.where(fresh, played_for, before).astype(int), np.where(fresh, 1.0, old) * (extra > 0)
+        before, old = np.where(fresh, played_for, before).astype(int), np.where(fresh, 1.0, old) * (~moved | (level > now))
         old_league = np.where(old > 0, last_league[before], league)
-        gap = lambda codes: max(base.values()) - np.array([base[lg] for lg in codes])
+        gap = lambda codes: max(league_base.values()) - np.array([league_base[lg] for lg in codes])
         league_gap = (1 - old) * gap(league) + old * gap(old_league)
-
-        # Mevki içi z-skoru; az oynayanınki ortalamaya çekilir.
-        z = score / ((minutes + config.STATS_PRIOR_MINUTES) / 90)
-        performed = soft_cap(config.PERFORMANCE_ELO * z, config.PERFORMANCE_CAP)
-        # Dış ligden gelenin ilk maçları tek başına Elo'yu sıçratmaz
-        known = np.where(p["is_external_uefa"], np.clip(apps / (config.EXTERNAL_DAMPED_MATCHES + 1), 0, 1), 1)
-        performed = performed * known
-        role = config.RESERVE_SHARE + known * (share - config.RESERVE_SHARE)
-        player_elo = level + config.ROLE_WEIGHT * (role - 0.5) + performed
 
         last = np.searchsorted(self.row_key, self.pid * DAY_BASE + day, side="right")
         year_ago = np.maximum(np.searchsorted(self.row_key, self.pid * DAY_BASE + day - 365, side="right"), self.first)
@@ -580,7 +558,7 @@ class PlayerModel:
         target = np.log(np.maximum(value, config.VALUE_MIN_EUR))
         r = self.rows[(self.rows["day"] > self.value_day0) & self.rows["player_id"].isin(self.pid)]
         columns = ["day", "player_id", "goals", "assists", "punished"]
-        n = self.international[self.international["day"] > self.value_day0]
+        n = self.international[(self.international["day"] > self.value_day0) & (self.international["weight"] > 0)]
         r = pd.concat([r[columns].assign(cup=~r["competition"].isin(config.LEAGUES), weight=1.0, pull=1.0, club=True),
                        n[columns].assign(cup=n["weight"] >= config.VALUE_INTERNATIONAL_CUP_WEIGHT, weight=n["weight"],
                                          pull=n["weight"] * (n["minutes"] / 90).clip(upper=1), club=False)][:1 + (len(n) > 0)])
@@ -588,15 +566,12 @@ class PlayerModel:
             goals=("goals", "sum"), assists=("assists", "sum"), cup=("cup", "max"), punished=("punished", "max"),
             weight=("weight", "max"), pull=("pull", "max"), club=("club", "max"))
         by_day = dict(list(r.groupby("day")))
-        missed = {day: g["index"].to_numpy() for day, g in self.missed.groupby("day")}
 
         value, settled = target.copy(), np.zeros(seen.shape, bool)
         count = seen[0].astype(int)  # değere giren maç sayısı
         for t in range(1, len(target)):
             day, goal = self.value_day0 + t, target[t]
             now = np.where(count > 0, value[t - 1], goal)
-            if len(out := missed.get(day, ())):  # kaçırılan maçta değer yalnızca düşebilir
-                now[out] += np.where(count[out] > 0, np.clip(goal[out] - now[out], -config.VALUE_MISSED_LIMIT, 0), 0)
             m = by_day.get(day, r.iloc[:0])
             i = np.searchsorted(self.pid, m["player_id"])
             m, i = m[known := m["club"].to_numpy(bool) | (count[i] > 0)], i[known]
