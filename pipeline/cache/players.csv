@@ -690,7 +690,7 @@ player_id,name,birth_date,group,nationality
 169557,Samuel Stanton,1994-04-19,MID,Scotland
 169583,Mikael Ishak,,,
 169596,Omri Altman,,,
-169619,Ben Wilson,1992-08-09,MID,England
+169619,Ben Wilson,1992-08-09,GK,England
 169661,Bertrand Traoré,,,
 169753,Anthony Jung,1991-11-03,DEF,Germany
 169818,Patric,,,
@@ -1499,7 +1499,7 @@ player_id,name,birth_date,group,nationality
 213207,Georgios Kyriakopoulos,,,
 213248,Denzel Dumfries,1996-04-18,DEF,Netherlands
 213392,Petros Mantalos,,,
-213535,Moussa Diarra,2000-11-10,FWD,Mali
+213535,Moussa Diarra,2000-11-10,DEF,Mali
 213718,Ibrahim Sangaré,1997-12-02,MID,Ivory Coast
 213725,Ché Adams,1996-07-13,FWD,Scotland
 213924,Daniel Podence,,,
@@ -3608,7 +3608,7 @@ player_id,name,birth_date,group,nationality
 281125,Ian Maatsen,2002-03-10,DEF,Netherlands
 281139,Milan van Ewijk,2000-09-08,DEF,Netherlands
 281140,Sékou Sylla,1999-01-09,FWD,Guinea
-281316,Kevin Rodríguez,2000-03-04,FWD,Ecuador
+281316,Kevin Rodríguez,2005-10-29,DEF,Uruguay
 281385,Borja Sánchez,,,
 281525,Youssef El Kachati,,,
 281531,Drissa Camara,2002-02-18,MID,Ivory Coast
@@ -3954,7 +3954,7 @@ player_id,name,birth_date,group,nationality
 289589,Odhran Casey,,,
 289594,Lumbardh Dellova,1999-01-01,DEF,Kosovo
 289600,Branimir Cipetic,,,
-289645,Evan Ferguson,2004-10-19,MID,Scotland
+289645,Evan Ferguson,2004-10-19,FWD,Republic of Ireland
 289683,Tommi Jyry,,,
 289685,Mikhail Kozlov,,,
 289690,Nikola Cumic,,,
@@ -5990,7 +5990,7 @@ player_id,name,birth_date,group,nationality
 335870,Tjark Ernst,2003-03-15,GK,Germany
 335877,Mateo Del Blanco,2003-10-31,DEF,Argentina
 335909,Christiaan Ravych,2002-07-30,DEF,Belgium
-335913,Alex Matos,2002-07-06,FWD,Brazil
+335913,Alex Matos,2004-10-03,MID,England
 335914,Roman Cerepkai,,,
 335952,Giovanni Bonfanti,,,
 335996,David Jurásek,,,
@@ -6091,7 +6091,7 @@ player_id,name,birth_date,group,nationality
 338950,Kauã Santos,2003-04-11,GK,Brazil
 338959,Weslley Patati,2003-10-01,FWD,Brazil
 339191,Gianluca Prestianni,2006-01-31,FWD,Argentina
-339195,Thiago Fernandez,2007-07-08,DEF,Paraguay
+339195,Thiago Fernández,2007-01-23,FWD,Uruguay
 339198,Christian Ordoñez,2004-07-24,MID,Argentina
 339797,Julio Soler,2005-02-16,DEF,Argentina
 339879,Jamie Gittens,2004-08-08,FWD,England
