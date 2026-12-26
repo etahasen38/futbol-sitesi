@@ -7,7 +7,10 @@ import { field } from './ui'
 export interface PlayerCard {
   id: string
   name: string
-  position: Position
+  /** Oyuncuda mevki; takım kartında yoktur */
+  position?: Position
+  /** Verilmezse oyuncunun profili */
+  href?: string
   estimated?: boolean
   /** Takım, yaş gibi ikinci satır */
   note: string
@@ -21,7 +24,7 @@ export interface PlayerCard {
   main?: [label: string, value: ReactNode]
 }
 
-/** Dar ekranda oyuncu tablosunun yerini alan kartlar. Kartın tamamı oyuncunun profiline gider. */
+/** Dar ekranda oyuncu tablosunun yerini alan kartlar. Kartın tamamı profile gider. Keşfet'te takımlar da bu kartlarla listelenir. */
 export function PlayerCards({ players, sort }: {
   players: PlayerCard[]; sort?: { value: string; onChange: (key: string) => void; options: [key: string, label: string][] }
 }) {
@@ -38,7 +41,7 @@ export function PlayerCards({ players, sort }: {
       <ul className="space-y-2">
         {players.map((p) => (
           <li key={p.id}>
-            <a href={link.player(p.id)} className="block rounded-xl border border-line bg-panel px-3 py-2.5 active:bg-raised">
+            <a href={p.href ?? link.player(p.id)} className="block rounded-xl border border-line bg-panel px-3 py-2.5 active:bg-raised">
               <span className="flex items-center gap-3">
                 {p.rank && <span className="w-6 text-right text-sm text-soft tabular-nums">{p.rank}</span>}
                 <span className="min-w-0 flex-1">
@@ -47,8 +50,8 @@ export function PlayerCards({ players, sort }: {
                   </span>
                   <span className="block truncate text-xs text-soft">{p.note}</span>
                 </span>
-                <span title={p.estimated ? msg.common.estimatedPosition : msg.positions[p.position]}
-                  className="rounded-md bg-raised px-2 py-1 text-xs font-semibold">{p.position}{p.estimated && '?'}</span>
+                {p.position && <span title={p.estimated ? msg.common.estimatedPosition : msg.positions[p.position]}
+                  className="rounded-md bg-raised px-2 py-1 text-xs font-semibold">{p.position}{p.estimated && '?'}</span>}
                 {p.main && (
                   <span className="shrink-0 rounded-lg bg-accent/15 px-2.5 py-1 text-right">
                     <span className="block text-[0.6875rem] text-accent">{p.main[0]}</span>

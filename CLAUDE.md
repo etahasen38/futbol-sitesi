@@ -45,7 +45,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 | `#/league/{lig}` | Puan durumu, güç tablosu, haftanın hareketleri |
 | `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
 | `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
-| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`); oyuncularda Top 10 PNG kartı |
+| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`; takımlarda ayrıca `cup, pmin, pmax`); iki listede de Top 10 PNG kartı |
 | `#/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar |
 | `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet ve oyuncular |
 | `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
@@ -68,7 +68,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Kontrat.** `docs/DATA_CONTRACT.md`, `pipeline/` ile `web/` arasındaki tek arayüzdür ve şemalar doğrudan o dosyadan okunur. Alan eklerken sıra: kontrat → `outputs.py` → `web/src/types.ts`. Çıktı şemaya uymazsa hiçbir dosya yazılmaz.
 
-**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca yüklenir. Takım sayfası UEFA maçları için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
+**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca yüklenir. Takım sayfası UEFA maçları, Keşfet'in takım listesi UEFA durumu için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz.
 
@@ -97,7 +97,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **İki dil.** Ekrana ya da karta çıkan her metin `src/i18n/tr.ts` ve `en.ts`'dedir; bileşene metin yazılmaz (test yakalar). Metin `msg.bölüm.anahtar` diye çizim sırasında okunur, modül düzeyinde sabite kopyalanmaz: dil değişince eski dilde kalır. Sayı, yüzde ve tarihler `format.ts`'ten geçer (`%62,5` / `62.5%`). İlk açılışta tarayıcının dili seçilir; `localStorage`'a yalnızca TR | EN'e dokunulunca `transferlab-lang` yazılır. Tarayıcıda başka bir şey saklanırsa gizlilik metni iki dilde de güncellenir.
 
-**Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları `sm` altında karta döner. Arama listesi (`SearchBox`) `onBlur` ile kapatılmaz: telefonda odak, dokunma tamamlanmadan gidebilir ve seçim kaybolur. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
+**Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları ve Keşfet'in takım tablosu `sm` altında karta döner. Arama listesi (`SearchBox`) `onBlur` ile kapatılmaz: telefonda odak, dokunma tamamlanmadan gidebilir ve seçim kaybolur. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
 
 **Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. Form ve G+A/90 sıralamasında 270 dakikanın altı sona kalır. Haftalık değişim 100'ü aşıyorsa form sayılmaz: oynamadan kulüp değiştirenin indeksi böyle sıçrar (`MAX_FORM`).
 

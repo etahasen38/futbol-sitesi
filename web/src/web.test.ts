@@ -3,7 +3,7 @@ import { segments, ticks } from './chart'
 import { compareRows, seasonRows } from './compare'
 import type { Index } from './data'
 import { countryName } from './countries'
-import { filterPlayers, filterTeams, goalsAssists, joinRows, MAX_FORM, MIN_MINUTES, PLAYER_SORTS, readFilters, topPlayers, topTitle, type PlayerSort } from './explore'
+import { filterPlayers, filterTeams, goalsAssists, joinRows, MAX_FORM, MIN_MINUTES, PLAYER_SORTS, readFilters, TEAM_SORTS, teamCups, topPlayers, topTeams, topTeamTitle, topTitle, type PlayerSort } from './explore'
 import { setMessages } from './i18n'
 import { LEAGUES } from './leagues'
 import { LEAGUE_OUTCOMES } from './outcomes'
@@ -225,6 +225,40 @@ describe('keşif filtreleri', () => {
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
     expect(findTeams('pos=ST&sort=value')[0]!.id).toBe(findTeams('sort=value')[0]!.id)
     expect(findTeams('nat=Türkiye', 'ENG-1').every((t) => t.nations.get('Türkiye')! > 0)).toBe(true)
+  })
+  it('takımlar her ölçüte göre iki yöne de sıralanır', () => {
+    for (const key of Object.keys(TEAM_SORTS) as (keyof typeof TEAM_SORTS)[]) for (const dir of ['asc', 'desc']) {
+      const values = findTeams(`sort=${key}&dir=${dir}`).map(TEAM_SORTS[key].of)
+      const known = values.filter((v) => v !== null)
+      expect(known.length).toBeGreaterThan(0)
+      expect(values.slice(0, known.length)).toEqual([...known].sort((a, b) => (dir === 'asc' ? a - b : b - a)))
+    }
+    expect(findTeams('sort=age')[0]!.id).toBe(findTeams('sort=age&dir=asc')[0]!.id)
+  })
+  it('UEFA durumu ve Güç İndeksi aralığı takımları süzer', () => {
+    const cups = teamCups(readTournaments())
+    const inCup = (q: string) => filterTeams(teams, '', readFilters(new URLSearchParams(q)), cups)
+    const each = ['UCL', 'UEL', 'UECL'].map((c) => inCup(`cup=${c}`))
+    for (const list of each) expect(list.length).toBeGreaterThan(0)
+    expect(each.flat()).toHaveLength(inCup('cup=any').length)
+    expect(inCup('cup=any').length + inCup('cup=none').length).toBe(teams.length)
+    const middle = findTeams('pmin=1500&pmax=1600')
+    expect(middle.length).toBeGreaterThan(0)
+    expect(middle.every((t) => Math.round(t.elo) >= 1500 && Math.round(t.elo) <= 1600)).toBe(true)
+  })
+  it('takım kartının başlığı filtrelerden iki dilde oluşur, form kartına yalnızca o yönde değişenler girer', () => {
+    const title = (q: string, league = '') => topTeamTitle(league, readFilters(new URLSearchParams(q))).title
+    const all = () => [title('sort=att'), title('sort=age', 'TUR-1'), title('cup=UCL&sort=value'), title('pos=CB', 'ENG-1')]
+    try {
+      expect(all()).toEqual(['Avrupa · En Güçlü Hücum Hatları', 'Süper Lig · En Genç Kadrolar', 'Şampiyonlar Ligi · En Değerli Kadrolar', 'Premier League · Mevkisinde En Güçlü Takımlar: Stoper'])
+      setMessages('en')
+      expect(all()).toEqual(['Europe · Strongest Attacks', 'Süper Lig · Youngest Squads', 'Champions League · Most Valuable Squads', 'Premier League · Strongest Teams by Position: Centre-back'])
+    } finally {
+      setMessages('tr')
+    }
+    const fallers = topTeams(findTeams('sort=form&dir=asc'), readFilters(new URLSearchParams('sort=form&dir=asc')))
+    expect(fallers.length).toBeLessThanOrEqual(10)
+    expect(fallers.every((t) => t.elo_delta_7d! < 0)).toBe(true)
   })
   it('milli kadrodaki oyuncunun uyruğu o takımdır, ülke adları Türkçedir', () => {
     const nation = new Map(players.map((p) => [p.id, p.nationality]))

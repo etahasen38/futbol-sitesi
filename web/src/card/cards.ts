@@ -6,9 +6,9 @@ import { leagueName } from '../leagues'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
 import type { Forecast, Match } from '../matchPredictor'
 import { mostAffected, type TeamSummary } from '../scenario'
-import { metricText, type PlayerRow, type PlayerSort } from '../explore'
+import { metricText, teamMetricText, type PlayerRow, type PlayerSort, type TeamRow, type TeamSort } from '../explore'
 import type { playerRanks } from '../stats'
-import { LINES, type Player, type Position, type PositionalStrength, type Team } from '../types'
+import { LINES, type CupId, type Player, type Position, type PositionalStrength, type Team } from '../types'
 import { Card, color, MARGIN, WIDTH, type CardFormat } from './canvas'
 
 const INNER = WIDTH - 2 * MARGIN
@@ -294,19 +294,43 @@ export function drawScenarioCard<K extends OutcomeKey>({ format, title, competit
   return card.canvas
 }
 
-/** Keşfet sayfasındaki filtre ve sıralamanın ilk oyuncuları. Birinci sıra daha büyük bir kutudadır. */
-export function drawTopCard({ format, title, note, players, sort, position, teamName, updated }: {
-  format: CardFormat; title: string; note: string; players: PlayerRow[]; sort: PlayerSort; position: Position | ''
-  teamName: (id: string) => string; updated: string
+export interface TopRow {
+  name: string
+  facts: string
+  value: string
+  color?: string
+}
+
+const facts = (parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' · ')
+
+export const topPlayerRows = (players: PlayerRow[], sort: PlayerSort, position: Position | '', teamName: (id: string) => string): TopRow[] => players.map((p) => ({
+  name: p.name, value: metricText(p, sort), color: sort === 'form' ? direction(p.elo_delta_7d) : undefined,
+  // Yan mevkisiyle listeye girenin iki mevkisi de yazılır.
+  facts: facts([position && position !== p.position ? `${p.position}/${position}` : p.position!, teamName(p.team), sort !== 'age' && p.age !== null && msg.common.yearsShort(p.age)]),
+}))
+
+export const topTeamRows = (teams: TeamRow[], sort: TeamSort, position: Position | '', cups: ReadonlyMap<string, CupId>): TopRow[] => teams.map((t) => {
+  const cup = cups.get(t.id)
+  return {
+    name: t.name, value: teamMetricText(t, sort, position), color: sort === 'form' ? direction(t.elo_delta_7d) : undefined,
+    facts: facts([leagueName(t.league), cup && msg.competitions[cup]]),
+  }
+})
+
+/** Keşfet sayfasındaki filtre ve sıralamanın ilk oyuncuları ya da takımları. Birinci sıra daha büyük bir kutudadır. */
+export function drawTopCard({ format, title, note, rows, measured, updated }: {
+  format: CardFormat; title: string; note: string; rows: TopRow[]
+  /** Gol, asist ve yaş ölçümdür; altına "model tahmini" yazılmaz. */
+  measured: boolean
+  updated: string
 }): HTMLCanvasElement {
-  // Gol, asist ve yaş ölçümdür; altına "model tahmini" yazılmaz.
-  const card = new Card(updated, format, sort === 'total' || sort === 'ga' || sort === 'age')
+  const card = new Card(updated, format, measured)
   const soft = color('soft')
   const accent = color('accent')
   const square = format === 'square'
   const pad = 28
 
-  const kicker = msg.top.kicker(players.length)
+  const kicker = msg.top.kicker(rows.length)
   card.text(kicker, MARGIN, square ? 76 : 92, { size: square ? 34 : 40, weight: 700, color: accent })
   let y = card.twoLines(title, MARGIN, square ? 134 : 164, { size: square ? 48 : 58, weight: 700, max: INNER })
   y += square ? 36 : 46
@@ -315,8 +339,8 @@ export function drawTopCard({ format, title, note, players, sort, position, team
 
   const space = card.height - (square ? 108 : 124) - y
   // Birinci sıra 1,5 satır yer tutar; az oyuncu varsa satırlar sınırsız büyümez.
-  const height = Math.min(square ? 96 : 120, space / (players.length + 0.5))
-  players.forEach((p, i) => {
+  const height = Math.min(square ? 96 : 120, space / (rows.length + 0.5))
+  rows.forEach((row, i) => {
     const first = i === 0
     const h = first ? height * 1.5 - 8 : height
     const k = first ? 1.35 : 1
@@ -330,16 +354,11 @@ export function drawTopCard({ format, title, note, players, sort, position, team
     const small = (square ? 20 : 23) * (first ? 1.15 : 1)
     const base = middle - (name + small + 8) / 2 + name * 0.82
     card.text(String(i + 1), MARGIN + 62, middle + name * 0.38, { size: name * 1.1, weight: 700, align: 'center', color: i < 3 ? accent : soft })
-    const value = metricText(p, sort)
-    const fill = sort === 'form' ? direction(p.elo_delta_7d) : color('ink')
-    const w = card.text(value, RIGHT - pad, middle + name * 0.42, { size: name * 1.25, weight: 700, align: 'right', color: fill })
+    const w = card.text(row.value, RIGHT - pad, middle + name * 0.42, { size: name * 1.25, weight: 700, align: 'right', color: row.color })
     const x = MARGIN + 122
     const max = RIGHT - pad - w - 30 - x
-    card.text(p.name, x, base, { size: name, weight: first ? 700 : 600, max })
-    // Yan mevkisiyle listeye girenin iki mevkisi de yazılır.
-    const place = position && position !== p.position ? `${p.position}/${position}` : p.position!
-    const facts = [place, teamName(p.team), sort !== 'age' && p.age !== null && msg.common.yearsShort(p.age)]
-    card.text(facts.filter(Boolean).join(' · '), x, base + small + 10, { size: small, color: soft, max })
+    card.text(row.name, x, base, { size: name, weight: first ? 700 : 600, max })
+    card.text(row.facts, x, base + small + 10, { size: small, color: soft, max })
     y += first ? height * 1.5 : height
   })
   return card.canvas
