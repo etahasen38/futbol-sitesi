@@ -207,6 +207,50 @@ def test_lineup_minutes_goals_and_unused_subs():
     assert by_player[111][4] == 0 and names[100] == "Oyuncu 100"
 
 
+def goal(team, clock, **extra):
+    return {"scoringPlay": True, "team": {"id": str(team)}, "clock": {"displayValue": clock}, "type": {"type": "goal"}, **extra}
+
+
+def summary(goals=(), score=(0, 0), commentary=(), **stats):
+    sides = [lineup(1, 100), lineup(2, 200)]
+    sides[0]["roster"][1]["stats"] = [{"name": k, "value": float(v)} for k, v in stats.items()]
+    teams = [{"team": {"id": str(t)}, "score": str(s)} for t, s in zip((1, 2), score)]
+    return {"rosters": sides, "keyEvents": list(goals), "commentary": list(commentary), "header": {"competitions": [{"competitors": teams}]}}
+
+
+def stats_of(data):
+    return {r[1]: dict(zip(espn.STAT_COLUMNS, r)) for r in espn.parse_stats(data, 5, 90)}
+
+
+def test_goals_count_only_while_on_the_pitch():
+    """100 numara 60. dakikada çıkar, yerine 111 girer."""
+    out = stats_of(summary([goal(1, "10'"), goal(2, "60'"), goal(1, "61'"), goal(1, "90'+4'")], (3, 1)))
+    on = {p: (out[p]["goals_for"], out[p]["goals_against"]) for p in (100, 111, 101, 201)}
+    assert on == {100: (1, 1), 111: (2, 0), 101: (3, 1), 201: (1, 3)}
+    assert stats_of(summary([goal(1, "10'")], (2, 0)))[101]["goals_for"] == ""        # eksik gol listesi kullanılmaz
+
+
+def test_missing_statistics_stay_empty():
+    shot = {"text": "Attempt missed. X right footed shot. Assisted by Y.", "play": {"type": {"type": "shot-off-target"}, "participants": [
+        {"athlete": {"displayName": "Oyuncu 100"}}, {"athlete": {"displayName": "Oyuncu 101"}}]}}
+    full = stats_of(summary(commentary=[shot], totalShots=3, shotsOnTarget=1, foulsCommitted=2))
+    assert full[101]["shots"] == 3 and full[101]["key_passes"] == 1 and full[100]["shots"] == 0 and full[100]["key_passes"] == 0
+    empty = stats_of(summary(totalShots=0))
+    assert empty[101]["shots"] == empty[101]["saves"] == empty[101]["key_passes"] == ""
+
+
+def test_old_matches_are_completed_once(cached):
+    """İstatistiği eksik eski maç bir kez istenir, kadrosu yeniden yazılmaz; sonraki çalıştırma istek yapmaz."""
+    before = fetch_daily.load_lineups()
+    for path in config.STATS_DIR.rglob("*.csv"):
+        path.unlink()
+    fetch_daily.main([])
+    assert cached.count("/summary") == 5 and fetch_daily.load_lineups().equals(before)
+    assert set(fetch_daily.load_stats()["event_id"]) == set(before["event_id"])
+    fetch_daily.main([])
+    assert cached.count("/summary") == 5
+
+
 def test_red_card_and_stoppage_time_minutes():
     side = lineup(1, 100)
     side["roster"][1]["plays"] = [{"clock": {"displayValue": "45'+2'"}, "redCard": True}]

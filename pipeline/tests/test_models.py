@@ -338,13 +338,23 @@ def test_league_and_absence_hold_back_talent_less():
     assert ratio(120.0, share=0.45) > ratio(0.0, share=0.45)
 
 
-def test_young_productive_attacker_premium():
+def test_young_productive_attacker_premium(monkeypatch):
+    monkeypatch.setattr(config, "VALUE_PERFORMANCE_SHARE", dict.fromkeys(config.POSITIONS, 1.0))
     model = make_model(births={109: "2002-06-01", 209: "1996-01-01", 104: "2002-06-01"})
     model.snapshot(model.today)
     model._tail[:] = 9999.0
     gain = (value_parts(model, performance=120.0, league_gap=0.0, share=0.9)
             / value_parts(model, performance=0.0, league_gap=0.0, share=0.9))
     assert gain[109] == pytest.approx(1.2) and gain[209] == pytest.approx(1) and gain[104] == pytest.approx(1)
+
+
+def test_market_pays_less_for_defensive_performance():
+    model = make_model()
+    model.snapshot(model.today)
+    model._tail[:] = 9999.0
+    elo = model.snapshot(model.today)["player_elo"]
+    gain = value_parts(model, performance=100.0, player_elo=elo + 100) / value_parts(model, performance=0.0, player_elo=elo)
+    assert gain[109] > gain[104] > 1 and gain[109] > gain[101] > 1
 
 
 def external_model(matches):
@@ -396,9 +406,8 @@ def test_snapshot_uses_only_the_past():
     day = int(pe.day_number(["2026-09-05"])[0])
     before = model.snapshot(day)["player_elo"].to_numpy()
     cut = model.rows[model.rows["day"] <= day]
-    model.rows, rate = cut.reset_index(drop=True), model.position_rate
-    model._index()
-    model.position_rate = rate
+    model.rows = cut.reset_index(drop=True)
+    model._index()   # mevki ölçeği (position_fit) bütün veriden gelir, yeniden ölçülmez
     assert model.snapshot(day)["player_elo"].to_numpy() == pytest.approx(before)
 
 
@@ -599,7 +608,7 @@ def test_brought_elo_changes_only_with_results():
 
 def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit=1.0):
     return pd.DataFrame([dict(player_id=player, event_id=9001, team_id=465, date=f"{date}T18:00:00Z", competition=kind, season=2026, opponent="Spain",
-                              minutes=90, goals=goals, assists=0, weight=config.INTERNATIONAL_WEIGHTS[kind], expected_conceded=1.2, conceded=1.0,
+                              minutes=90, goals=goals, assists=0, weight=config.INTERNATIONAL_WEIGHTS[kind], expected_conceded=1.2, conceded=1.0, expected_scored=1.2, scored=2.0,
                               credit=credit, punished=False, yellow_cards=0, red_cards=0, own_goals=0)])
 
 

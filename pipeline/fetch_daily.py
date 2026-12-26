@@ -95,6 +95,22 @@ def load_lineups() -> pd.DataFrame:
     return rows.fillna(dict.fromkeys(counts, 0)).astype(dict.fromkeys(counts, int))
 
 
+def load_stats() -> pd.DataFrame:
+    """Kulüp ve milli maçların oyuncu istatistikleri. Kaynakta olmayan alan NaN'dır."""
+    frames = [pd.read_csv(p) for p in sorted(config.STATS_DIR.glob("*/*.csv"))]
+    if not frames:
+        return pd.DataFrame(columns=espn.STAT_COLUMNS, dtype=float)
+    return pd.concat(frames).drop_duplicates(["event_id", "player_id"], keep="last")
+
+
+def save_stats(folder: str, rows: dict[str, list[tuple]]) -> None:
+    """`rows`: {dosya adı (yıl ya da ay): STAT_COLUMNS satırları}; dosyanın sonuna eklenir."""
+    for name, new in rows.items():
+        path = config.STATS_DIR / folder / f"{name}.csv"
+        old = [pd.read_csv(path, dtype=str, keep_default_na=False)] if path.exists() else []
+        write_csv_atomic(pd.concat([*old, pd.DataFrame(new, columns=espn.STAT_COLUMNS).astype(str)]), path)
+
+
 def load_incidents() -> pd.DataFrame:
     if not config.INCIDENTS_CSV.exists():
         return pd.DataFrame(columns=espn.INCIDENT_COLUMNS, dtype=int)
@@ -119,8 +135,12 @@ def wanted_lineups(matches: pd.DataFrame, cached: set[int]) -> pd.DataFrame:
 
 
 def update_lineups(matches: pd.DataFrame, registry: TeamRegistry) -> tuple[int, int, dict[int, str]]:
-    """(çekilen maç, kalan maç, oyuncu adları). Her partiden sonra yazılır; yarıda kesilirse baştan başlamaz."""
-    todo = wanted_lineups(matches, set(load_lineups()["event_id"]))
+    """(çekilen maç, kalan maç, oyuncu adları). Her partiden sonra yazılır; yarıda kesilirse baştan başlamaz.
+    Kadrosu olup istatistiği eksik olan maç yalnızca istatistiği için yeniden istenir."""
+    lineups = load_lineups()
+    known = set(lineups["event_id"])
+    published = set(lineups.loc[lineups["player_id"].notna(), "event_id"])
+    todo = wanted_lineups(matches, known - (published - set(load_stats()["event_id"])))
     names: dict[int, str] = {}
     fetched = 0
     stale = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=LINEUP_RETRY_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -130,7 +150,8 @@ def update_lineups(matches: pd.DataFrame, registry: TeamRegistry) -> tuple[int, 
             batch[e].competition, e, batch[e].extra_time, registry))
         new: dict[Path, list] = {}
         incidents: list[tuple] = []
-        for event, (rows, found, bad) in results.items():
+        stats: dict[str, dict[str, list]] = {}
+        for event, (rows, found, bad, numbers) in results.items():
             m = batch[event]
             if not rows:
                 if m.date > stale:
@@ -139,9 +160,15 @@ def update_lineups(matches: pd.DataFrame, registry: TeamRegistry) -> tuple[int, 
             names |= found
             incidents += bad
             fetched += 1
+            if numbers:
+                stats.setdefault(m.competition, {}).setdefault(m.date[:7], []).extend(numbers)
+            if event in known:
+                continue
             new.setdefault(lineup_path(m.competition, m.date), []).extend(rows)
         if incidents:  # önce bu: kadrosu yazılmış maç bir daha istenmez
             save_incidents(incidents)
+        for competition, months in stats.items():
+            save_stats(competition, months)
         for path, rows in new.items():
             old = pd.read_csv(path, dtype=str, keep_default_na=False) if path.exists() else None
             df = pd.DataFrame(rows, columns=espn.LINEUP_COLUMNS).astype(str)

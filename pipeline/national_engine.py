@@ -84,6 +84,8 @@ def player_games(matches: pd.DataFrame, lineups: pd.DataFrame, teams: pd.DataFra
         competition=kind, season=season, opponent=pd.Series(opponent, index=rows.index).map(teams.set_index("espn_id")["name"]),
         weight=kind.map(config.INTERNATIONAL_WEIGHTS), expected_conceded=base * strength,
         conceded=np.where(home, rows["away_goals"], rows["home_goals"]).astype(float),
+        expected_scored=(np.where(rows["neutral"], average.mean(), np.where(home, average["home_goals"], average["away_goals"]))) / strength,
+        scored=np.where(home, rows["home_goals"], rows["away_goals"]).astype(float),
         credit=np.clip(strength, *config.INTERNATIONAL_OPPONENT_RANGE),
         punished=rows["red_cards"] + rows["own_goals"] > 0)
 

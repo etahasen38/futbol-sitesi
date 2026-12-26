@@ -13,6 +13,10 @@ MATCH_COLUMNS = ["event_id", "season", "competition", "stage", "date", "home_tea
                  "status", "home_goals", "away_goals", "neutral", "extra_time", "awarded", "advances"]
 LINEUP_COLUMNS = ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]
 INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals", "yellow_cards"]
+# Maç bazlı ek istatistikler; boş hücre "kaynakta yok" demektir, sıfır değildir.
+STAT_COLUMNS = ["event_id", "player_id", "goals_for", "goals_against", "shots", "shots_on_target", "saves", "fouls", "fouled",
+                "key_passes"]
+SHOTS = ("shot-off-target", "shot-on-target", "shot-blocked", "shot-hit-woodwork")
 PLAYER_COLUMNS = ["player_id", "name", "birth_date", "group", "nationality"]
 SQUAD_COLUMNS = ["team_id", "player_id"]
 NOT_PLAYED = ("POSTPONED", "CANCELED", "CANCELLED", "ABANDONED", "SUSPENDED", "FORFEIT")
@@ -85,6 +89,57 @@ def _minute(play: dict) -> int:
     return int(found.group()) if found else 0
 
 
+def _spell(p: dict, length: int) -> tuple[int, int]:
+    """Oyuncunun sahaya girdiği ve çıktığı dakika."""
+    plays = p.get("plays") or []
+    subs = [_minute(x) for x in plays if x.get("substitution")]
+    reds = [_minute(x) for x in plays if x.get("redCard")]
+    start = 0 if p["starter"] else min(subs, default=length - 15)
+    end = max(subs, default=length - 20) if p["subbedOut"] else length
+    return start, min(end, *reds) if reds else end
+
+
+def parse_stats(summary: dict, event_id: int, length: int) -> list[tuple]:
+    """Oynayanların STAT_COLUMNS satırları; aynı yanıttan okunur, ek istek gerekmez.
+
+    Sahadayken atılan ve yenen goller, gol ve değişiklik dakikalarından; kilit paslar (golle bitmeyen şutun son pası)
+    maç anlatımından gelir. Gol listesi skoru tutmuyorsa ya da maçın anlatımı yoksa o alanlar boş kalır."""
+    sides = {int(s["team"]["id"]): [p for p in s.get("roster") or [] if p.get("athlete", {}).get("id") and (p["starter"] or p["subbedIn"])]
+             for s in summary.get("rosters") or []}
+    goals = [(int(e["team"]["id"]), _minute(e)) for e in summary.get("keyEvents") or []
+             if e.get("scoringPlay") and not e.get("shootout") and e.get("team")]
+    header = (summary.get("header") or {}).get("competitions") or [{}]
+    score = {int(c["team"]["id"]): int(c.get("score") or 0) for c in header[0].get("competitors") or []}
+    timed = bool(score) and all(sum(t == team for t, _ in goals) == n for team, n in score.items())
+
+    # Anlatımda oyuncu numarası yok; ad, maçın kadrosundan eşleştirilir.
+    passes: dict[str, int] = {}
+    told = 0
+    for line in summary.get("commentary") or []:
+        play = line.get("play") or {}
+        if (play.get("type") or {}).get("type") in SHOTS:
+            told += 1
+            if "Assisted by" in (line.get("text") or "") and len(people := play.get("participants") or []) > 1:
+                name = people[1].get("athlete", {}).get("displayName")
+                passes[name] = passes.get(name, 0) + 1
+
+    values = {int(p["athlete"]["id"]): {s["name"]: int(s.get("value") or 0) for s in p.get("stats") or []}
+              for players in sides.values() for p in players}
+    # Kaynak istatistik tutmadığı maçta bütün alanları sıfır yazıyor.
+    counted = sum(v.get("totalShots", 0) + v.get("foulsCommitted", 0) for v in values.values()) > 0
+    rows = []
+    for team, players in sides.items():
+        for p in players:
+            pid = int(p["athlete"]["id"])
+            start, end = _spell(p, length)
+            on = [t for t, minute in goals if start < minute <= end]
+            v = values[pid]
+            rows.append((event_id, pid, *((sum(t == team for t in on), sum(t != team for t in on)) if timed else ("", "")),
+                         *((v.get(k, 0) for k in ("totalShots", "shotsOnTarget", "saves", "foulsCommitted", "foulsSuffered")) if counted else [""] * 5),
+                         passes.get(p["athlete"]["displayName"], 0) if told else ""))
+    return rows
+
+
 def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegistry) -> tuple[list, dict, list]:
     """Oynayan oyuncuların satırları, {oyuncu: ad} ve kart / kendi kalesine gol satırları.
     Kadro yayımlanmamışsa üçü de boştur."""
@@ -95,14 +150,8 @@ def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegis
             if not p.get("athlete", {}).get("id") or not (p["starter"] or p["subbedIn"]):
                 continue
             plays = p.get("plays") or []
-            subs = [_minute(x) for x in plays if x.get("substitution")]
-            reds = [_minute(x) for x in plays if x.get("redCard")]
-            start = 0 if p["starter"] else min(subs, default=length - 15)
-            end = length
-            if p["subbedOut"]:
-                end = max(subs, default=length - 20)
-            if reds:
-                end = min(end, *reds)
+            reds = [x for x in plays if x.get("redCard")]
+            start, end = _spell(p, length)
             stats = {s["name"]: s.get("value") or 0 for s in p.get("stats") or []}
             pid = int(p["athlete"]["id"])
             names[pid] = p["athlete"]["displayName"]
@@ -117,10 +166,12 @@ def parse_lineups(summary: dict, event_id: int, length: int, registry: TeamRegis
 
 
 def fetch_lineups(competition: str, event_id: int, extra_time: bool,
-                  registry: TeamRegistry) -> tuple[list, dict, list]:
+                  registry: TeamRegistry) -> tuple[list, dict, list, list]:
+    """parse_lineups'ın döndürdükleri ve parse_stats satırları"""
     summary = get_json(_url(competition, "/summary"), {"event": event_id})
     try:
-        return parse_lineups(summary, event_id, 120 if extra_time else 90, registry)
+        length = 120 if extra_time else 90
+        return *parse_lineups(summary, event_id, length, registry), parse_stats(summary, event_id, length)
     except (KeyError, TypeError, ValueError) as e:
         raise SourceError(f"{competition} {event_id}: ESPN maç kadrosu biçimi beklenenden farklı ({e!r})") from e
 

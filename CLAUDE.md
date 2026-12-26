@@ -14,6 +14,7 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
   uefa.py            UCL/UEL/UECL puan durumu ve şampiyona kadar Monte Carlo
   fetch_national.py, national_engine.py  milli maçlar, milli Elo, 26 kişilik kadrolar
   player_engine.py   oyuncu Elo'su, etki, piyasa değeri, sezon istatistikleri
+  performance.py     mevki bazlı maç skoru (z-skoru)
   simulate.py        sezon sonu Monte Carlo (10.000)
   outputs.py, contract.py  JSON üretimi ve şema denetimi
   cache/             çekilen ham veri; depoya girer
@@ -83,6 +84,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
+
+**Mevki performansı.** Oyuncu Elo'su = takım seviyesi (takım sonuçları) + süre + mevki içi z-skoru × `PERFORMANCE_ELO`. Sinyaller ve ağırlıkları `config.SCORE_WEIGHTS`'tedir. Ek istatistikler maç kadrosuyla aynı `/summary` yanıtından okunur, `pipeline/cache/stats/` içindedir; silinirse yaklaşık 6.700 maç yeniden indirilir (8 dakika). Boş hücre "kaynakta yok" demektir, sıfır sayılmaz. Oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım kaynakta yoktur; takım toplamını oyunculara bölüştürme. Savunmacının ve kalecinin skoru büyük ölçüde takımıyla paylaşılan yenen gole dayanır, bu yüzden hücumcununkinden daha az güvenilirdir.
 
 **Etki Puanı.** `impact_elo` = bu sezonki süre payı × katkı; katkının yarısı takım ortalamasına, yarısı yedeğe göredir ve güçlü görünen yedek puanı eksiye çekmez. Etki, mevki gücü ve What-If `player_elo` yerine `effective_elo` kullanır: az oynayanın Elo'su yedek seviyesine çekilir. `player_elo` ve piyasa değeri bundan etkilenmez.
 

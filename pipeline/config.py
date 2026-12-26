@@ -14,7 +14,8 @@ TEAMS_CSV = CACHE_DIR / "teams.csv"
 PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
 NATIONAL_DIR = CACHE_DIR / "national"  # matches/{takvim yılı}.csv, teams.csv, squads.csv
-INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller; sarı kartlar 2026/27'den başlar
+STATS_DIR = CACHE_DIR / "stats"
+INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
 
@@ -41,17 +42,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.476),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.472),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.459),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.542),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.472),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.928),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.407),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.53),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.562),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.473),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.435),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.44),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.512),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.456),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.87),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.385),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.507),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.524),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 1.191, split_after=33),
+           386_480_000, 1.094, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -234,24 +235,37 @@ SECONDARY_MIN_SHARE = 0.12    # yan mevki: ilk 11 dakikalarının en az bu kadar
 SECONDARY_MIN_MINUTES = 150   # ...ve en az bu kadar dakika
 
 # --- Oyuncu Elo'su ---
-# player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + süre + skor ve savunma katkısı
+# player_elo = lig ortalaması + TEAM_WEIGHT * (takım Elo'su - lig ortalaması) + süre + mevki performansı
 # Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_MATCHES önceki maç yarım sayılır.
 # Zaman takvimle değil maçla ölçülür: kulübün maçı yokken (yaz arası, devre arası, milli ara) hiçbir pay eskimez.
-FORM_HALF_LIFE_MATCHES = 25  # süre payında kulübün, skor ve savunma katkısında oyuncunun oynadığı maç sayısı
+FORM_HALF_LIFE_MATCHES = 25  # süre payında kulübün, performansta oyuncunun oynadığı maç sayısı
 POSITION_HALF_LIFE_DAYS = 180  # yalnızca hangi mevkinin asıl sayılacağı için
 TEAM_FORM_MATCHES = 10    # takımın payı son bu kadar maçtaki Elo'sunun ortalamasıdır; tek sonuç oyuncuyu cezalandırmaz
 TEAM_WEIGHT = 0.50        # 1.0 olsaydı güçlü takımın her oyuncusu şişerdi
 ROLE_WEIGHT = 100.0       # takımının her dakikasını oynayan +50, hiç oynamayan -50
 ROLE_PRIOR_MATCHES = 3.0  # yeni oyuncunun süre payı bu kadar maçlık RESERVE_SHARE ile harmanlanır
 RESERVE_SHARE = 0.20
-ATTACK_WEIGHT = 400.0     # mevki ortalamasının üstündeki her 1.0 (gol + 0.7 asist)/90 için
-ASSIST_WEIGHT = 0.7
-STATS_PRIOR_MINUTES = 900 # az oynayanın istatistiği mevki ortalamasına bu ağırlıkla çekilir
-DEFENSE_WEIGHT = 90.0     # sahadayken yenen gol, rakibe göre beklenenin yarısıysa +45
-DEFENSE_PRIOR_GOALS = 10.0
-DEFENSE_SHARE = {"GK": 1.0, "CB": 1.0, "LB": 0.8, "RB": 0.8, "DM": 0.7, "CM": 0.4, "AM": 0.1,
-                 "LW": 0.0, "RW": 0.0, "ST": 0.0}
-PERFORMANCE_CAP = 220.0   # skor + savunma katkısının yumuşak sınırı
+PERFORMANCE_ELO = 60.0    # mevkisindeki düzenli oyunculardan bir standart sapma iyi olmanın karşılığı (performance.py)
+STATS_PRIOR_MINUTES = 900 # az oynayanın skoru mevki ortalamasına bu ağırlıkla çekilir
+# Mevki skorunun sinyalleri ve ağırlıkları. Kaynakta oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım yoktur.
+# defending: sahadayken yenen golün rakibe göre beklenenden azlığı; goal_difference: aynısının atılan golle birlikte olanı;
+# shot_stopping: isabetli şutlarda ortalama kaleciden fazla kurtarış; discipline: faul ve kartlar (eksi)
+_FULL_BACK = {"defending": 0.30, "goal_difference": 0.15, "assists": 0.18, "key_passes": 0.17, "goals": 0.05, "discipline": 0.15}
+_WINGER = {"goals": 0.30, "assists": 0.20, "shots_on_target": 0.12, "shots": 0.10, "key_passes": 0.20, "fouled": 0.08}
+SCORE_WEIGHTS = {
+    "GK": {"shot_stopping": 0.35, "defending": 0.30, "goal_difference": 0.10, "clean_sheet": 0.15, "saves": 0.10},
+    "CB": {"defending": 0.50, "goal_difference": 0.20, "goals": 0.075, "assists": 0.075, "discipline": 0.15},
+    "LB": _FULL_BACK, "RB": _FULL_BACK,
+    "DM": {"goal_difference": 0.50, "key_passes": 0.15, "goals": 0.10, "assists": 0.10, "fouled": 0.05, "discipline": 0.10},
+    "CM": {"goal_difference": 0.35, "key_passes": 0.20, "goals": 0.20, "assists": 0.15, "fouled": 0.05, "discipline": 0.05},
+    "AM": {"goal_difference": 0.15, "key_passes": 0.20, "goals": 0.30, "assists": 0.20, "shots_on_target": 0.10, "fouled": 0.05},
+    "LW": _WINGER, "RW": _WINGER,
+    "ST": {"goals": 0.45, "assists": 0.15, "shots_on_target": 0.15, "shots": 0.10, "key_passes": 0.10, "fouled": 0.05},
+}
+FOUL_CARD_SHARE, RED_CARD_WEIGHT = 0.15, 3.0   # sarı kart = 1
+SCORE_MIN_MATCHES = 8                          # yayılım, en az bu kadar 90 dakika oynayanlardan ölçülür
+SCORE_MIN_SPREAD, SCORE_MIN_TOTAL = 0.02, 0.2  # az veride skorun sıçramasını önleyen alt sınırlar
+PERFORMANCE_CAP = 220.0   # mevki performansının yumuşak sınırı
 # Kaçırılan maçlar: kulübü oynarken 0 dakika alan oyuncunun Elo'su ilk MISSED_FREE maçta değişmez, sonraki her maçta en çok
 # MISSED_LOSS düşer. Bir sezondaki ve bir serideki toplam kayıp MISSED_LOSS_CAP'i geçmez; sahaya çıkınca sayaç sıfırlanır.
 MISSED_FREE = 2
@@ -306,8 +320,12 @@ VALUE_BASE_EUR = 42_000_000
 VALUE_ELO_SCALE = 110.0
 VALUE_KNEE_EUR = 60_000_000
 VALUE_KNEE_POWER = 0.36
-# Parlaklık (0-1): mevki ortalamasının üstündeki skor ve savunma katkısı / bu kadar Elo
+# Parlaklık (0-1): mevki ortalamasının üstündeki performans / bu kadar Elo
 VALUE_TALENT_ELO = 120.0
+# Performans her mevkide aynı ölçekte Elo'dur, ama piyasa iyi kaleciye ve savunmacıya iyi hücumcu kadar ödemez:
+# değer hesabında performansın bu kadarı sayılır.
+VALUE_PERFORMANCE_SHARE = {"GK": 0.40, "CB": 0.45, "LB": 0.70, "RB": 0.70, "DM": 0.80, "CM": 0.90, "AM": 1.0,
+                           "LW": 1.0, "RW": 1.0, "ST": 1.0}
 # Lig toplamlarının en büyük ligle makası bu üsle daralır: 0 olsa Transfermarkt toplamlarının aynısı, 1 olsa bütün ligler eşit
 VALUE_LEAGUE_SOFTENING = 0.10
 # En güçlü ligle ortalama Elo farkının parlak oyuncuya geri verilen payı; ikincisi düzenli UEFA oynayana eklenir

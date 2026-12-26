@@ -18,6 +18,7 @@ import pandas as pd
 import config
 import espn
 from common import RateLimitError, SourceError, get_json, get_many, setup_logging, slugify, write_csv_atomic
+from fetch_daily import load_stats, save_stats
 from national_engine import COUNTRY_NAMES, rank_teams
 
 log = logging.getLogger("pipeline.national")
@@ -133,15 +134,18 @@ class _Numbers:
         return number
 
 
-def fetch_lineup(competition: str, event_id: int) -> list[tuple]:
+def fetch_lineup(competition: str, event_id: int) -> tuple[list[tuple], list[tuple]]:
+    """(kadro satırları, istatistik satırları)"""
     summary = get_json(config.ESPN_BASE_URL.format(slug=competition) + "/summary", {"event": event_id})
     try:
         status = summary["header"]["competitions"][0]["status"]["type"]["name"]
-        rows, _, incidents = espn.parse_lineups(summary, event_id, 120 if status.endswith(("AET", "PEN")) else 90, _Numbers)
+        length = 120 if status.endswith(("AET", "PEN")) else 90
+        rows, _, incidents = espn.parse_lineups(summary, event_id, length, _Numbers)
+        stats = espn.parse_stats(summary, event_id, length)
     except (KeyError, IndexError, TypeError, ValueError) as e:
         raise SourceError(f"{competition} {event_id}: ESPN milli maç kadrosu beklenenden farklı ({e!r})") from e
     extra = {pid: counts for _, pid, *counts in incidents}
-    return [(*r, *extra.get(r[2], (0, 0, 0))) for r in rows]
+    return [(*r, *extra.get(r[2], (0, 0, 0))) for r in rows], stats
 
 
 def load_national_lineups() -> pd.DataFrame:
@@ -153,19 +157,26 @@ def update_national_lineups(matches: pd.DataFrame) -> None:
     """Oyuncu verisinin başladığı sezondan beri oynanan milli maçların kadroları. Cache'teki maç bir daha istenmez.
     Kadrosu yayımlanmamış maç bir süre daha denenir, sonra oyuncusuz bir satırla işaretlenir."""
     path = config.NATIONAL_DIR / "lineups"
+    lineups = load_national_lineups()
+    known, published = set(lineups["event_id"]), set(lineups.loc[lineups["player_id"] > 0, "event_id"])
     todo = matches[(matches["date"] >= f"{config.LINEUP_SEASONS[0]}-07-01")
-                   & ~matches["event_id"].isin(load_national_lineups()["event_id"])]
+                   & ~matches["event_id"].isin(known - (published - set(load_stats()["event_id"])))]
     stale = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=LINEUP_RETRY_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     fetched = 0
     for i in range(0, len(todo), LINEUP_BATCH):
         batch = {m.event_id: m for m in todo.iloc[i:i + LINEUP_BATCH].itertuples()}
         results, errors = get_many(list(batch), lambda e: fetch_lineup(batch[e].competition, e))
         new: dict[str, list[tuple]] = {}
-        for event, rows in results.items():
+        stats: dict[str, list[tuple]] = {}
+        for event, (rows, numbers) in results.items():
             if not rows and batch[event].date > stale:
                 continue
             fetched += 1
+            stats.setdefault(batch[event].date[:4], []).extend(numbers)
+            if event in known:
+                continue
             new.setdefault(batch[event].date[:4], []).extend(rows or [(event, 0, 0, "", 0, 0, 0, 0, 0, 0, 0)])
+        save_stats("national", {year: rows for year, rows in stats.items() if rows})
         for year, rows in new.items():
             file = path / f"{year}.csv"
             old = [pd.read_csv(file, dtype={"formation": str})] if file.exists() else []

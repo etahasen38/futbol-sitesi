@@ -613,7 +613,7 @@ Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 
 Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulunur: Elo × üst kuyruk × mevki × süre × çok yönlülük primi (bir yan mevkide %3, ikide %5) × UEFA primi (son bir yıldaki dakikaya göre UCL en çok %10, UEL %5, UECL %2) × hücum/yaş primi × ligin piyasa çarpanı; sıkıştırmadan sonra yaş çarpanıyla çarpılır. `market_value_eur` bu hedefi yavaşça izler.
 
-- **Elo:** değer Elo ile üstel artar. Mevkisinin ortalamasından belirgin biçimde iyi üreten oyuncuda ("parlak"), liginin en güçlü ligden zayıflığının %20'si, düzenli UEFA maçı oynuyorsa %35'e kadarı geri verilir; az süre almasının Elo'suna etkisi de kısmen geri eklenir. Bu düzeltmeler yalnızca değerlemededir, `player_elo` değişmez.
+- **Elo:** değer Elo ile üstel artar. Performansın piyasaya yansıyan payı mevkiye göredir: hücumcuda tamamı, orta sahada %80-90'ı, bekte %70'i, stoperde %45'i, kalecide %40'ı (`VALUE_PERFORMANCE_SHARE`). Mevkisinin ortalamasından belirgin biçimde iyi oynayan oyuncuda ("parlak"), liginin en güçlü ligden zayıflığının %20'si, düzenli UEFA maçı oynuyorsa %35'e kadarı geri verilir; az süre almasının Elo'suna etkisi de kısmen geri eklenir. Bu düzeltmeler yalnızca değerlemededir, `player_elo` değişmez.
 - **Üst kuyruk:** mevkisinin ilk %5'ine ve ilk %1'ine giren oyuncuda artış her eşikte dikleşir. 27 yaşından sonra azalır, 31'de biter.
 - **Hücum/yaş primi:** 20-27 yaşındaki parlak `ST`, `LW`, `RW` ve `AM` oyuncusunda en çok %20.
 - **Yaş çarpanı** yeniden satış değerini yansıtır ve mevkiye göre değişir: 17-22 yaşta 1,25'ten 1,05'e, 23-26'da 1,00, 27-28'de 0,95-0,88, 29-30'da 0,80-0,70, 31-33'te 0,58-0,40 (hücumda daha sert, stoperde daha yumuşak), 34'te yaklaşık 0,22, 35'te 0,14, 36 ve sonrasında 0,10-0,08 (stoperde biraz daha yumuşak). Kalecide düşüş 32 yaşından sonra ve daha yavaştır. Yaşların arası kesintisizdir (`config.py`, `AGE_CURVES`).
@@ -626,10 +626,21 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 
 `player_elo` içindeki takım payı takımın son 10 maçtaki ortalama Elo'sundan gelir; tek bir sonuç oyuncunun Elo'sunu sert değiştirmez. Takım payı yalnızca kulübün maç günlerinde güncellenir.
 
-- **Zaman maçla ölçülür.** Süre, skor ve savunma payları takvimle eskimez; yaz arası, devre arası ve milli ara Elo'yu değiştirmez.
+- **Mevki performansı** (`performance.py`): her maçın skoru oyuncunun mevkisine göre hesaplanır ve o mevkinin dağılımıyla ölçeklenir; bir standart sapma her mevkide 60 Elo'dur, bu yüzden forvetle stoper aynı ölçektedir. Az oynayanınki ortalamaya çekilir, toplam ±220'de yumuşakça sınırlanır. Kaynakta olmayan istatistiğin ağırlığı o maçtakilere dağılır; hiçbiri yoksa sahadayken atılan ve yenen goller ile gol ve asist kalır.
+
+| Mevki | Ölçülenler (ağırlıklar `SCORE_WEIGHTS`) |
+|---|---|
+| `GK` | isabetli şutta beklenenden fazla kurtarış, sahadayken yenen gol ve gol farkı, gol yememe, kurtarış sayısı |
+| `CB` | sahadayken yenen gol ve gol farkı, faul ve kart, gol, asist |
+| `LB`, `RB` | sahadayken yenen gol ve gol farkı, asist, kilit pas, faul ve kart, gol |
+| `DM`, `CM`, `AM` | sahadayken gol farkı, kilit pas, gol, asist, kazanılan faul; `DM` ve `CM`'de faul ve kart, `AM`'de isabetli şut |
+| `LW`, `RW`, `ST` | gol, asist, isabetli şut, şut, kilit pas, kazanılan faul |
+
+  Yenen ve atılan gol rakibin Elo'suna göre beklenenle karşılaştırılır. Kilit pas `TUR-1`, `BEL-1` ve `SCO-1` maçlarında, şut ve kurtarış bazı UEFA eleme ve milli maçlarda yoktur. Top kapma, pas arası, uzaklaştırma, pas yüzdesi ve çalım kaynakta oyuncu başına hiç yoktur.
+- **Zaman maçla ölçülür.** Süre ve performans payları takvimle eskimez; yaz arası, devre arası ve milli ara Elo'yu değiştirmez.
 - **Kaçırılan maçlar:** kulübü lig ya da UEFA maçı oynarken 0 dakika alan oyuncunun ilk 2 maçında düşüş olmaz. Sonraki her maç en çok 2 Elo götürür; toplam kayıp bir seride ve bir sezonda en çok 40'tır. Oyuncu sahaya çıkınca sayaç sıfırlanır.
 - **Transfer:** daha zayıf takıma ya da lige geçen oyuncu Elo'suyla aynen gelir ve bu fark kendiliğinden erimez. Yalnızca oynadığı maçlarla değişir: takımının sonucu, oyuncunun Elo'su ve rakibin gücüyle beklenenden iyiyse artar, kötüyse azalır (`TRANSFER_K`). Daha güçlü takıma geçen yeni seviyeden başlar. Değerde eski ligin ölçeği, getirdiği Elo durdukça geçerli kalır; transfer tek başına değeri düşürmez.
-- **Milli maçlar** skor ve savunma katkısına ağırlıklarıyla girer: Dünya Kupası 1,50, EURO ve öteki kıta kupaları 1,35, Uluslar Ligi ve elemeler 1,10, hazırlık maçı 0,50. Zayıf rakibe atılan gol daha az sayılır. Süre payını ve kaçırılan maç sayacını etkilemezler.
+- **Milli maçlar** performansa ağırlıklarıyla girer: Dünya Kupası 1,50, EURO ve öteki kıta kupaları 1,35, Uluslar Ligi ve elemeler 1,10, hazırlık maçı 0,50. Zayıf rakibe atılan gol daha az sayılır. Süre payını ve kaçırılan maç sayacını etkilemezler.
 
 ```json schema=league
 {

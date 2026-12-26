@@ -42,12 +42,17 @@ def uefa_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
     return f.assign(id=outputs.fixture_ids(f))
 
 
+def with_stats(lineups: pd.DataFrame) -> pd.DataFrame:
+    """Kadro satırlarına maçın ek istatistiklerini ekler; olmayan alan NaN kalır."""
+    return lineups.merge(fetch_daily.load_stats(), on=["event_id", "player_id"], how="left")
+
+
 def international_games() -> pd.DataFrame | None:
     """Oyuncuların milli maçları; cache'te yoksa model yalnızca kulüp maçlarıyla çalışır."""
     matches, lineups = fetch_national.load_national_matches(), fetch_national.load_national_lineups()
     if matches.empty or lineups.empty:
         return None
-    return player_games(matches, lineups, fetch_national.load_national_teams())
+    return player_games(matches, with_stats(lineups), fetch_national.load_national_teams())
 
 
 def build_files(matches: pd.DataFrame, model: PlayerModel, lineups: pd.DataFrame, today: pd.Timestamp, stamp: str) -> dict:
@@ -115,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         matches = fetch_history.load_matches()
         squads, registry = pd.read_csv(config.SQUADS_CSV), pd.read_csv(config.PLAYERS_CSV)
         lineups = fetch_daily.load_lineups()
-        model = PlayerModel(run_pool(matches), lineups, squads, registry, today, international_games())
+        model = PlayerModel(run_pool(matches), with_stats(lineups), squads, registry, today, international_games())
     except FileNotFoundError as e:
         log.error("%s yok; önce --skip-fetch olmadan çalıştır.", e.filename)
         return 1
