@@ -45,7 +45,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 | `#/league/{lig}` | Puan durumu, güç tablosu, haftanın hareketleri |
 | `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
 | `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
-| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort`) |
+| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`); oyuncularda Top 10 PNG kartı |
 | `#/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar |
 | `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet ve oyuncular |
 | `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
@@ -99,7 +99,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Telefon.** 375 px'te sayfa ve tablolar yana kaymaz, dokunma hedefleri en az 44 px yüksektir (metin içi bağlantıda `tapLink`). `md` altında üst menünün yerini alt sekme çubuğu alır; sabit öğeler `--tabbar` yüksekliğini hesaba katar. Oyuncu tabloları `sm` altında karta döner. Arama listesi (`SearchBox`) `onBlur` ile kapatılmaz: telefonda odak, dokunma tamamlanmadan gidebilir ve seçim kaybolur. Story kartında üst 250 ve alt 340 piksel boş kalır, orayı Instagram'ın düğmeleri kapatır.
 
-**Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. G+A/90 sıralamasında 270 dakikanın altı sona kalır.
+**Eksik veri gösterimi.** `league: null` UEFA takımında saha haritası ve oyuncu düzenlemesi yoktur, "Genel Güç İndeksi ile simüle edilir" yazar. 26 kişiden az milli kadroda "Avrupa Top 10 liglerinden X oyuncu" etiketi çıkar. Form ve G+A/90 sıralamasında 270 dakikanın altı sona kalır. Haftalık değişim 100'ü aşıyorsa form sayılmaz: oynamadan kulüp değiştirenin indeksi böyle sıçrar (`MAX_FORM`).
 
 **Diğer kurallar**
 - Yaşı bilinmeyen oyuncu 25 yaşında sayılır, `age` `null` kalır.

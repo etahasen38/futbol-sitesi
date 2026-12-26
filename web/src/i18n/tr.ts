@@ -189,10 +189,31 @@ export const tr = {
     positionScore: (position: string) => `${position} skoru`, positionSort: (position: string) => `Mevki Skoru (${position})`,
     nationPlayers: (country: string) => `Kadrodaki oyuncular: ${country}`, averageAge: 'Yaş ort.',
     matchingTeams: 'Takımlar:',
+    form: 'Form (7 gün)', formHint: 'Güç İndeksinin son 7 gündeki değişimi', total: 'Gol + Asist', totalHint: 'Bu sezon lig ve UEFA maçlarında',
+    direction: 'Sıralama yönü', highFirst: 'Yüksekten düşüğe', lowFirst: 'Düşükten yükseğe', oldFirst: 'Önce en deneyimli', youngFirst: 'Önce en genç',
+    download: 'PNG İndir', noCard: 'Bu filtrelerde son 7 günde Güç İndeksi değişen oyuncu yok; kart hazırlanamıyor.', fileName: 'top 10',
     noPlayers: 'Bu filtrelere uyan oyuncu yok.', noTeams: 'Bu filtrelere uyan takım yok.', loading: 'Liste yükleniyor…',
-    playersNote: (minutes: number) => `Değerler model tahminidir. Soru işaretli mevkiler tahminidir. Bu sezon ${minutes} dakikanın altında oynayanların G+A / 90 değeri gösterilmez.`,
+    playersNote: (minutes: number) => `Değerler model tahminidir. Soru işaretli mevkiler tahminidir. Bu sezon ${minutes} dakikanın altında oynayanların form ve G+A / 90 değeri gösterilmez.`,
     unknownNote: 'Yaşı ya da uyruğu bilinmeyen oyuncular bu filtrelerde listelenmez.',
     teamsNote: 'Güç İndeksi bütün liglerle ortak ölçektedir. Hat skorları sırasıyla kaleci, savunma, orta saha ve hücumdur.',
+  },
+  /** Top 10 kartının başlığı. Mevki seçilmemişse `players` boştur. */
+  top: {
+    kicker: (n: number) => `TOP ${n}`, allLeagues: "Avrupa'nın 10 ligi", season: 'Bu sezon, lig ve UEFA', minimum: (minutes: number) => `en az ${minutes} dakika`,
+    ages: { u21: 'U21', u23: 'U23', '24-29': '24–29 Yaş', '30': '30+ Yaş' },
+    positions: {
+      GK: 'Kaleciler', CB: 'Stoperler', LB: 'Sol Bekler', RB: 'Sağ Bekler', DM: 'Ön Liberolar', CM: 'Merkez Orta Sahalar',
+      AM: 'Ofansif Orta Sahalar', LW: 'Sol Kanatlar', RW: 'Sağ Kanatlar', ST: 'Santrforlar',
+    },
+    titles: {
+      value: { desc: (players: string) => `En Değerli ${players || 'Oyuncular'}`, asc: (players: string) => `En Düşük Değerli ${players || 'Oyuncular'}` },
+      power: { desc: (players: string) => (players ? `Güç İndeksi En Yüksek ${players}` : 'En Yüksek Güç İndeksi'), asc: (players: string) => (players ? `Güç İndeksi En Düşük ${players}` : 'En Düşük Güç İndeksi') },
+      impact: { desc: (players: string) => (players ? `Etki Puanı En Yüksek ${players}` : 'En Yüksek Etki Puanı'), asc: (players: string) => (players ? `Etki Puanı En Düşük ${players}` : 'En Düşük Etki Puanı') },
+      form: { desc: (players: string) => `En Çok Yükselen ${players || 'Oyuncular'}`, asc: (players: string) => `En Çok Düşen ${players || 'Oyuncular'}` },
+      total: { desc: (players: string) => (players ? `En Çok Gol + Asist Yapan ${players}` : 'En Çok Gol + Asist'), asc: (players: string) => (players ? `En Az Gol + Asist Yapan ${players}` : 'En Az Gol + Asist') },
+      ga: { desc: (players: string) => (players ? `G+A / 90 En Yüksek ${players}` : 'En Yüksek G+A / 90'), asc: (players: string) => (players ? `G+A / 90 En Düşük ${players}` : 'En Düşük G+A / 90') },
+      age: { desc: (players: string) => `En Deneyimli ${players || 'Oyuncular'}`, asc: (players: string) => `En Genç ${players || 'Oyuncular'}` },
+    },
   },
   whatIf: {
     squadChanges: 'Kadro değişiklikleri', reset: 'Sıfırla', transferTo: (team: string) => `${team} kadrosuna oyuncu transfer et`,

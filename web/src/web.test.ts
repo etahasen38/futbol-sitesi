@@ -3,7 +3,8 @@ import { segments, ticks } from './chart'
 import { compareRows, seasonRows } from './compare'
 import type { Index } from './data'
 import { countryName } from './countries'
-import { filterPlayers, filterTeams, joinRows, MIN_MINUTES, readFilters } from './explore'
+import { filterPlayers, filterTeams, goalsAssists, joinRows, MAX_FORM, MIN_MINUTES, PLAYER_SORTS, readFilters, topPlayers, topTitle, type PlayerSort } from './explore'
+import { setMessages } from './i18n'
 import { LEAGUES } from './leagues'
 import { LEAGUE_OUTCOMES } from './outcomes'
 import { link, parseHash, readScenario } from './router'
@@ -179,6 +180,42 @@ describe('keşif filtreleri', () => {
     expect(impact).toEqual([...impact].sort((a, b) => b - a))
     expect(find('sort=ga').slice(0, 100).every((p) => p.minutes >= MIN_MINUTES)).toBe(true)
     expect(find('sort=toString')[0]!.id).toBe(find('')[0]!.id)
+  })
+  it('her ölçüt iki yöne de sıralanır, verisi olmayan hep sondadır', () => {
+    for (const key of Object.keys(PLAYER_SORTS) as PlayerSort[]) for (const dir of ['asc', 'desc']) {
+      const values = find(`sort=${key}&dir=${dir}`).map(PLAYER_SORTS[key].of)
+      const known = values.filter((v) => v !== null)
+      expect(known.length).toBeGreaterThan(0)
+      expect(values.slice(0, known.length)).toEqual([...known].sort((a, b) => (dir === 'asc' ? a - b : b - a)))
+    }
+    // Yön yazılmamışsa yaşta en genç, ötekilerde en yüksek başta
+    expect(find('sort=age')[0]!.id).toBe(find('sort=age&dir=asc')[0]!.id)
+    expect(find('sort=power')[0]!.id).toBe(find('sort=power&dir=desc')[0]!.id)
+  })
+  it('gol + asist toplamı lig dosyasındaki toplamla aynıdır', () => {
+    const totals = new Map(players.map((p) => [p.id, goalsAssists(p)]))
+    for (const league of Object.keys(LEAGUES)) for (const p of readLeague(league).players) {
+      expect(totals.get(p.id), p.name).toBe(p.season_stats.goals + p.season_stats.assists)
+    }
+  })
+  it('Top 10 kartına en çok on oyuncu girer, form kartına yalnızca o yönde değişenler', () => {
+    const top = (q: string, league = '') => topPlayers(find(q, league), readFilters(new URLSearchParams(q)))
+    expect(top('sort=impact', 'TUR-1').map((p) => p.id)).toEqual(find('sort=impact', 'TUR-1').slice(0, 10).map((p) => p.id))
+    expect(top('sort=form').every((p) => p.elo_delta_7d! <= MAX_FORM)).toBe(true)
+    expect(top('sort=form').every((p) => p.elo_delta_7d! > 0)).toBe(true)
+    expect(top('sort=form&dir=asc').every((p) => p.elo_delta_7d! < 0)).toBe(true)
+    expect(top('sort=total&pos=GK').every((p) => goalsAssists(p) > 0)).toBe(true)
+  })
+  it('kart başlığı filtrelerden iki dilde oluşur', () => {
+    const title = (q: string, league = '') => topTitle(league, readFilters(new URLSearchParams(q))).title
+    const all = () => [title('sort=impact', 'TUR-1'), title('age=u23&pos=CB'), title('sort=power', 'ENG-1'), title('sort=age&pos=ST&nat=Germany')]
+    try {
+      expect(all()).toEqual(['Süper Lig · En Yüksek Etki Puanı', 'U23 · En Değerli Stoperler', 'Premier League · En Yüksek Güç İndeksi', 'Almanya · En Genç Santrforlar'])
+      setMessages('en')
+      expect(all()).toEqual(['Süper Lig · Highest Impact Score', 'U23 · Most Valuable Centre-Backs', 'Premier League · Highest Power Index', 'Germany · Youngest Strikers'])
+    } finally {
+      setMessages('tr')
+    }
   })
   it('oyuncu takım adıyla da bulunur', () => {
     expect(find('q=galatasaray').every((p) => p.team === 'galatasaray')).toBe(true)

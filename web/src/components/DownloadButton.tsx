@@ -77,7 +77,7 @@ function DownloadSheet({ draw, fileName, onClose }: { draw: Draw; fileName: stri
 }
 
 /** `draw` kartı seçilen ölçüde çizer; görsel panelde önizlenir, PNG olarak indirilir ya da paylaşılır. */
-export function DownloadButton({ draw, fileName, disabled }: { draw: Draw; fileName: string; disabled?: boolean }) {
+export function DownloadButton({ draw, fileName, disabled, label = msg.download.button }: { draw: Draw; fileName: string; disabled?: boolean; label?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -85,7 +85,7 @@ export function DownloadButton({ draw, fileName, disabled }: { draw: Draw; fileN
         <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current" strokeWidth="1.5">
           <path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11" />
         </svg>
-        {msg.download.button}
+        {label}
       </button>
       {open && <DownloadSheet draw={draw} fileName={fileName} onClose={() => setOpen(false)} />}
     </>

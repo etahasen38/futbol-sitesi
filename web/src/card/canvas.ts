@@ -43,7 +43,7 @@ export class Card {
   /** İçerik alanının yüksekliği */
   readonly height: number
 
-  constructor(updated: string, format: CardFormat) {
+  constructor(updated: string, format: CardFormat, measured = false) {
     const { height, top, content } = FORMATS[format]
     this.height = content
     this.canvas.width = WIDTH * PIXEL_RATIO
@@ -54,7 +54,7 @@ export class Card {
     if (top) this.pitchLines(height)
     this.rect(0, 0, WIDTH, 12, color('accent'))
     this.ctx.translate(0, top)
-    this.signature(updated)
+    this.signature(measured ? shortDate(updated, true) : msg.card.estimate(shortDate(updated, true)))
   }
 
   /** Story'nin boş kalan üst ve alt bölümünde saha çizgileri */
@@ -113,13 +113,13 @@ export class Card {
     return next
   }
 
-  private signature(updated: string) {
+  private signature(note: string) {
     const y = this.height - 56
     const w = this.text('TransferLab', WIDTH - MARGIN, y, { size: 36, weight: 700, align: 'right' })
     const x = WIDTH - MARGIN - w - 54
     this.rect(x, y - 32, 40, 40, color('raised'), 8)
     this.line([[x + 7.5, y - 2], [x + 17.5, y - 14.5], [x + 25, y - 9.5], [x + 32.5, y - 22]], color('accent'), 5)
-    this.text(msg.card.estimate(shortDate(updated, true)), MARGIN, y, { size: 24, color: color('soft') })
+    this.text(note, MARGIN, y, { size: 24, color: color('soft') })
   }
 
   pitch(player: PitchPlayer, x: number, y: number, width: number, dot: string) {

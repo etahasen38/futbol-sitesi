@@ -6,8 +6,9 @@ import { leagueName } from '../leagues'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
 import type { Forecast, Match } from '../matchPredictor'
 import { mostAffected, type TeamSummary } from '../scenario'
+import { metricText, type PlayerRow, type PlayerSort } from '../explore'
 import type { playerRanks } from '../stats'
-import { LINES, type Player, type PositionalStrength, type Team } from '../types'
+import { LINES, type Player, type Position, type PositionalStrength, type Team } from '../types'
 import { Card, color, MARGIN, WIDTH, type CardFormat } from './canvas'
 
 const INNER = WIDTH - 2 * MARGIN
@@ -289,6 +290,57 @@ export function drawScenarioCard<K extends OutcomeKey>({ format, title, competit
     card.text(main.format(r.baseline[main.key]), before, base, { size: 26, color: soft, align: 'right' })
     card.text(main.format(r.scenario[main.key]), after, base, { size: 26, weight: 700, align: 'right' })
     outcomes.forEach((o, c) => difference(r, o, at(c), base, 26))
+  })
+  return card.canvas
+}
+
+/** Keşfet sayfasındaki filtre ve sıralamanın ilk oyuncuları. Birinci sıra daha büyük bir kutudadır. */
+export function drawTopCard({ format, title, note, players, sort, position, teamName, updated }: {
+  format: CardFormat; title: string; note: string; players: PlayerRow[]; sort: PlayerSort; position: Position | ''
+  teamName: (id: string) => string; updated: string
+}): HTMLCanvasElement {
+  // Gol, asist ve yaş ölçümdür; altına "model tahmini" yazılmaz.
+  const card = new Card(updated, format, sort === 'total' || sort === 'ga' || sort === 'age')
+  const soft = color('soft')
+  const accent = color('accent')
+  const square = format === 'square'
+  const pad = 28
+
+  const kicker = msg.top.kicker(players.length)
+  card.text(kicker, MARGIN, square ? 76 : 92, { size: square ? 34 : 40, weight: 700, color: accent })
+  let y = card.twoLines(title, MARGIN, square ? 134 : 164, { size: square ? 48 : 58, weight: 700, max: INNER })
+  y += square ? 36 : 46
+  if (note) card.text(note, MARGIN, y, { size: square ? 22 : 26, color: soft, max: INNER })
+  y += square ? 20 : 30
+
+  const space = card.height - (square ? 108 : 124) - y
+  // Birinci sıra 1,5 satır yer tutar; az oyuncu varsa satırlar sınırsız büyümez.
+  const height = Math.min(square ? 96 : 120, space / (players.length + 0.5))
+  players.forEach((p, i) => {
+    const first = i === 0
+    const h = first ? height * 1.5 - 8 : height
+    const k = first ? 1.35 : 1
+    const middle = y + h / 2
+    if (first) {
+      card.rect(MARGIN, y, INNER, h, color('raised'), 16)
+      card.rect(MARGIN, y, 8, h, accent, 4)
+    } else if (i > 1) card.line([[MARGIN, y], [RIGHT, y]], color('line'), 1.5)
+
+    const name = (square ? 28 : 34) * k
+    const small = (square ? 20 : 23) * (first ? 1.15 : 1)
+    const base = middle - (name + small + 8) / 2 + name * 0.82
+    card.text(String(i + 1), MARGIN + 62, middle + name * 0.38, { size: name * 1.1, weight: 700, align: 'center', color: i < 3 ? accent : soft })
+    const value = metricText(p, sort)
+    const fill = sort === 'form' ? direction(p.elo_delta_7d) : color('ink')
+    const w = card.text(value, RIGHT - pad, middle + name * 0.42, { size: name * 1.25, weight: 700, align: 'right', color: fill })
+    const x = MARGIN + 122
+    const max = RIGHT - pad - w - 30 - x
+    card.text(p.name, x, base, { size: name, weight: first ? 700 : 600, max })
+    // Yan mevkisiyle listeye girenin iki mevkisi de yazılır.
+    const place = position && position !== p.position ? `${p.position}/${position}` : p.position!
+    const facts = [place, teamName(p.team), sort !== 'age' && p.age !== null && msg.common.yearsShort(p.age)]
+    card.text(facts.filter(Boolean).join(' · '), x, base + small + 10, { size: small, color: soft, max })
+    y += first ? height * 1.5 : height
   })
   return card.canvas
 }

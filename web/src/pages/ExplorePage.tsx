@@ -1,24 +1,28 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { drawTopCard } from '../card/cards'
+import { DownloadButton } from '../components/DownloadButton'
 import { PlayerCards } from '../components/PlayerCards'
 import { PositionText } from '../components/PositionText'
 import { Sheet } from '../components/Sheet'
 import { LineChips, ScoreChip } from '../components/Strength'
-import { button, cell, Change, field, fromLg, fromSm, headCell, nameCell, tapLink, Notice, primaryButton, TableFrame } from '../components/ui'
+import { button, cell, Change, field, fromLg, fromSm, headCell, nameCell, tapLink, Notice, primaryButton, SortHeader, TableFrame } from '../components/ui'
 import { byCountryName, countryName } from '../countries'
 import { useExplore, type Index } from '../data'
 import {
-  AGES, filterPlayers, filterTeams, joinRows, MIN_MINUTES, PLAYER_SORTS, playerSort, readFilters, TEAM_AGES, TEAM_SORTS, TEAM_VALUES, sortLabel, teamSort, valueLabel, VALUES,
+  AGES, defaultDescending, descending, filterPlayers, filterTeams, joinRows, metricText, MIN_MINUTES, PLAYER_SORTS, playerSort, readFilters, TEAM_AGES, TEAM_SORTS, TEAM_VALUES, sortLabel, teamSort,
+  topPlayers, topTitle, valueLabel, VALUES,
   type Filters, type PlayerRow, type PlayerSort, type Range, type TeamRow,
 } from '../explore'
-import { decimal, euroMillions, integer, power, ratio, searchKey } from '../format'
+import { decimal, euroMillions, fileSlug, integer, power, searchKey } from '../format'
 import { msg } from '../i18n'
 import { LEAGUES, leagueName } from '../leagues'
 import { link, replace } from '../router'
 import { POSITIONS, type Position } from '../types'
+import type { Sort } from '../useSort'
 
 type View = 'players' | 'teams'
 const PAGE = 50
-const perNinety = (p: PlayerRow) => (p.ga_per_90 === null || p.minutes < MIN_MINUTES ? '—' : ratio(p.ga_per_90))
+const metric = (p: PlayerRow, key: PlayerSort): ReactNode => (key === 'form' ? <Change value={PLAYER_SORTS.form.of(p)} /> : metricText(p, key))
 
 function Select({ label, value, onChange, all, children }: {
   label: string; value: string; onChange: (value: string) => void; all?: string; children: ReactNode
@@ -35,21 +39,27 @@ function Select({ label, value, onChange, all, children }: {
 }
 const options = <K extends string>(ranges: Range<K>[], names: (range: Range<K>) => string) => ranges.map((r) => <option key={r.key} value={r.key}>{names(r)}</option>)
 
-function PlayerTable({ rows, sort, teamName }: { rows: PlayerRow[]; sort: string; teamName: (id: string) => string }) {
-  const strong = (column: string) => (sort === column ? 'font-semibold' : '')
+/** Tablodaki sayısal sütunlar. Dar ekranda gizlenen sütun, sıralama ona göreyse yine de görünür. */
+const COLUMNS: { key: PlayerSort; hidden?: string; title?: () => string }[] = [
+  { key: 'age', hidden: fromLg },
+  { key: 'power' },
+  { key: 'form', hidden: fromLg, title: () => msg.explore.formHint },
+  { key: 'impact', title: () => msg.metric.impactHint },
+  { key: 'total', hidden: fromLg, title: () => msg.explore.totalHint },
+  { key: 'ga', hidden: fromLg, title: () => msg.metric.ga90Hint },
+  { key: 'value' },
+]
+
+function PlayerTable({ rows, sort, teamName }: { rows: PlayerRow[]; sort: Sort<PlayerSort>; teamName: (id: string) => string }) {
+  const look = ({ key, hidden = '' }: (typeof COLUMNS)[number]) => (sort.key === key ? 'bg-accent/10' : hidden)
   return (
     <TableFrame>
       <thead className="border-b border-line">
         <tr>
           <th scope="col" className={`${headCell} text-right`}>#</th>
           <th scope="col" className={`${headCell} text-left`}>{msg.common.player}</th>
-          <th scope="col" className={`${headCell} ${fromSm} text-left`}>{msg.common.position}</th>
-          <th scope="col" className={`${headCell} ${fromSm} text-right`}>{msg.common.age}</th>
-          <th scope="col" className={`${headCell} ${fromLg} text-left`}>{msg.common.nationality}</th>
-          <th scope="col" className={`${headCell} text-right`}>{msg.metric.power}</th>
-          <th scope="col" title={msg.metric.impactHint} className={`${headCell} text-right`}>{msg.metric.impact}</th>
-          <th scope="col" title={msg.metric.ga90Hint} className={`${headCell} text-right`}>{msg.metric.ga90}</th>
-          <th scope="col" className={`${headCell} text-right`}>{msg.metric.value}</th>
+          <th scope="col" className={`${headCell} text-left`}>{msg.common.position}</th>
+          {COLUMNS.map((c) => <SortHeader key={c.key} column={c.key} sort={sort} title={c.title?.()} className={look(c)}>{sortLabel(c.key, 'players')}</SortHeader>)}
         </tr>
       </thead>
       <tbody>
@@ -60,23 +70,22 @@ function PlayerTable({ rows, sort, teamName }: { rows: PlayerRow[]; sort: string
               <a href={link.player(p.id)} className="hover:underline">{p.name}</a>
               <span className="mt-0.5 block truncate text-xs font-normal text-soft">
                 <a href={link.team(p.team)} className="hover:underline">{teamName(p.team)}</a>
+                {p.nationality && `, ${countryName(p.nationality)}`}
               </span>
             </th>
-            <td className={`px-3 py-3 whitespace-nowrap ${fromSm}`}>
+            <td className="px-3 py-3 whitespace-nowrap">
               <PositionText player={{ primary_position: p.position!, secondary_positions: p.secondary_positions, position_estimated: p.position_estimated }} />
             </td>
-            <td className={`${cell} ${fromSm}`}>{p.age ?? '—'}</td>
-            <td className={`px-3 py-3 whitespace-nowrap text-soft ${fromLg}`}>{p.nationality ? countryName(p.nationality) : '—'}</td>
-            <td className={`${cell} ${strong('power')}`}>{power(p.elo)}</td>
-            <td className={`${cell} ${strong('impact')}`}>{decimal(p.impact_elo)}</td>
-            <td className={`${cell} ${strong('ga')}`}>{perNinety(p)}</td>
-            <td className={`${cell} ${strong('value')}`}>{euroMillions(p.market_value_eur)}</td>
+            {COLUMNS.map((c) => <td key={c.key} className={`${cell} ${look(c)} ${sort.key === c.key ? 'text-base font-bold' : ''}`}>{metric(p, c.key)}</td>)}
           </tr>
         ))}
       </tbody>
     </TableFrame>
   )
 }
+
+/** Telefondaki kart: seçili ölçüt sağda büyük, öteki dördü altta. */
+const CARD_STATS: PlayerSort[] = ['power', 'impact', 'total', 'value', 'form']
 
 function TeamTable({ rows, position, nation }: { rows: TeamRow[]; position: Position | ''; nation: string }) {
   return (
@@ -136,7 +145,7 @@ export function ExplorePage({ view, league, query, index }: { view: View; league
   if (!rows) return <Notice error={error}>{msg.explore.loading}</Notice>
 
   const set = (change: Partial<Filters>, code = league) => replace(link.list(view, code, { ...filters, ...change }))
-  const { q: _, sort: __, ...narrowing } = filters
+  const { q: _, sort: __, dir: ___, ...narrowing } = filters
   const count = Object.values(narrowing).filter(Boolean).length + Number(!!league)
   const position = POSITIONS.find((p) => p === filters.pos) ?? ''
   const sort = view === 'players' ? playerSort(filters) : teamSort(filters)
@@ -146,6 +155,32 @@ export function ExplorePage({ view, league, query, index }: { view: View; league
   const wanted = searchKey(filters.q.trim())
   const matching = view === 'players' && wanted.length > 1 ? all!.teams.filter((t) => searchKey(t.name).includes(wanted)).slice(0, 6) : []
 
+  const down = descending(filters)
+  const sortPlayers = (key: PlayerSort, desc: boolean) => set({ sort: key, dir: desc === defaultDescending(key) ? '' : desc ? 'desc' : 'asc' })
+  const tableSort: Sort<PlayerSort> = {
+    key: playerSort(filters), descending: down,
+    toggle: (key) => sortPlayers(key, key === playerSort(filters) ? !down : defaultDescending(key)),
+  }
+  const directionText = sort === 'age' ? (down ? msg.explore.oldFirst : msg.explore.youngFirst) : down ? msg.explore.highFirst : msg.explore.lowFirst
+  const top = rows.view === 'players' ? topPlayers(rows.list, filters) : []
+  const card = topTitle(league, filters)
+
+  const sorting = (
+    <div className="flex min-w-0 items-end gap-2">
+      <div className="min-w-0 flex-1">
+        <Select label={msg.common.sort} value={sort} onChange={(value) => set({ sort: value, dir: '' })}>
+          {view === 'teams' && position && <option value="position">{msg.explore.positionSort(position)}</option>}
+          {(view === 'players' ? Object.keys(PLAYER_SORTS) : Object.keys(TEAM_SORTS)).map((k) => <option key={k} value={k}>{sortLabel(k as PlayerSort, view)}</option>)}
+        </Select>
+      </div>
+      {view === 'players' && (
+        <button type="button" onClick={() => sortPlayers(playerSort(filters), !down)} title={msg.explore.direction}
+          aria-label={`${msg.explore.direction}: ${directionText}`} className={`${button} shrink-0`}>
+          <span aria-hidden="true" className="text-accent">{down ? '↓' : '↑'}</span>{directionText}
+        </button>
+      )}
+    </div>
+  )
   const selects = (
     <>
       <Select label={msg.explore.league} value={league} onChange={(code) => set({}, code)} all={msg.explore.allLeagues}>
@@ -162,10 +197,6 @@ export function ExplorePage({ view, league, query, index }: { view: View; league
       </Select>
       <Select label={view === 'players' ? msg.explore.nation : msg.explore.squadNation} value={filters.nat} onChange={(nat) => set({ nat })} all={msg.explore.allCountries}>
         {nations.map((n) => <option key={n} value={n}>{countryName(n)}</option>)}
-      </Select>
-      <Select label={msg.common.sort} value={sort} onChange={(value) => set({ sort: value })}>
-        {view === 'teams' && position && <option value="position">{msg.explore.positionSort(position)}</option>}
-        {(view === 'players' ? Object.keys(PLAYER_SORTS) : Object.keys(TEAM_SORTS)).map((k) => <option key={k} value={k}>{sortLabel(k as PlayerSort, view)}</option>)}
       </Select>
     </>
   )
@@ -192,7 +223,15 @@ export function ExplorePage({ view, league, query, index }: { view: View; league
             {msg.explore.filter}{count > 0 && ` (${count})`}
           </button>
         </div>
-        <div className="mt-3 grid grid-cols-6 gap-3 max-lg:hidden">{selects}</div>
+        <div className="mt-3 grid grid-cols-5 gap-3 max-lg:hidden">{selects}</div>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+          <div className="w-full sm:w-96">{sorting}</div>
+          {view === 'players' && (
+            <DownloadButton label={msg.explore.download} disabled={top.length === 0} fileName={fileSlug(msg.explore.fileName, card.title).replace(/-$/, '')}
+              draw={(format) => drawTopCard({ format, ...card, players: top, sort: playerSort(filters), position, teamName, updated: data!.last_updated })} />
+          )}
+        </div>
+        {shown > 0 && view === 'players' && top.length === 0 && sort === 'form' && <p className="mt-2 text-xs text-soft">{msg.explore.noCard}</p>}
         <div className="mt-3 flex items-center justify-between gap-3 text-sm text-soft">
           <span aria-live="polite">{result}</span>
           {(count > 0 || filters.q) && (
@@ -223,9 +262,10 @@ export function ExplorePage({ view, league, query, index }: { view: View; league
             <PlayerCards players={rows.list.slice(0, limit).map((p, i) => ({
               id: p.id, rank: i + 1, name: p.name, position: p.position!, estimated: p.position_estimated,
               note: [teamName(p.team), p.age !== null && msg.common.yearsShort(p.age)].filter(Boolean).join(', '),
-              stats: [[msg.metric.power, power(p.elo)], [msg.metric.impact, decimal(p.impact_elo)], [msg.metric.ga90, perNinety(p)], [msg.metric.valueShort, euroMillions(p.market_value_eur)]],
+              main: [sortLabel(tableSort.key, 'players'), metric(p, tableSort.key)],
+              stats: CARD_STATS.filter((k) => k !== tableSort.key).slice(0, 4).map((k) => [k === 'value' ? msg.metric.valueShort : sortLabel(k, 'players'), metricText(p, k)]),
             }))} />
-            <div className={fromSm}><PlayerTable rows={rows.list.slice(0, limit)} sort={sort} teamName={teamName} /></div>
+            <div className={fromSm}><PlayerTable rows={rows.list.slice(0, limit)} sort={tableSort} teamName={teamName} /></div>
           </>
           : <TeamTable rows={rows.list.slice(0, limit)} position={position} nation={filters.nat} />}
       {shown > limit && (

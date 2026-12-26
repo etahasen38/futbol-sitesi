@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { msg } from '../i18n'
 import { link } from '../router'
 import type { Position } from '../types'
@@ -16,6 +17,8 @@ export interface PlayerCard {
   stats: [label: string, value: string][]
   /** Sırası gösterilecekse */
   rank?: number
+  /** Sıralama ölçütü; kartın sağında büyük yazılır */
+  main?: [label: string, value: ReactNode]
 }
 
 /** Dar ekranda oyuncu tablosunun yerini alan kartlar. Kartın tamamı oyuncunun profiline gider. */
@@ -46,6 +49,12 @@ export function PlayerCards({ players, sort }: {
                 </span>
                 <span title={p.estimated ? msg.common.estimatedPosition : msg.positions[p.position]}
                   className="rounded-md bg-raised px-2 py-1 text-xs font-semibold">{p.position}{p.estimated && '?'}</span>
+                {p.main && (
+                  <span className="shrink-0 rounded-lg bg-accent/15 px-2.5 py-1 text-right">
+                    <span className="block text-[0.6875rem] text-accent">{p.main[0]}</span>
+                    <span className="block text-lg leading-tight font-bold tabular-nums">{p.main[1]}</span>
+                  </span>
+                )}
               </span>
               <span className="mt-2 flex justify-between gap-2 border-t border-line pt-2">
                 {p.stats.map(([label, value]) => (
