@@ -159,7 +159,7 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401879198,2026,ENG-1,regular,2026-12-20T14:00:00Z,nottingham-forest,everton,FINISHED,2,1,False,False,False,
 401879204,2026,ENG-1,regular,2026-12-20T16:30:00Z,arsenal,man-united,FINISHED,3,2,False,False,False,
 401879202,2026,ENG-1,regular,2026-12-21T20:00:00Z,chelsea,aston-villa,FINISHED,0,2,False,False,False,
-401878737,2026,ENG-1,regular,2026-12-26T12:30:00Z,aston-villa,leeds,SCHEDULED,,,False,False,False,
+401878737,2026,ENG-1,regular,2026-12-26T12:30:00Z,aston-villa,leeds,FINISHED,2,0,False,False,False,
 401878731,2026,ENG-1,regular,2026-12-26T15:00:00Z,tottenham,bournemouth,SCHEDULED,,,False,False,False,
 401878734,2026,ENG-1,regular,2026-12-26T15:00:00Z,fulham,brighton,SCHEDULED,,,False,False,False,
 401879196,2026,ENG-1,regular,2026-12-26T15:00:00Z,ipswich,brentford,SCHEDULED,,,False,False,False,

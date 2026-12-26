@@ -303,7 +303,7 @@
 {"id":"eng-1-2026-arsenal-man-united","league":"ENG-1","date":"2026-12-20T16:30:00Z","home_team_id":"arsenal","away_team_id":"man-united","status":"FINISHED","home_goals":3,"away_goals":2},
 {"id":"tur-1-2026-trabzonspor-kocaelispor","league":"TUR-1","date":"2026-12-21T17:00:00Z","home_team_id":"trabzonspor","away_team_id":"kocaelispor","status":"FINISHED","home_goals":0,"away_goals":1},
 {"id":"eng-1-2026-chelsea-aston-villa","league":"ENG-1","date":"2026-12-21T20:00:00Z","home_team_id":"chelsea","away_team_id":"aston-villa","status":"FINISHED","home_goals":0,"away_goals":2},
-{"id":"eng-1-2026-aston-villa-leeds","league":"ENG-1","date":"2026-12-26T12:30:00Z","home_team_id":"aston-villa","away_team_id":"leeds","status":"SCHEDULED","home_goals":null,"away_goals":null},
+{"id":"eng-1-2026-aston-villa-leeds","league":"ENG-1","date":"2026-12-26T12:30:00Z","home_team_id":"aston-villa","away_team_id":"leeds","status":"FINISHED","home_goals":2,"away_goals":0},
 {"id":"eng-1-2026-everton-sunderland","league":"ENG-1","date":"2026-12-26T15:00:00Z","home_team_id":"everton","away_team_id":"sunderland","status":"SCHEDULED","home_goals":null,"away_goals":null},
 {"id":"eng-1-2026-fulham-brighton","league":"ENG-1","date":"2026-12-26T15:00:00Z","home_team_id":"fulham","away_team_id":"brighton","status":"SCHEDULED","home_goals":null,"away_goals":null},
 {"id":"eng-1-2026-ipswich-brentford","league":"ENG-1","date":"2026-12-26T15:00:00Z","home_team_id":"ipswich","away_team_id":"brentford","status":"SCHEDULED","home_goals":null,"away_goals":null},

@@ -134,7 +134,7 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401878909,2026,BEL-1,regular,2026-12-20T15:00:00Z,sint-truidense,kv-kortrijk,FINISHED,5,1,False,False,False,
 401878908,2026,BEL-1,regular,2026-12-20T17:30:00Z,union-st-gilloise,club-brugge,FINISHED,2,2,False,False,False,
 401878907,2026,BEL-1,regular,2026-12-20T18:15:00Z,kvc-westerlo,kaa-gent,FINISHED,3,2,False,False,False,
-401878906,2026,BEL-1,regular,2026-12-26T12:30:00Z,club-brugge,royal-charleroi-sc,SCHEDULED,,,False,False,False,
+401878906,2026,BEL-1,regular,2026-12-26T12:30:00Z,club-brugge,royal-charleroi-sc,FINISHED,2,2,False,False,False,
 401878903,2026,BEL-1,regular,2026-12-26T15:00:00Z,kv-kortrijk,cercle-brugge-ksv,SCHEDULED,,,False,False,False,
 401878902,2026,BEL-1,regular,2026-12-26T17:15:00Z,oh-leuven,kvc-westerlo,SCHEDULED,,,False,False,False,
 401878898,2026,BEL-1,regular,2026-12-26T19:45:00Z,standard-liege,union-st-gilloise,SCHEDULED,,,False,False,False,
