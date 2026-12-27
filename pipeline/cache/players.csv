@@ -135,7 +135,7 @@ player_id,name,birth_date,group,nationality
 104943,Andy Robertson,1994-03-11,DEF,Scotland
 105237,Ibrahima Ba,2005-05-26,DEF,Senegal
 105405,Ashley Barnes,,,
-106139,Lewis Hall,1999-12-07,MID,Scotland
+106139,Lewis Hall,2004-09-08,DEF,England
 106326,Pablo Ibáñez,1998-09-20,MID,Spain
 107000,Mady Camara,,,
 107568,Liam Henderson,1996-04-25,MID,Scotland
@@ -232,7 +232,7 @@ player_id,name,birth_date,group,nationality
 126489,Daley Blind,1990-03-09,DEF,Netherlands
 126491,Sergio Padt,1990-06-06,GK,Netherlands
 126703,Martin Dúbravka,1989-01-15,GK,Slovakia
-127035,Dan Casey,1997-10-29,DEF,England
+127035,Dan Casey,2007-08-30,MID,England
 127262,Jordan Henderson,1990-06-17,MID,England
 127420,Luuk de Jong,,,
 127520,Teemu Pukki,,,
@@ -5722,6 +5722,7 @@ player_id,name,birth_date,group,nationality
 327907,N'Dri Koffi,,,
 328011,Jack Hinshelwood,2005-04-11,MID,England
 328013,Jeremy Sarmiento,,,
+328042,Jacob Knightbridge,2004-01-25,GK,England
 328050,Archie Gray,2006-03-12,MID,England
 328225,Joao Goulart,2000-01-27,DEF,Portugal
 328238,Bradley Barcola,2002-09-02,FWD,France
@@ -6072,7 +6073,7 @@ player_id,name,birth_date,group,nationality
 338585,Alie Conteh,,,
 338644,Brenner,2002-01-02,FWD,Brazil
 338678,Neneca,2003-08-27,GK,Brazil
-338713,Gabriel Índio,2004-03-08,DEF,Brazil
+338713,Gabriel Indio,2008-07-26,DEF,Brazil
 338770,Sander Innvær,,,
 338775,Ro-Zangelo Daal,2004-02-10,FWD,Netherlands
 338806,Anil Yigit Cinar,,,
@@ -8131,6 +8132,7 @@ player_id,name,birth_date,group,nationality
 395627,Gonzalo Pastor,,,
 395631,Andrej Vasovic,2007-10-14,FWD,Switzerland
 395638,Alexej Maros,,,
+395778,Will Wright,2008-01-01,FWD,England
 395880,Rhodri Smith,,,
 395890,Joshua Lambie,2007-11-16,FWD,England
 395893,Leandro Santos,2005-09-28,DEF,Portugal
@@ -8603,6 +8605,7 @@ player_id,name,birth_date,group,nationality
 407207,Nolhan Courtens,2006-12-20,MID,Belgium
 407247,Bogdan Kostic,,,
 407288,Adam Kölle,,,
+407316,Ethan Crombie,2009-01-21,MID,Scotland
 407331,Ada Yüzgec,2009-04-03,FWD,Türkiye
 407340,Tijn Van Ingelgom,2007-03-05,GK,Belgium
 407341,Agustín Moreira,2001-05-28,FWD,Uruguay
