@@ -115,7 +115,7 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401878301,2026,SCO-1,regular,2026-12-26T15:00:00Z,dundee,st-mirren,FINISHED,3,2,False,False,False,
 401878302,2026,SCO-1,regular,2026-12-26T15:00:00Z,celtic,motherwell,FINISHED,1,1,False,False,False,
 401878298,2026,SCO-1,regular,2026-12-26T17:45:00Z,kilmarnock,rangers,FINISHED,1,4,False,False,False,
-401878299,2026,SCO-1,regular,2026-12-27T12:00:00Z,heart-of-midlothian,hibernian,SCHEDULED,,,False,False,False,
+401878299,2026,SCO-1,regular,2026-12-27T12:00:00Z,heart-of-midlothian,hibernian,FINISHED,1,0,False,False,False,
 401878291,2026,SCO-1,regular,2026-12-30T19:45:00Z,st-johnstone,heart-of-midlothian,SCHEDULED,,,False,False,False,
 401878292,2026,SCO-1,regular,2026-12-30T19:45:00Z,rangers,dundee,SCHEDULED,,,False,False,False,
 401878293,2026,SCO-1,regular,2026-12-30T19:45:00Z,kilmarnock,falkirk,SCHEDULED,,,False,False,False,
