@@ -207,7 +207,8 @@ class PlayerModel:
         count = usual.groupby(["team_id", "position"]).size() / usual.groupby("team_id")["event_id"].nunique()
         self.slots = {k: max(1, round(v)) for k, v in count.items()}
         self._tail: pd.DataFrame | None = None
-        self._targets = self._path = self._usage = None
+        self._targets = self._path = self._usage = self._changes = None
+        self._day_states: dict[int, tuple[np.ndarray, ...]] = {}
 
         played = r.drop_duplicates(["team_id", "event_id"]).sort_values(["day", "event_id"])
         self.team_games = {self.team_code[t]: list(zip(g["day"], g["event_id"], g["season"])) for t, g in played.groupby("team_id")}
@@ -621,33 +622,50 @@ class PlayerModel:
     def recent_matches(self, team_name) -> dict[int, list[dict]]:
         """Bu sezonun son maçları, en yenisi başta. Değişimler o günün sonu ile bir önceki günün farkıdır.
         İlk değerleme dönemindeki maçlarda değer değişimi yazılmaz."""
-        r = self.rows[(self.rows["season"] == config.CURRENT_SEASON) & self.rows["player_id"].isin(self.pid)]
-        first = self.rows.groupby("player_id")["day"].min()
-        n = self.international[self.international["season"] == config.CURRENT_SEASON]
-        n = n[n["day"] > n["player_id"].map(first).fillna(np.inf)].assign(opponent_elo=np.nan)
-        columns = ["player_id", "day", "date", "competition", "opponent", "opponent_elo", "minutes", "goals", "assists"]
-        r = pd.concat([r[columns], n[columns]][:1 + (len(n) > 0)]).sort_values(["player_id", "day"]).groupby("player_id").tail(config.RECENT_MATCHES)
-        place = {pid: i for i, pid in enumerate(self.pid)}
+        r = self.season_changes().groupby("player_id").tail(config.RECENT_MATCHES)
         out: dict[int, list[dict]] = {}
-        cache: dict[int, tuple[np.ndarray, ...]] = {}
-
-        def state(day: int) -> tuple[np.ndarray, ...]:
-            if day not in cache:
-                cache[day] = self.snapshot(day)["player_elo"].to_numpy(), *self.values(day)
-            return cache[day]
-
         for m in r.sort_values("day", ascending=False).itertuples():
-            i = place[m.player_id]
-            after, before = state(m.day), state(m.day - 1)
-            fresh = m.day > first[m.player_id]  # ilk maçından önce karşılaştırılacak bir değer yok
             out.setdefault(m.player_id, []).append({
                 "date": m.date[:10], "competition": m.competition,
                 # Milli takımların ölçeği kulüplerinkinden ayrıdır; rakip gücü yazılmaz.
                 "opponent": m.opponent if m.competition in config.INTERNATIONAL_WEIGHTS else team_name(m.opponent),
                 "opponent_elo": None if np.isnan(m.opponent_elo) else round(m.opponent_elo), "minutes": m.minutes, "goals": m.goals, "assists": m.assists,
-                "elo_delta": round(float(after[0][i] - before[0][i]), 1) if fresh else None,
-                "value_delta": int(round_change(after[1][i] - before[1][i])) if before[2][i] else None})
+                "elo_delta": None if np.isnan(m.elo_delta) else round(m.elo_delta, 1),
+                "value_delta": None if np.isnan(m.value_delta) else int(round_change(m.value_delta))})
         return out
+
+    # --- Maç, hafta ve sezon değişimleri ---
+
+    def day_state(self, day: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """O gün sonundaki Elo, yuvarlanmamış değer ve ilk değerleme döneminin bitip bitmediği."""
+        if day not in self._day_states:
+            self._day_states[day] = self.snapshot(day)["player_elo"].to_numpy(), *self.values(day)
+        return self._day_states[day]
+
+    def season_changes(self) -> pd.DataFrame:
+        """Bu sezonun oyuncu × maç satırları, milli maçlar dahil (`event_id` ve `team_id` boştur), gün sırasında.
+
+        `elo_delta` ve `value_delta`, maç günü sonu ile bir önceki günün farkıdır (yuvarlanmamış). Oyuncunun Elo'su ve
+        değeri yalnızca maçlarda değiştiği için bir dönemin değişimi, o dönemdeki satırların toplamıdır. İlk maçında
+        `elo_delta`, ilk değerleme döneminde `value_delta` NaN'dır."""
+        if self._changes is None:
+            r = self.rows[(self.rows["season"] == config.CURRENT_SEASON) & self.rows["player_id"].isin(self.pid)]
+            first = self.rows.groupby("player_id")["day"].min()
+            n = self.international[self.international["season"] == config.CURRENT_SEASON]
+            n = n[n["day"] > n["player_id"].map(first).fillna(np.inf)].assign(opponent_elo=np.nan, team_id=None, league=None, event_id=-1)
+            columns = ["player_id", "event_id", "team_id", "league", "day", "date", "competition", "opponent", "opponent_elo",
+                       "minutes", "goals", "assists"]
+            r = pd.concat([r[columns], n[columns]][:1 + (len(n) > 0)]).sort_values(["player_id", "day"]).reset_index(drop=True)
+            place = np.searchsorted(self.pid, r["player_id"])
+            elo, value = np.full(len(r), np.nan), np.full(len(r), np.nan)
+            for day, at in r.groupby("day").indices.items():
+                after, before = self.day_state(int(day)), self.day_state(int(day) - 1)
+                i = place[at]
+                elo[at] = after[0][i] - before[0][i]
+                value[at] = np.where(before[2][i], after[1][i] - before[1][i], np.nan)
+            elo[r["day"].to_numpy() <= r["player_id"].map(first).to_numpy()] = np.nan  # öncesinde karşılaştırılacak değer yok
+            self._changes = r.assign(elo_delta=elo, value_delta=value)
+        return self._changes
 
 
 def match_step(value: np.ndarray, target: np.ndarray, m: pd.DataFrame) -> np.ndarray:

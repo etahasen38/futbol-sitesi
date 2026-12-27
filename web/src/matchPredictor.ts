@@ -84,15 +84,20 @@ export function predict({ ratings, fixture, averages }: Match, changes: SquadCha
   return forecast(goals.lambda_home, goals.lambda_away)
 }
 
-function leagueMatches(league: League): Match[] {
+function leagueMatches(league: League, averages = goalAverages(league.fixtures)): Match[] {
   const teams = new Map(league.teams.map((t) => [t.id, t]))
-  const averages = goalAverages(league.fixtures)
   return league.fixtures.map((fixture) => {
     const home = teams.get(fixture.home_team_id)!
     const away = teams.get(fixture.away_team_id)!
     return { fixture, competition: league.id, stage: null, home, away, averages, ratings: fixture.status === 'SCHEDULED' ? { home, away } : null }
   })
 }
+
+/** Haftanın maçları, tarih sırasında; oynanmamışlar 1/X/2 ihtimalleriyle */
+export const roundMatches = (league: League, round: number): { match: Match; forecast: Forecast | null }[] =>
+  leagueMatches({ ...league, fixtures: league.fixtures.filter((f) => f.round === round) }, goalAverages(league.fixtures))
+    .sort((a, b) => a.fixture.date.localeCompare(b.fixture.date))
+    .map((match) => ({ match, forecast: match.ratings && predict(match) }))
 
 function cupMatches({ tournaments, qualifiers }: UefaTournaments): Match[] {
   const main = tournaments.flatMap((t) => {

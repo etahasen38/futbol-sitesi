@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ScenarioTeam } from '../components/SquadPanel'
-import { Notice, SubTabs } from '../components/ui'
+import { LeagueTabs } from '../components/LeagueTabs'
+import { Notice } from '../components/ui'
 import { PRECISION, WhatIf, type Precision } from '../components/WhatIf'
 import { useLeagues, type Index, type League } from '../data'
 import { msg } from '../i18n'
@@ -39,10 +40,7 @@ function Simulator({ index, league, players, squads, mods, dropped, wanted }: {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{leagueName(league.id)}</h1>
-      <SubTabs label={msg.league.view} tabs={[
-        { name: msg.league.standings, href: link.league(league.id), active: false },
-        { name: msg.league.whatIf, href: link.simulator(league.id, mods), active: true },
-      ]} />
+      <LeagueTabs code={league.id} active="simulator" simulator={link.simulator(league.id, mods)} />
       <WhatIf index={index} competition={leagueName(league.id)} teams={teams} own={own} involved={players} teamId={teamId} onTeam={setPicked}
         mods={mods} dropped={dropped} onChange={(next) => replace(link.simulator(league.id, next))} summary={summary}
         outcomes={LEAGUE_OUTCOMES} sim={sim} precision={precision} onPrecision={setPrecision} />

@@ -196,8 +196,13 @@ export interface Fixture {
   elo_change: number | null
 }
 
-/** [oyuncu id, ad, mevki (sonradan girende null), dakika, gol, asist, kendi kalesine, sarı, kırmızı] */
-export type MatchPlayer = [string, string, Position | null, number, number, number, number, number, number]
+export interface LeagueFixture extends Fixture {
+  /** Maçın haftası; pipeline takvimden hesaplar */
+  round: number
+}
+
+/** [oyuncu id, ad, mevki (sonradan girende null), dakika, gol, asist, kendi kalesine, sarı, kırmızı, Elo değişimi, değer değişimi (milyon euro)] */
+export type MatchPlayer = [string, string, Position | null, number, number, number, number, number, number, number | null, number | null]
 
 export interface MatchPlayers {
   last_updated: string
@@ -210,10 +215,66 @@ export interface LeagueFile {
   country: string
   season: number
   last_updated: string
+  /** Son başlayan hafta */
+  current_round: number
   standings: Standing[]
   teams: TeamRecord[]
-  fixtures: Fixture[]
+  fixtures: LeagueFixture[]
   players: Player[]
+}
+
+/** Bir haftanın ya da sezonun listesindeki oyuncu; adı ve mevkisi arama dosyasındadır */
+export interface Mover {
+  id: string
+  team_id: string
+  minutes: number
+  goals: number
+  assists: number
+  /** Dönemin sonundaki değerler */
+  elo: number
+  elo_delta: number | null
+  market_value_eur: number
+  value_delta: number | null
+}
+
+export type MoverLists = Record<'elo_up' | 'elo_down' | 'value_up' | 'value_down', Mover[]>
+
+/** Takımın haftanın sonundaki durumu; `_delta` alanları hafta başına göredir */
+export interface WeekTeam {
+  team_id: string
+  position: number
+  played: number
+  goals_for: number
+  goals_against: number
+  goal_difference: number
+  points: number
+  /** Son 5 maç, en yenisi sonda: "GGBMG" */
+  form: string
+  elo: number
+  elo_delta: number
+  title_prob: number
+  title_prob_delta: number
+}
+
+export interface Week {
+  round: number
+  first_day: string
+  last_day: string
+  complete: boolean
+  teams: WeekTeam[]
+  players: MoverLists
+}
+
+export interface WeeklyFile {
+  last_updated: string
+  current_round: number
+  rounds: Week[]
+  season: MoverLists
+}
+
+export interface SeasonMovers {
+  last_updated: string
+  players: MoverLists
 }
 
 /** Liste filtrelerinin arama dosyasında bulunmayan alanları; kayıtlar IndexEntry ile `id` üzerinden eşlenir. */

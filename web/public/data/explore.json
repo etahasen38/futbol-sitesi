@@ -1,5 +1,5 @@
 {
-"last_updated":"2026-12-27T06:56:55Z",
+"last_updated":"2026-12-27T08:50:59Z",
 "teams":[
 {"id":"barcelona","elo_delta_7d":0.0,"avg_age":23.2,"lines":{"GK":90.2,"DEF":93.2,"MID":96.9,"ATT":95.4},"positions":{"GK":90.2,"CB":97.2,"LB":86.8,"RB":91.6,"DM":98.3,"CM":97.4,"AM":94.5,"LW":87.7,"RW":100.0,"ST":98.3}},
 {"id":"paris-saint-germain","elo_delta_7d":0.0,"avg_age":24.3,"lines":{"GK":91.1,"DEF":91.1,"MID":84.5,"ATT":75.8},"positions":{"GK":91.1,"CB":91.9,"LB":85.3,"RB":95.3,"DM":89.7,"CM":90.7,"AM":67.2,"LW":72.8,"RW":70.8,"ST":83.8}},

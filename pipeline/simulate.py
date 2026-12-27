@@ -1,6 +1,8 @@
 """Puan durumu ve sezonun kalanının simülasyonu."""
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 import pandas as pd
 
@@ -60,9 +62,19 @@ class _Table:
         return np.lexsort([*keys, points, self.half], axis=1)[:, ::-1]
 
 
+def _goals(mean: float, u: np.ndarray) -> np.ndarray:
+    """Poisson dağılımının ters dönüşümü: 0-1 arası sayıdan gol."""
+    k = np.arange(1, 30)
+    cdf = np.exp(-mean) * np.cumsum(np.concatenate([[1.0], np.cumprod(mean / k)]))
+    return np.searchsorted(cdf, u)
+
+
 def simulate_league(league: config.League, fixtures: pd.DataFrame, ratings: pd.DataFrame,
                     n_sims: int | None = None) -> pd.DataFrame:
-    """Goller DATA_CONTRACT.md'deki beklenen gol formülüyle Poisson dağılımından çekilir."""
+    """Goller DATA_CONTRACT.md'deki beklenen gol formülüyle Poisson dağılımından çekilir.
+
+    Her maçın rastgele sayıları kimliğinden türetilir. Böylece iki ayrı günün simülasyonu aynı şansı kullanır ve
+    haftalar arasındaki fark simülasyon gürültüsünden değil, oynanan maçlardan gelir."""
     n_sims = n_sims or config.SIMULATIONS
     rng = np.random.default_rng(config.SIMULATION_SEED)
     r = ratings.set_index("team_id")
@@ -81,8 +93,8 @@ def simulate_league(league: config.League, fixtures: pd.DataFrame, ratings: pd.D
             if m.status == "FINISHED":
                 hg, ag = np.full(n_sims, int(m.home_goals)), np.full(n_sims, int(m.away_goals))
             else:
-                hg = rng.poisson(mu_h * att[h] * dfn[a], n_sims)
-                ag = rng.poisson(mu_a * att[a] * dfn[h], n_sims)
+                u = np.random.default_rng([config.SIMULATION_SEED, zlib.crc32(str(m.id).encode())]).random((2, n_sims))
+                hg, ag = _goals(mu_h * att[h] * dfn[a], u[0]), _goals(mu_a * att[a] * dfn[h], u[1])
             table.add(h, a, hg, ag)
 
     fixtures = fixtures.sort_values(["date", "id"], kind="stable")
@@ -114,11 +126,11 @@ def simulate_league(league: config.League, fixtures: pd.DataFrame, ratings: pd.D
     now["title_prob"] = (rank == 0).mean(axis=0)
     now["top4_prob"] = (rank < 4).mean(axis=0)
     now["relegation_prob"] = (rank >= n - league.relegation_slots).mean(axis=0)
-    now["position"] = _current_position(league, fixtures[fixtures["status"] == "FINISHED"], teams)
+    now["position"] = current_position(league, fixtures[fixtures["status"] == "FINISHED"], teams)
     return now
 
 
-def _current_position(league: config.League, done: pd.DataFrame, teams: list[str]) -> np.ndarray:
+def current_position(league: config.League, done: pd.DataFrame, teams: list[str]) -> np.ndarray:
     """Bugünkü sıra, ligin kendi eşitlik kuralıyla."""
     table = _Table(1, teams, league, np.random.default_rng(0))
     index = {t: i for i, t in enumerate(teams)}

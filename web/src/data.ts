@@ -1,12 +1,13 @@
 import { useEffect, useReducer, useState } from 'react'
 import { msg } from './i18n'
-import type { Fixture, Explore, IndexEntry, LeagueFile, MatchPlayers, Meta, NationalTeams, Player, Team, UefaTournaments } from './types'
+import type { Explore, IndexEntry, LeagueFile, LeagueFixture, MatchPlayers, Meta, NationalTeams, Player, SeasonMovers, Team, UefaTournaments, WeeklyFile } from './types'
 
 export interface League {
   id: string
   teams: Team[]
   players: Player[]
-  fixtures: Fixture[]
+  fixtures: LeagueFixture[]
+  currentRound: number
 }
 
 /** Arama dosyası; takım ve oyuncunun hangi ligde olduğunu da buradan biliriz. */
@@ -40,6 +41,7 @@ export function toLeague(file: LeagueFile): League {
     id: file.id,
     players: file.players,
     fixtures: file.fixtures,
+    currentRound: file.current_round,
     teams: file.teams.map((t) => ({ ...t, ...table.get(t.id)! })).sort((a, b) => a.position - b.position),
   }
 }
@@ -57,6 +59,13 @@ export const useExplore = () => useFile(() => load<Explore>('explore'))
 export const useTournaments = (wanted = true) => useFile(wanted ? () => load<UefaTournaments>('uefa_tournaments') : null, wanted)
 /** Lig ya da kupanın oynanmış maçlarında süre alanlar; `code` null ise indirilmez */
 export const useMatchPlayers = (code: string | null) => useFile(code ? () => load<MatchPlayers>(`matches/${code}`) : null, code)
+/** Ligin haftalık özetleri ve sezon listeleri; `code` null ise indirilmez */
+export function useWeekly(code: string | null) {
+  const { data, error } = useFile(code ? () => load<WeeklyFile>(`weekly/${code}`).then((file) => ({ code, file })) : null, code)
+  return { data: data?.file ?? null, code: data?.code ?? null, error }
+}
+/** Bütün liglerin sezon listeleri; `wanted` false ise indirilmez */
+export const useSeasonMovers = (wanted: boolean) => useFile(wanted ? () => load<SeasonMovers>('season_movers') : null, wanted)
 export const useNationalTeams = () => useFile(() => load<NationalTeams>('national_teams'))
 
 /** `key` değişince dosya yeniden istenir; dosya adı sabitse verilmez. */

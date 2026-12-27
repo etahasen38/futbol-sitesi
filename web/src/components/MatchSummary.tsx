@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Index } from '../data'
 import { decimal, percentShort, power } from '../format'
 import { msg } from '../i18n'
@@ -5,7 +6,7 @@ import type { Forecast, Match } from '../matchPredictor'
 import { link } from '../router'
 import type { MatchPlayer, MatchPlayers } from '../types'
 import { Chances, type Side } from './MatchPreview'
-import { cell, Change, headCell, Notice, Panel, Stat, tapLink } from './ui'
+import { cell, Change, DeltaBadge, fromSm, headCell, Notice, Panel, Stat, tapLink, Toggle, ValueBadge } from './ui'
 
 const SIDES = ['home', 'away'] as const
 
@@ -57,6 +58,52 @@ function Cards({ yellow, red }: { yellow: number; red: number }) {
   )
 }
 
+const eloDelta = (p: MatchPlayer) => p[9]
+/** Milyon eurodan euroya */
+const valueDelta = (p: MatchPlayer) => (p[10] === null ? null : p[10] * 1e6)
+
+/** En çok kazanan ve kaybeden üçer oyuncu */
+function Standouts({ match, rows, index }: { match: Match; rows: Record<Side, MatchPlayer[]>; index: Index }) {
+  const [by, setBy] = useState<'elo' | 'value'>('elo')
+  const of = by === 'elo' ? eloDelta : valueDelta
+  // Ekranda sıfır görünecek değişim listeye girmez.
+  const least = by === 'elo' ? 0.05 : 5_000
+  const all = SIDES.flatMap((s) => rows[s].map((player) => ({ player, team: match[s].name, change: of(player) ?? 0 })))
+  const lists = [
+    { title: msg.match.gained, items: all.filter((x) => x.change >= least).sort((a, b) => b.change - a.change).slice(0, 3) },
+    { title: msg.match.lost, items: all.filter((x) => x.change <= -least).sort((a, b) => a.change - b.change).slice(0, 3) },
+  ]
+  return (
+    <div className="mb-6">
+      <div className="mb-3 flex">
+        <Toggle label={msg.league.by} options={{ elo: msg.metric.powerShort, value: msg.metric.valueShort }} value={by} onChange={setBy} />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {lists.map(({ title, items }) => (
+          <section key={title} className="min-w-0 rounded-lg bg-raised px-4 py-3">
+            <h3 className="text-xs text-soft">{title}</h3>
+            {items.length === 0 ? <p className="py-2 text-sm text-soft">{msg.match.noChange}</p> : (
+              <ol>
+                {items.map(({ player: [id, name], team, change }) => (
+                  <li key={id} className="flex items-center justify-between gap-3 py-1.5 text-sm">
+                    <span className="min-w-0">
+                      {index.byId.has(id) ? <a href={link.player(id)} className={`font-medium ${tapLink}`}>{name}</a> : <span className="font-medium">{name}</span>}
+                      <span className="block truncate text-xs text-soft">{team}</span>
+                    </span>
+                    {by === 'elo' ? <DeltaBadge value={change} /> : <ValueBadge value={change} />}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const unknown = <span className="text-soft">—</span>
+
 function Lineup({ name, rows, index }: { name: string; rows: MatchPlayer[]; index: Index }) {
   return (
     <div className="min-w-0">
@@ -66,13 +113,15 @@ function Lineup({ name, rows, index }: { name: string; rows: MatchPlayer[]; inde
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={`${headCell} pl-0! text-left`}>{msg.common.player}</th>
-              <th scope="col" title={msg.common.minutes} className={`${headCell} text-right`}>{msg.match.minutesShort}</th>
-              <th scope="col" title={msg.common.goals} className={`${headCell} text-right`}>{msg.match.goalsShort}</th>
-              <th scope="col" title={msg.common.assists} className={`${headCell} pr-0! text-right`}>{msg.match.assistsShort}</th>
+              <th scope="col" title={msg.common.minutes} className={`${headCell} ${fromSm} text-right`}>{msg.match.minutesShort}</th>
+              <th scope="col" title={msg.common.goals} className={`${headCell} ${fromSm} text-right`}>{msg.match.goalsShort}</th>
+              <th scope="col" title={msg.common.assists} className={`${headCell} ${fromSm} text-right`}>{msg.match.assistsShort}</th>
+              <th scope="col" title={msg.match.powerChange} className={`${headCell} text-right`}>{msg.metric.powerShort}</th>
+              <th scope="col" title={msg.match.valueChange} className={`${headCell} pr-0! text-right`}>{msg.metric.valueShort}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(([id, player, position, minutes, goals, assists, ownGoals, yellow, red], i) => (
+            {rows.map(([id, player, position, minutes, goals, assists, ownGoals, yellow, red, elo, value], i) => (
               <tr key={id} className={`border-b last:border-0 ${position && rows[i + 1] && !rows[i + 1]![2] ? 'border-soft/60' : 'border-line'}`}>
                 <th scope="row" className="w-full max-w-0 py-3 text-left font-medium">
                   <span className="flex items-center gap-2">
@@ -81,12 +130,15 @@ function Lineup({ name, rows, index }: { name: string; rows: MatchPlayer[]; inde
                       {index.byId.has(id) ? <a href={link.player(id)} className={tapLink}>{player}</a> : player}
                       <Cards yellow={yellow} red={red} />
                       {ownGoals > 0 && <span className="ml-1.5 text-xs font-normal text-down">{msg.match.ownGoal}{ownGoals > 1 && ` ${ownGoals}`}</span>}
+                      <span className="block text-xs font-normal text-soft sm:hidden">{msg.league.playedLine(minutes, goals, assists)}</span>
                     </span>
                   </span>
                 </th>
-                <td className={`${cell} text-soft`}>{minutes}</td>
-                <td className={`${cell} ${goals ? 'font-semibold' : 'text-soft'}`}>{goals}</td>
-                <td className={`${cell} pr-0! ${assists ? 'font-semibold' : 'text-soft'}`}>{assists}</td>
+                <td className={`${cell} ${fromSm} text-soft`}>{minutes}</td>
+                <td className={`${cell} ${fromSm} ${goals ? 'font-semibold' : 'text-soft'}`}>{goals}</td>
+                <td className={`${cell} ${fromSm} ${assists ? 'font-semibold' : 'text-soft'}`}>{assists}</td>
+                <td className={cell}>{elo === null ? unknown : <DeltaBadge value={elo} />}</td>
+                <td className={`${cell} pr-0!`}>{value === null ? unknown : <ValueBadge value={value * 1e6} />}</td>
               </tr>
             ))}
           </tbody>
@@ -116,10 +168,13 @@ export function MatchSummary({ match, forecast, lineups, error, index }: {
           </Panel>
         </div>
         : <p className="rounded-xl border border-line bg-panel p-4 text-sm text-soft">{msg.match.awarded}</p>}
-      <Panel title={msg.match.lineups} note={rows && msg.match.lineupsNote}>
-        {!lineups ? <Notice error={error}>{msg.site.loadingName(msg.match.lineups)}</Notice>
+      <Panel title={msg.match.impact} note={rows && `${msg.match.lineupsNote} ${msg.match.impactNote}`}>
+        {!lineups ? <Notice error={error}>{msg.site.loadingName(msg.match.impact)}</Notice>
           : !rows ? <p className="py-4 text-sm text-soft">{msg.match.noLineup}</p>
-            : <div className="grid gap-8 lg:grid-cols-2">{SIDES.map((s) => <Lineup key={s} name={match[s].name} rows={rows[s]} index={index} />)}</div>}
+            : <>
+              <Standouts match={match} rows={rows} index={index} />
+              <div className="grid gap-8 lg:grid-cols-2">{SIDES.map((s) => <Lineup key={s} name={match[s].name} rows={rows[s]} index={index} />)}</div>
+            </>}
       </Panel>
     </div>
   )

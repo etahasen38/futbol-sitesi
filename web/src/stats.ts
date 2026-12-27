@@ -1,32 +1,6 @@
 import type { League } from './data'
 import type { Player } from './types'
 
-export interface Movers {
-  up: Player[]
-  down: Player[]
-}
-
-// pipeline/config.py EXTERNAL_MIN_MINUTES ile aynı
-const EXTERNAL_MIN_MINUTES = 270
-
-/** Son 7 günde en çok yükselen ve düşen oyuncular. */
-export function movers(players: Player[], by: 'elo' | 'value', count = 5): Movers {
-  const change = (p: Player) => (by === 'elo' ? p.elo_delta_7d : p.value_delta_7d) ?? 0
-  // Oynamadan geçen gün de Elo'yu biraz oynatır; listeye yalnızca bu hafta sahaya çıkanlar girer.
-  const latest = players.reduce((d, p) => {
-    const last = p.history.at(-1)?.date ?? ''
-    return last > d ? last : d
-  }, '')
-  const from = latest && new Date(Date.parse(latest) - 7 * 86_400_000).toISOString().slice(0, 10)
-  const played = players.filter((p) => (p.recent_matches[0]?.date ?? '') >= from
-    && (!p.is_external_uefa || p.minutes_season + p.minutes_uefa >= EXTERNAL_MIN_MINUTES))
-  const sorted = played.filter((p) => change(p) !== 0).sort((a, b) => change(b) - change(a))
-  return {
-    up: sorted.filter((p) => change(p) > 0).slice(0, count),
-    down: sorted.filter((p) => change(p) < 0).reverse().slice(0, count),
-  }
-}
-
 /** Oyuncunun ligindeki Elo sırası: bütün oyuncular ve aynı asıl mevkidekiler arasında. */
 export function playerRanks(player: Player, players: Player[]) {
   const rank = (group: Player[]) => ({ place: 1 + group.filter((p) => p.player_elo > player.player_elo).length, of: group.length })

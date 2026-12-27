@@ -84,7 +84,8 @@ describe.each(Object.keys(LEAGUES))('mevki güçleri %s', (code) => {
 
 describe.each(readTournaments().map((t) => [t.id, t] as const))('turnuva %s', (_, tournament) => {
   it('tarayıcı simülasyonu pipeline ile aynı modeli kullanır', () => {
-    const sim = simulateTournament(tournament, new Map(), 10_000, 7)
+    // Dosyadaki sayılar 10.000 simülasyondan gelir; bu taraf daha çok oynatır ki fark şanstan eşiği aşmasın.
+    const sim = simulateTournament(tournament, new Map(), 40_000, 7)
     for (const row of tournament.standings) {
       const s = sim.get(row.team_id)!
       expect(Math.abs(s.expected_points - row.expected_points), row.team_id).toBeLessThan(0.15)

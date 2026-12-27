@@ -27,7 +27,7 @@ SQUAD_VALUES = {"galatasaray": 364.5, "besiktas": 260.9, "fenerbahce": 250.6, "t
 @pytest.fixture(scope="module")
 def files():
     names = ["meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "teams", "players", "fixtures",
-             *(f"leagues/{c}" for c in LEAGUES)]
+             "season_movers", *(f"{d}/{c}" for d in ("leagues", "weekly") for c in LEAGUES)]
     paths = {n: config.OUTPUT_DIR / f"{n}.json" for n in names}
     assert all(p.exists() for p in paths.values()), "Önce run_pipeline.py çalıştır"
     return {n: json.loads(p.read_text(encoding="utf-8")) for n, p in paths.items()}
@@ -249,6 +249,22 @@ def test_season_stats(players):
     assert middle.between(47, 52).all()
     assert 2 < s["yellow_cards"].sum() / load_matches().query(
         "season == @config.CURRENT_SEASON and status == 'FINISHED'").shape[0] < 6
+
+
+# --- Haftalar ---
+
+@pytest.mark.parametrize("league", LEAGUES)
+def test_weekly_summary(files, league):
+    data, weekly = files[f"leagues/{league}"], files[f"weekly/{league}"]
+    fixtures = pd.DataFrame(data["fixtures"])
+    sizes = fixtures.groupby("round").size()
+    assert (sizes <= len(data["teams"]) // 2).all() and sizes.index.tolist() == list(range(1, len(sizes) + 1))
+    # Son haftalar dolu olmalı: maç oynandıysa takımların Elo'su değişmiştir.
+    for r in weekly["rounds"]:
+        assert any(t["elo_delta"] for t in r["teams"]) and r["players"]["elo_up"]
+        assert abs(sum(t["title_prob_delta"] for t in r["teams"])) < 0.005
+    title = pd.DataFrame([{t["team_id"]: t["title_prob_delta"] for t in r["teams"]} for r in weekly["rounds"]])
+    assert title.abs().max(axis=None) < 0.6
 
 
 # --- Veri ---

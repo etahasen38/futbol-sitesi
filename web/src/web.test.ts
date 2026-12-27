@@ -7,12 +7,13 @@ import { filterPlayers, filterTeams, goalsAssists, joinRows, MAX_FORM, MIN_MINUT
 import { setMessages } from './i18n'
 import { LEAGUES } from './leagues'
 import { LEAGUE_OUTCOMES } from './outcomes'
-import { link, parseHash, readScenario } from './router'
+import { roundMatches } from './matchPredictor'
+import { LEAGUE_VIEWS, link, parseHash, readLeagueView, readScenario } from './router'
 import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
-import { movers, playerRanks, recentForm } from './stats'
+import { playerRanks, recentForm } from './stats'
 import { links, scoreChange, tone } from './strength'
-import { readExplore, readIndex, readLeague, readNationalTeams, readTournaments } from './testData'
+import { readExplore, readIndex, readLeague, readNationalTeams, readSeasonMovers, readTournaments, readWeekly } from './testData'
 
 const entries = readIndex()
 const index: Index = { entries, byId: new Map(entries.map((e) => [e.id, e])), lastUpdated: '' }
@@ -61,6 +62,24 @@ describe('arama', () => {
   })
 })
 
+it('lig görünümü ve hafta adresten okunur, geçersiz hafta güncel haftadır', () => {
+  for (const view of LEAGUE_VIEWS) {
+    const { page, id, query } = parseHash(link.league('TUR-1', view, 5))
+    expect([page, id, readLeagueView(query, 16, 34)]).toEqual(['league', 'TUR-1', { view, week: 5 }])
+  }
+  expect(link.league('TUR-1')).toBe('#/league/TUR-1')
+  const read = (q: string) => readLeagueView(new URLSearchParams(q), 16, 34)
+  for (const q of ['', 'week=0', 'week=-3', 'week=x', 'week=2.5', 'view=yok']) expect(read(q)).toEqual({ view: 'table', week: 16 })
+  expect(read('week=99').week).toBe(34)
+})
+
+it('bütün liglerin sezon listesi, lig listelerinin en iyilerini içerir', () => {
+  const all = readSeasonMovers()
+  const best = Object.keys(LEAGUES).flatMap((c) => readWeekly(c).season.value_up).sort((a, b) => b.value_delta! - a.value_delta!)
+  expect(all.value_up[0]).toEqual(best[0])
+  expect(all.value_up.map((p) => p.value_delta)).toEqual(best.slice(0, all.value_up.length).map((p) => p.value_delta))
+})
+
 it('grafik eksenleri veriyi kapsar, uzun boşlukta çizgi kopar', () => {
   for (const [min, max] of [[1587, 1809], [20.4e6, 64.6e6], [5, 5], [0, 0]] as const) {
     const t = ticks(min, max)
@@ -86,25 +105,37 @@ describe.each(Object.keys(LEAGUES))('%s', (code) => {
       expect(recentForm(league).get(t.id)).toEqual(matches.slice(-5))
     }
   })
-  it('yükselenler artı, düşenler eksi; en yüksek Elo ligde birinci', () => {
-    for (const by of ['elo', 'value'] as const) {
-      const key = by === 'elo' ? 'elo_delta_7d' : 'value_delta_7d'
-      const { up, down } = movers(league.players, by)
-      expect(up.every((p) => p[key]! > 0) && down.every((p) => p[key]! < 0)).toBe(true)
-      expect(up.map((p) => p[key])).toEqual(up.map((p) => p[key]).sort((a, b) => b! - a!))
+  it('her hafta bütün takımlar vardır, son haftanın özeti puan durumuyla aynıdır', () => {
+    const { rounds, current_round, season } = readWeekly(code)
+    expect(league.currentRound).toBe(current_round)
+    expect(rounds.at(-1)!.round).toBe(current_round)
+    const form = recentForm(league)
+    for (const t of rounds.at(-1)!.teams) {
+      const { played, points, position, title_prob } = league.teams.find((x) => x.id === t.team_id)!
+      expect(t).toMatchObject({ played, points, position, title_prob, form: form.get(t.team_id)!.map((m) => m.result).join('') })
     }
+    const last = Math.max(...league.fixtures.map((f) => f.round))
+    for (let week = 1; week <= last; week++) {
+      const matches = roundMatches(league, week)
+      const teams = matches.flatMap(({ match }) => [match.home.id, match.away.id])
+      expect(new Set(teams).size).toBe(teams.length)
+      expect(teams.length).toBe(league.teams.length)
+      expect(matches.every(({ match, forecast }) => (match.fixture.status === 'SCHEDULED') === (forecast !== null))).toBe(true)
+    }
+    for (const lists of [season, ...rounds.map((r) => r.players)]) {
+      const sorted = (values: (number | null)[], sign: number) =>
+        expect(values).toEqual([...values].filter((x) => x! * sign > 0).sort((a, b) => sign * (b! - a!)))
+      sorted(lists.elo_up.map((p) => p.elo_delta), 1)
+      sorted(lists.elo_down.map((p) => p.elo_delta), -1)
+      sorted(lists.value_up.map((p) => p.value_delta), 1)
+      sorted(lists.value_down.map((p) => p.value_delta), -1)
+      expect(Object.values(lists).flat().every((p) => index.byId.has(p.id) && index.byId.has(p.team_id))).toBe(true)
+    }
+  })
+  it('en yüksek Elo ligde birinci', () => {
     const top = league.players.reduce((a, b) => (b.player_elo > a.player_elo ? b : a))
     expect(playerRanks(top, league.players)).toMatchObject({ league: { place: 1 }, position: { place: 1 } })
   })
-})
-
-it('dış ligden gelen, 270 dakikaya ulaşmadan haftanın listesine girmez', () => {
-  const { players } = readLeague('TUR-1')
-  const star = movers(players, 'elo').up[0]!
-  const as = (minutes: number) => movers(players.map((p) =>
-    p.id === star.id ? { ...p, is_external_uefa: true, minutes_season: minutes, minutes_uefa: 0 } : p), 'elo').up[0]!.id
-  expect(as(269)).not.toBe(star.id)
-  expect(as(270)).toBe(star.id)
 })
 
 it('kıyaslamada yüksek olan işaretlenir, yaş kıyaslanmaz', () => {

@@ -15,6 +15,7 @@ PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
 NATIONAL_DIR = CACHE_DIR / "national"  # matches/{takvim yılı}.csv, teams.csv, squads.csv
 STATS_DIR = CACHE_DIR / "stats"
+SNAPSHOTS_DIR = CACHE_DIR / "snapshots"  # {lig}.json: her hafta başındaki şampiyonluk ihtimalleri
 INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
 OUTPUT_DIR = PIPELINE_DIR.parent / "web" / "public" / "data"
@@ -370,6 +371,10 @@ AGE_CURVES = {"GK": _AGE_KEEPER, "CB": _AGE_CENTRE_BACK, **dict.fromkeys(("LB", 
               **dict.fromkeys(("AM", "LW", "RW", "ST"), _AGE_ATTACK)}
 
 # --- Çıktılar ---
+WEEKLY_MOVERS = 10          # haftanın listelerinde yön başına oyuncu
+SEASON_MOVERS = 15          # lig dosyasındaki sezon listelerinde
+SEASON_MOVERS_ALL = 25      # bütün ligler bir arada
+MOVER_MIN_MINUTES = 270     # sezon listesine girmek için bu sezonki en az süre (lig + UEFA)
 RECENT_MATCHES = 6
 PERCENTILE_MIN_MINUTES = 270   # mevki kıyasına bu sezon (lig + UEFA) en az bu kadar oynayan girer
 CLEAN_SHEET_POSITIONS = ("GK", "CB", "LB", "RB")

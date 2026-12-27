@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 import config
 
-SCHEMAS = {"meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "match_players", "teams", "players", "fixtures"}
+SCHEMAS = {"meta", "search_index", "explore", "uefa_rankings", "uefa_tournaments", "national_teams", "league", "weekly", "season_movers", "match_players", "teams", "players", "fixtures"}
 
 
 class ContractError(Exception):
@@ -47,6 +47,23 @@ def _check_table(name: str, league: config.League, table: list[dict], fixtures: 
     return errors
 
 
+def _check_weekly(name: str, league: dict, weekly: dict, ids: set[str]) -> list[str]:
+    """Haftalar fikstürle, son hafta da puan durumuyla aynı olmalı."""
+    errors = []
+    current, rounds = league["current_round"], weekly["rounds"]
+    numbers = {f["round"] for f in league["fixtures"]}
+    if current not in numbers and numbers:
+        errors.append(f"{name}: güncel hafta {current} fikstürde yok")
+    if [r["round"] for r in rounds] != list(range(1, current + 1))[:len(rounds)] or rounds and rounds[-1]["round"] != current:
+        errors.append(f"{name}: haftalık özetler 1-{current} arası değil")
+    errors += [f"{name} hafta {r['round']}: takımlar farklı" for r in rounds if {t["team_id"] for t in r["teams"]} != ids]
+    if rounds:
+        now = {t["team_id"]: t for t in rounds[-1]["teams"]}
+        errors += [f"{name} {s['team_id']}: son hafta {k} puan durumundan farklı" for s in league["standings"]
+                   for k in ("position", "played", "points", "goals_for", "goals_against", "title_prob") if s["team_id"] in now and now[s["team_id"]][k] != s[k]]
+    return errors
+
+
 def _check_cups(cups: list[dict]) -> list[str]:
     errors = []
     for cup in cups:
@@ -76,7 +93,7 @@ def check_outputs(files: dict[str, list | dict]) -> None:
     schemas = {k: Draft202012Validator(v) for k, v in load_schemas().items()}
     errors = []
     for name, data in files.items():
-        schema = schemas[{"leagues": "league", "matches": "match_players"}.get(name.split("/")[0], name)]
+        schema = schemas[{"leagues": "league", "matches": "match_players", "weekly": "weekly"}.get(name.split("/")[0], name)]
         errors += [f"{name}.json {e.json_path}: {e.message[:200]}" for e in list(schema.iter_errors(data))[:5]]
     if errors:
         raise ContractError("; ".join(errors[:10]))
@@ -97,7 +114,14 @@ def check_outputs(files: dict[str, list | dict]) -> None:
                    if abs(p["attack_impact_elo"] + p["defense_impact_elo"] - p["impact_elo"]) > 0.051]
         errors += [f"{code} oyuncu {p['id']}: asıl mevki yan mevkilerde de var" for p in data["players"]
                    if p["primary_position"] in p["secondary_positions"]]
+        errors += _check_weekly(code, data, files[f"weekly/{code}"], ids)
         seen |= ids | {p["id"] for p in data["players"]}
+    movers = [("season_movers", files["season_movers"]["players"])]
+    for code in config.LEAGUES:
+        weekly = files[f"weekly/{code}"]
+        movers += [(f"weekly/{code}", lists) for lists in (weekly["season"], *(r["players"] for r in weekly["rounds"]))]
+    errors += [f"{name}: search_index'te olmayan oyuncu {p['id']}" for name, lists in movers
+               for rows in lists.values() for p in rows if p["id"] not in seen]
     if {r["id"] for r in index} != seen:
         errors.append("search_index lig dosyalarıyla aynı kayıtları içermiyor")
     listed = [r["id"] for k in ("teams", "players") for r in files["explore"][k]]

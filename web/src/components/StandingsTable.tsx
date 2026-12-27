@@ -45,6 +45,23 @@ function Form({ matches }: { matches: FormMatch[] }) {
   )
 }
 
+/** Rakipleri bilinmeyen kısa form: "GGBMG" */
+export function ResultLetters({ form }: { form: string }) {
+  if (!form) return <span className="text-soft">—</span>
+  return (
+    <span className="inline-flex gap-1">
+      {[...form].map((letter, i) => {
+        const { key, style } = RESULTS[letter as keyof typeof RESULTS]
+        return (
+          <span key={i} title={msg.league[`${key}Hint`]} className={`flex size-5 items-center justify-center rounded-full text-[0.6875rem] font-semibold ${style}`}>
+            <span aria-hidden="true">{msg.league[key]}</span><span className="sr-only">{msg.league[`${key}Hint`]}</span>
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
 const TOP = 'shadow-[inset_3px_0_0_var(--color-accent)]'
 const BOTTOM = 'shadow-[inset_3px_0_0_var(--color-down)]'
 

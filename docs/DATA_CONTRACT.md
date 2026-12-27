@@ -1,6 +1,6 @@
 # Veri Kontratı
 
-Sürüm: 3.3
+Sürüm: 3.4
 
 `pipeline/` bu dosyaları üretir, `web/` yalnızca okur. İkisi arasındaki tek arayüz bu belgedir. Şema değişecekse önce bu belge güncellenir.
 
@@ -14,6 +14,8 @@ Sürüm: 3.3
 | `national_teams.json` | En güçlü 80 milli takım: Elo, geçmiş, 26 kişilik kadro | Milli takım sayfalarında |
 | `matches/{yarışma}.json` | Oynanmış maçlarda süre alan oyuncular; on lig ve `UCL`, `UEL`, `UECL` | Oynanmış maçın sayfasında |
 | `leagues/{lig}.json` | Bir ligin puan durumu, takımları, fikstürü, oyuncuları | O lig açılınca |
+| `weekly/{lig}.json` | Haftalık özet: takımların Elo ve şampiyonluk ihtimali değişimi, haftanın ve sezonun yükselen/düşen oyuncuları | Lig sayfasının özet, oyuncular ve sezon sekmelerinde |
+| `season_movers.json` | Sezonun yükselen/düşen oyuncuları, bütün ligler bir arada | Sezon sekmesinde "Tüm ligler" seçilince |
 | `teams.json`, `players.json`, `fixtures.json` | **Eski dosyalar**, yalnızca `ENG-1` ve `TUR-1` | Arayüz artık okumaz; kaldırılabilir |
 
 ## 1. Genel kurallar
@@ -52,7 +54,7 @@ Sürüm: 3.3
   "additionalProperties": false,
   "required": ["schema_version", "last_updated", "season", "first_season", "leagues", "uefa_competitions", "total_teams", "total_players", "total_matches"],
   "properties": {
-    "schema_version": {"const": "3.3"},
+    "schema_version": {"const": "3.4"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
     "season": {"type": "integer"},
     "first_season": {"type": "integer"},
@@ -582,6 +584,8 @@ hat    = hattaki mevkilerin `slots` ağırlıklı ortalaması; DEF = CB, LB, RB 
 
 **fixtures**: ligin bilinen bütün maçları. Ertelenen maç `SCHEDULED` kalır ve kimliği değişmez. `FINISHED` maçta iki gol alanı da doludur, `SCHEDULED` maçta ikisi de `null` olur. `home_elo` ve `away_elo` iki takımın maç öncesi Elo'su, `elo_change` maçın ev sahibine getirdiği değişimdir (deplasmanınki eksisi). Oynanmamış ve hükmen maçta üçü de `null` olur.
 
+`round` maçın haftasıdır. **Kaynak hafta numarası vermez, `rounds.py` takvimden hesaplar**: her takım haftada bir maç oynar ve maçlar bu kurala uyarak tarihi en yakın haftaya yerleşir; ertelenen maç, iki takımının da boş kaldığı kendi haftasında kalır. Premier League'de 380 maçın hepsi resmi hafta numarasıyla aynı çıktı (Aralık 2026). Haftalar asıl maçlarının ilk gününe göre sıralanır. `current_round` son başlayan haftadır; sezon başlamadıysa 1'dir.
+
 Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 
 - **Gelecek maç:** yukarıdaki beklenen gol formülü; finalde iki tarafa da gol ortalamalarının ortası uygulanır. Skorlar bağımsız Poisson dağılımlarından gelir. Hat skorları formüle ayrıca eklenmez: bu sezonun 1.072 lig maçında maçtan önceki veriyle denendi, katsayısı sıfırdan ayırt edilemedi (−0,0017 ± 0,0013). Kadro değişikliği `Δh` ve `Δs` ile girer.
@@ -735,13 +739,14 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
   },
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "country", "season", "last_updated", "standings", "teams", "fixtures", "players"],
+  "required": ["id", "name", "country", "season", "last_updated", "current_round", "standings", "teams", "fixtures", "players"],
   "properties": {
     "id": {"type": "string", "pattern": "^[A-Z]{3}-[1-9]$"},
     "name": {"type": "string", "minLength": 1},
     "country": {"type": "string", "minLength": 1},
     "season": {"type": "integer"},
     "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "current_round": {"type": "integer", "minimum": 1},
     "standings": {
       "type": "array",
       "items": {
@@ -816,7 +821,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "home_elo", "away_elo", "elo_change"],
+        "required": ["id", "date", "home_team_id", "away_team_id", "status", "home_goals", "away_goals", "home_elo", "away_elo", "elo_change", "round"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
           "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
@@ -827,7 +832,8 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
           "away_goals": {"type": ["integer", "null"], "minimum": 0},
           "home_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
           "away_elo": {"type": ["number", "null"], "exclusiveMinimum": 0},
-          "elo_change": {"type": ["number", "null"]}
+          "elo_change": {"type": ["number", "null"]},
+          "round": {"type": "integer", "minimum": 1}
         },
         "if": {"properties": {"status": {"const": "FINISHED"}}},
         "then": {"properties": {"home_goals": {"type": "integer"}, "away_goals": {"type": "integer"}}},
@@ -976,7 +982,7 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 
 Oynanmış maçlarda süre alan oyuncular; on lig ile `UCL`, `UEL`, `UECL` (elemeler ana turnuvanın dosyasındadır). `id`, fikstürdeki maçın kimliğidir. Kaynakta maç kadrosu yoksa maç listede bulunmaz; UEFA'da yalnızca on ligden bir takımın oynadığı maçların kadrosu çekilir. Bir tarafın kadrosu yayımlanmamışsa o taraf boş dizidir.
 
-Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist, kendi kalesine gol, sarı kart, kırmızı kart]`. Mevki o maçın dizilişinden gelir; sonradan girende `null` olur. Önce ilk 11, sonra girenler. Oyuncu artık on ligde olmayabilir, yani `search_index.json`'da bulunmayabilir.
+Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist, kendi kalesine gol, sarı kart, kırmızı kart, elo_delta, value_delta_m]`. `elo_delta` ve `value_delta_m` (milyon euro) maçtan önceki güne göre değişimdir ve `recent_matches` ile aynı hesaptan gelir. Oyuncu artık on ligin kadrolarında değilse ikisi de, kayıtlardaki ilk maçında `elo_delta`, ilk değerleme döneminde (ilk 15 maç) `value_delta_m` `null` olur. Mevki o maçın dizilişinden gelir; sonradan girende `null` olur. Önce ilk 11, sonra girenler. Oyuncu artık on ligde olmayabilir, yani `search_index.json`'da bulunmayabilir.
 
 ```json schema=match_players
 {
@@ -986,8 +992,8 @@ Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist
       "type": "array",
       "items": {
         "type": "array",
-        "minItems": 9,
-        "maxItems": 9,
+        "minItems": 11,
+        "maxItems": 11,
         "prefixItems": [
           {"type": "string", "pattern": "^espn-[0-9]+$"},
           {"type": "string", "minLength": 1},
@@ -997,7 +1003,9 @@ Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist
           {"type": "integer", "minimum": 0},
           {"type": "integer", "minimum": 0},
           {"type": "integer", "minimum": 0},
-          {"type": "integer", "minimum": 0}
+          {"type": "integer", "minimum": 0},
+          {"type": ["number", "null"], "minimum": -30, "maximum": 30},
+          {"type": ["number", "null"]}
         ]
       }
     }
@@ -1020,6 +1028,146 @@ Satırlar yer kazanmak için dizidir: `[oyuncu id, ad, mevki, dakika, gol, asist
         }
       }
     }
+  }
+}
+```
+
+### weekly/{lig}.json
+
+Sezonun başlamış her haftası için bir kayıt; sonuncusu `current_round`'dur ve sezon başlamadıysa liste boştur. Bir hafta, asıl maçlarının ilk gününden (`first_day`) sonraki haftanın ilk gününden önceki güne (`last_day`, güncel haftada bugün) kadar sürer. Aradaki ertelenmiş maçlar, UEFA maçları ve milli maçlar da o haftanın değişimine girer; böylece haftalar toplanınca sezon çıkar. `complete`, haftanın bütün maçları oynandıysa `true` olur (ertelenen maç oynanana kadar `false`).
+
+**teams**: haftanın **sonundaki** durum. `played`, goller, `points`, `position` ve `form` (son 5 lig maçı, en yenisi sonda: `G` galibiyet, `B` beraberlik, `M` mağlubiyet) sezon başından o güne kadardır. `elo_delta` ve `title_prob_delta`, hafta başındaki duruma göre farktır (`0.042` = 4,2 yüzde puanı). Son haftanın değerleri `leagues/{lig}.json` ile aynıdır. Hat güçleri burada tekrarlanmaz, lig dosyasındaki `positional_strength`'ten okunur.
+
+**Hafta başındaki durum** geriye dönük hesaplanır: Elo ve güçler yalnızca o güne kadarki maçlardan, ihtimal aynı sezon simülasyonundan gelir. Sonuç `pipeline/cache/snapshots/{lig}.json`'da girdilerinin özetiyle saklanır; geçmiş bir sonuç ya da model değişince kendiliğinden yeniden hesaplanır, dosya silinirse yeniden üretilir. Simülasyonda her maçın rastgele sayıları maç kimliğinden türetilir, bu yüzden iki hafta arasındaki fark simülasyon gürültüsü değildir.
+
+**players** ve **season**: yön başına en çok 10 (hafta) ve 15 (sezon) oyuncu. `minutes`, `goals` ve `assists` dönemin toplamı, milli maçlar dahil; `elo` ve `market_value_eur` dönemin sonundaki değerdir.
+
+- **Hafta:** o hafta bu ligin bir takımıyla lig ya da UEFA maçına çıkanlar. `team_id` o haftaki takımdır. Dış ligden yeni gelen (`is_external_uefa`), 270 dakikadan önce girmez.
+- **Sezon:** bu sezonki bütün resmi maçların toplamı, oyuncunun bugünkü takımıyla. Bu sezon lig ve UEFA'da en az 270 dakika oynayanlar girer; `minutes` bu listede yalnızca lig ve UEFA'dır.
+- Dönemdeki bir maçında değişimi `null` olan oyuncunun toplamı da `null`'dır ve o listeye girmez: kayıtlara bu sezon giren oyuncunun `elo_delta`'sı, sezon başında ilk değerleme dönemini (15 maç) bitirmemiş oyuncunun `value_delta`'sı yoktur.
+
+```json schema=weekly
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "team_id", "minutes", "goals", "assists", "elo", "elo_delta", "market_value_eur", "value_delta"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^espn-[0-9]+$"},
+        "team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "minutes": {"type": "integer", "minimum": 0},
+        "goals": {"type": "integer", "minimum": 0},
+        "assists": {"type": "integer", "minimum": 0},
+        "elo": {"type": "number", "exclusiveMinimum": 0},
+        "elo_delta": {"type": ["number", "null"]},
+        "market_value_eur": {"type": "integer", "minimum": 0},
+        "value_delta": {"type": ["integer", "null"]}
+      }
+    },
+    "lists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elo_up", "elo_down", "value_up", "value_down"],
+      "properties": {
+        "elo_up": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "elo_down": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "value_up": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "value_down": {"type": "array", "items": {"$ref": "#/$defs/player"}}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "current_round", "rounds", "season"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "current_round": {"type": "integer", "minimum": 1},
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "first_day", "last_day", "complete", "teams", "players"],
+        "properties": {
+          "round": {"type": "integer", "minimum": 1},
+          "first_day": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "last_day": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "complete": {"type": "boolean"},
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["team_id", "position", "played", "goals_for", "goals_against", "goal_difference", "points", "form", "elo", "elo_delta", "title_prob", "title_prob_delta"],
+              "properties": {
+                "team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                "position": {"type": "integer", "minimum": 1},
+                "played": {"type": "integer", "minimum": 0},
+                "goals_for": {"type": "integer", "minimum": 0},
+                "goals_against": {"type": "integer", "minimum": 0},
+                "goal_difference": {"type": "integer"},
+                "points": {"type": "integer"},
+                "form": {"type": "string", "pattern": "^[GBM]{0,5}$"},
+                "elo": {"type": "number", "exclusiveMinimum": 0},
+                "elo_delta": {"type": "number"},
+                "title_prob": {"type": "number", "minimum": 0, "maximum": 1},
+                "title_prob_delta": {"type": "number", "minimum": -1, "maximum": 1}
+              }
+            }
+          },
+          "players": {"$ref": "#/$defs/lists"}
+        }
+      }
+    },
+    "season": {"$ref": "#/$defs/lists"}
+  }
+}
+```
+
+### season_movers.json
+
+`weekly/{lig}.json`'daki `season` ile aynı kurallar, on ligin hepsi bir arada, yön başına en çok 25 oyuncu.
+
+```json schema=season_movers
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "team_id", "minutes", "goals", "assists", "elo", "elo_delta", "market_value_eur", "value_delta"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^espn-[0-9]+$"},
+        "team_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "minutes": {"type": "integer", "minimum": 0},
+        "goals": {"type": "integer", "minimum": 0},
+        "assists": {"type": "integer", "minimum": 0},
+        "elo": {"type": "number", "exclusiveMinimum": 0},
+        "elo_delta": {"type": ["number", "null"]},
+        "market_value_eur": {"type": "integer", "minimum": 0},
+        "value_delta": {"type": ["integer", "null"]}
+      }
+    },
+    "lists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elo_up", "elo_down", "value_up", "value_down"],
+      "properties": {
+        "elo_up": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "elo_down": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "value_up": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "value_down": {"type": "array", "items": {"$ref": "#/$defs/player"}}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["last_updated", "players"],
+  "properties": {
+    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "players": {"$ref": "#/$defs/lists"}
   }
 }
 ```
@@ -1118,3 +1266,4 @@ JSON Schema bunları denetleyemez; pipeline yazmadan önce kontrol eder ve biri 
 6. UEFA turnuvalarında 36 takım vardır; `top8_prob` toplamı 8, `playoff_prob` 16, `eliminated_prob` 12, `final_prob` 2, `title_prob` 1'dir (±0.01). `played`, biten lig aşaması maçlarına eşittir.
 7. Takımların `depth_chart` oyuncuları ile milli kadrolardaki oyuncular `search_index.json`'da vardır.
 8. `matches/` altındaki her maç, lig fikstürlerinde, turnuva maçlarında ya da elemelerde vardır.
+9. `weekly/{lig}.json`'ın haftaları 1'den `current_round`'a kadar eksiksizdir, her haftada ligin bütün takımları vardır ve son haftanın sırası, puanı, golleri ve `title_prob`'u `standings` ile aynıdır. Listelerdeki oyuncular `search_index.json`'da vardır.

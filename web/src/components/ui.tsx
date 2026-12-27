@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { decimal, euroMillions, percent, percentShort, signed } from '../format'
+import { decimal, euroMillions, percent, percentShort, signed, signedPercent } from '../format'
 import { msg } from '../i18n'
 import type { Sort } from '../useSort'
 
@@ -112,12 +112,14 @@ export function Toggle<K extends string>({ label, options, value, onChange }: {
 }
 
 /** Sayfanın görünümleri arasında geçiş; her görünümün kendi adresi vardır. */
-export function SubTabs({ label, tabs }: { label: string; tabs: { name: string; href: string; active: boolean }[] }) {
+export function SubTabs({ label, tabs }: { label: string; tabs: { name: string; /** Telefonda */ short?: string; href: string; active: boolean }[] }) {
   return (
-    <nav aria-label={label} className="flex gap-6 border-b border-line">
+    <nav aria-label={label} className="flex gap-x-6 border-b border-line max-sm:gap-x-4">
       {tabs.map((t) => (
         <a key={t.href} href={t.href} aria-current={t.active ? 'page' : undefined}
-          className={`flex items-center border-b-2 pb-2 text-sm max-md:min-h-11 ${t.active ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{t.name}</a>
+          className={`flex items-center border-b-2 pb-2 text-sm max-md:min-h-11 ${t.active ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
+          {t.short ? <><span className="sm:hidden">{t.short}</span><span className="max-sm:hidden">{t.name}</span></> : t.name}
+        </a>
       ))}
     </nav>
   )
@@ -135,6 +137,20 @@ export function DeltaBadge({ value, good = 1, whole }: { value: number; good?: 1
   if (!text) return <span className="text-xs text-soft">0</span>
   const style = good === 0 ? 'bg-line text-ink' : value * good > 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'
   return <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums ${style}`}>{text}</span>
+}
+
+const badge = (value: number) => `inline-block rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums ${value > 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`
+
+/** Piyasa değeri değişimi rozeti */
+export function ValueBadge({ value }: { value: number }) {
+  if (Math.abs(value) < 5_000) return <span className="text-xs text-soft">0</span>
+  return <span className={badge(value)}>{value > 0 ? '+' : '−'}{euroMillions(Math.abs(value))}</span>
+}
+
+/** Olasılık değişimi rozeti, yüzde puanı */
+export function ChanceBadge({ value }: { value: number }) {
+  const text = signedPercent(value)
+  return text ? <span className={badge(value)}>{text}</span> : <span className="text-xs text-soft">0</span>
 }
 
 /** Olasılık; dar ekranda tam sayı */

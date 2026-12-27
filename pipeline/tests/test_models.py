@@ -673,7 +673,7 @@ def test_pipeline_end_to_end(web, monkeypatch):  # noqa: F811
     monkeypatch.setattr(config, "SIMULATIONS", 200)
     assert run_pipeline.main(["--skip-fetch"]) == 0
     written = {str(p.relative_to(config.OUTPUT_DIR)) for p in config.OUTPUT_DIR.rglob("*") if p.is_file()}
-    assert written == {"meta.json", "search_index.json", "explore.json", "uefa_rankings.json", "uefa_tournaments.json", "national_teams.json", "leagues/TUR-1.json", "matches/TUR-1.json", "matches/UCL.json",
+    assert written == {"meta.json", "search_index.json", "explore.json", "uefa_rankings.json", "uefa_tournaments.json", "national_teams.json", "season_movers.json", "leagues/TUR-1.json", "weekly/TUR-1.json", "matches/TUR-1.json", "matches/UCL.json",
                        "teams.json", "players.json", "fixtures.json"}
     data = json.loads((config.OUTPUT_DIR / "leagues/TUR-1.json").read_text())
     assert len(data["teams"]) == 2 and len(data["players"]) == 32 and len(data["fixtures"]) == 2

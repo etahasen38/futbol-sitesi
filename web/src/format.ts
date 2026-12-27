@@ -36,6 +36,12 @@ export function signed(x: number): string | null {
   return text === number(0, 1) ? null : `${x > 0 ? '+' : '−'}${text}`
 }
 
+/** Yüzde puanı farkı: +%4,2 ya da −3.1%. Yuvarlanınca sıfır kalıyorsa null. */
+export function signedPercent(p: number): string | null {
+  const text = number(Math.abs(p) * 100, 1)
+  return text === number(0, 1) ? null : `${p > 0 ? '+' : '−'}${msg.percent(text)}`
+}
+
 export const euroMillions = (x: number) => `€${number(x / 1e6, x < 1e6 ? 2 : 1)}M`
 /** Grafik ekseni için: €40M, €2,5M */
 export const euroShort = (x: number) => `€${new Intl.NumberFormat(msg.locale, { maximumFractionDigits: 2 }).format(x / 1e6)}M`

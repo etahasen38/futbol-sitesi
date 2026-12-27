@@ -74,6 +74,21 @@ describe('maç kimliği', () => {
       expect(goals(m.home, 4) + goals(m.away, 6)).toBeLessThanOrEqual(f.home_goals!)
     }
   })
+  it('maçtaki oyuncu değişimi, oyuncunun son maçlarındakiyle aynıdır', () => {
+    const own = new Map(league.players.map((p) => [p.id, p]))
+    let compared = 0
+    for (const m of readMatchPlayers('TUR-1')) {
+      const date = findMatch(m.id, league)!.fixture.date.slice(0, 10)
+      for (const row of [...m.home, ...m.away]) {
+        const recent = own.get(row[0])?.recent_matches.find((r) => r.date === date)
+        if (!recent) continue
+        compared++
+        expect(row[9]).toBe(recent.elo_delta)
+        expect(row[10] === null ? null : Math.round(row[10] * 1e6)).toBe(recent.value_delta)
+      }
+    }
+    expect(compared).toBeGreaterThan(500)
+  })
 })
 
 describe('takım fikstürü', () => {

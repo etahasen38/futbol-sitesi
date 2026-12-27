@@ -5,7 +5,7 @@ Avrupa'nın 10 ligi, UEFA kupaları ve 80 milli takım için güç indeksi (Elo 
 ## Yapı
 
 ```text
-pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
+pipeline/            Python 3.13, pandas, numpy, scipy, pytest, jsonschema
   run_pipeline.py    giriş noktası: çek → modelle → kontrata göre denetle → yaz
   config.py          bütün ligler, kupalar ve model sabitleri
   espn.py, fetch_*.py  kaynaklar: ESPN (maç, kadro, kart), football-data.co.uk (skor denetimi)
@@ -16,8 +16,10 @@ pipeline/            Python 3.13, pandas, numpy, pytest, jsonschema
   player_engine.py   oyuncu Elo'su, etki, piyasa değeri, sezon istatistikleri
   performance.py     mevki bazlı maç skoru (z-skoru)
   simulate.py        sezon sonu Monte Carlo (10.000)
+  rounds.py          hafta numaraları (kaynakta yok, takvimden çıkarılır) ve güncel hafta
+  weekly.py          haftalık takım özeti, haftanın ve sezonun yükselen/düşen oyuncuları
   outputs.py, contract.py  JSON üretimi ve şema denetimi
-  cache/             çekilen ham veri; depoya girer
+  cache/             çekilen ham veri ve hafta sonu şampiyonluk ihtimalleri (snapshots/); depoya girer
   tests/, test_sanity.py   birim testleri; üretilmiş gerçek veride akıl sağlığı testleri
 web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index.css)
   public/data/       pipeline çıktısı; elle düzenlenmez
@@ -36,18 +38,18 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 .github/workflows/   daily_update.yml, deploy.yml
 ```
 
-## Durum (25 Aralık 2026)
+## Durum (27 Aralık 2026)
 
 - v3.0 veri, simülasyon motoru ve arayüz tamam. Site Türkçe ve İngilizce; telefon görünümü 375-430 px'te denendi (Chrome'un telefon öykünmesiyle).
 
 | Adres | Sayfa |
 |---|---|
-| `#/league/{lig}` | Puan durumu, güç tablosu, haftanın hareketleri |
+| `#/league/{lig}` | Haftalık fikstür, puan durumu, güç tablosu; `?view=week` haftanın takımları, `?view=players` haftanın oyuncuları, `?view=season` sezon geneli; `?week=5` hafta seçer |
 | `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
 | `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
 | `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`; takımlarda ayrıca `cup, pmin, pmax`); iki listede de Top 10 PNG kartı |
 | `#/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar |
-| `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet ve oyuncular |
+| `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet, oyuncuların Güç ve değer değişimi |
 | `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
 
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
@@ -68,7 +70,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 
 **Kontrat.** `docs/DATA_CONTRACT.md`, `pipeline/` ile `web/` arasındaki tek arayüzdür ve şemalar doğrudan o dosyadan okunur. Alan eklerken sıra: kontrat → `outputs.py` → `web/src/types.ts`. Çıktı şemaya uymazsa hiçbir dosya yazılmaz.
 
-**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca yüklenir. Takım sayfası UEFA maçları, Keşfet'in takım listesi UEFA durumu için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
+**Veri bölme.** Açılışta yalnızca `meta.json` ve `search_index.json` iner. `explore.json` Keşfet sayfasında, `uefa_tournaments.json` ve `national_teams.json` kendi sayfalarında, `leagues/{lig}.json` o lig açılınca, `matches/{lig ya da kupa}.json` oynanmış bir maçın sayfası açılınca, `weekly/{lig}.json` haftalık sekmelerde, `season_movers.json` yalnızca Sezon geneli'nde "Bütün ligler" seçilince yüklenir. Takım sayfası UEFA maçları, Keşfet'in takım listesi UEFA durumu için `uefa_tournaments.json`'ı da indirir. Hepsi tek dosyada birleştirilmez. İstekler `import.meta.env.BASE_URL` ile yapılır.
 
 **Elo.** Ligler ve UEFA maçları tek havuzda işlenir; ligler arası fark UEFA maçlarından öğrenilir, elle lig katsayısı yoktur. Hükmen maçlar sayılmaz.
 
@@ -82,6 +84,12 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - Yaş çarpanı (`AGE_CURVES`, mevkiye göre) sıkıştırmadan sonra uygulanır; önce uygulanırsa yıldızlarda etkisi kaybolur.
 - Bugünkü değer, `value_delta`, `value_delta_7d` ve `history` aynı yoldan (`_walk`) gelir; ayrı hesaplanmaz.
 - Değer formülü değişirse lig çarpanları `--calibrate-market` ile yeniden hesaplanıp `config.py`'ye yazılır.
+
+**Haftalar ve değişimler** (`rounds.py`, `weekly.py`):
+- Kaynak hafta numarası vermez. `assign_rounds` her takımı haftada bir kez oynatır ve maçları tarihine en yakın haftaya koyar; ertelenen maç kendi haftasında kalır. Premier League'de resmi haftalarla 380/380 aynı çıktı. Güncel hafta, başlamış son haftadır.
+- Haftanın değişimi, hafta sonu ile önceki hafta sonu arasındaki farktır; haftaların toplamı sezonun değişimini verir. Oyuncu değişimleri `season_changes`'ten gelir, ayrı hesaplanmaz.
+- Hafta sonu şampiyonluk ihtimalleri `pipeline/cache/snapshots/{lig}.json`'da, girdilerinin özetiyle (hash) saklanır. Dosya yoksa ya da geçmiş bir sonuç değiştiyse geriye dönük hesaplanır (hepsi yaklaşık 1 dakika).
+- `simulate_league` her maçın rastgele sayılarını maçın kimliğinden türetir. Bu bozulursa haftalık şampiyonluk farkları simülasyon gürültüsüyle dolar.
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
 

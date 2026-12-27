@@ -39,7 +39,7 @@ function pageTitle({ page, id }: Route, index?: Index): string {
 function Content({ route, index, simulator }: { route: Route; index: Index; simulator: string }) {
   const { page, id, query } = route
   switch (page) {
-    case 'league': return <LeaguePage code={id} simulator={simulator} />
+    case 'league': return <LeaguePage code={id} query={query} index={index} simulator={simulator} />
     case 'players':
     case 'teams': return <ExplorePage view={page} league={id} query={query} index={index} />
     case 'uefa': return <UefaPage cup={id as CupId} query={query} index={index} />

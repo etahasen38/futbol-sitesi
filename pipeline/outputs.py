@@ -1,7 +1,7 @@
 """Hesaplanan tabloları web'in okuduğu JSON yapısına çevirir ve yazar.
 
 Yeni dosyalar: meta.json, search_index.json, uefa_rankings.json, uefa_tournaments.json, national_teams.json,
-explore.json, leagues/{lig}.json, matches/{yarışma}.json
+explore.json, season_movers.json, leagues/{lig}.json, weekly/{lig}.json, matches/{yarışma}.json
 Eski dosyalar: teams.json, players.json, fixtures.json (bugünkü web arayüzü için, LEGACY_LEAGUES)
 """
 from __future__ import annotations
@@ -72,16 +72,16 @@ def team_totals(players: pd.DataFrame) -> pd.DataFrame:
 
 
 def league_file(league: config.League, teams: pd.DataFrame, fixtures: pd.DataFrame, players: pd.DataFrame,
-                charts: dict, team_histories: dict, histories: dict, recent: dict, stats: dict, name_of, stamp: str) -> dict:
+                charts: dict, team_histories: dict, histories: dict, recent: dict, stats: dict, name_of, current_round: int, stamp: str) -> dict:
     return {
         "id": league.contract_code, "name": league.name, "country": league.country,
-        "season": config.CURRENT_SEASON, "last_updated": stamp,
+        "season": config.CURRENT_SEASON, "last_updated": stamp, "current_round": current_round,
         "standings": [pick(t, STANDING_FIELDS) for t in teams.sort_values("position").to_dict("records")],
         "teams": [{"id": t["team_id"], "name": name_of(t["team_id"]), **pick(t, TEAM_FIELDS),
                    "positional_strength": positional_strength(charts[t["team_id"]]),
                    "depth_chart": depth_chart(charts[t["team_id"]]), "elo_history": team_histories[t["team_id"]]}
                   for t in teams.sort_values("elo", ascending=False).to_dict("records")],
-        "fixtures": [pick(f, FIXTURE_FIELDS | ELO_FIELDS) for f in fixtures.sort_values(["date", "id"]).to_dict("records")],
+        "fixtures": [pick(f, FIXTURE_FIELDS | ELO_FIELDS | {"round": None}) for f in fixtures.sort_values(["date", "id"]).to_dict("records")],
         "players": [{"id": player_id(p["player_id"]), "name": p["name"], "team_id": p["team_id"],
                      "primary_position": p["primary"], "secondary_positions": list(p["secondary"]),
                      "position_estimated": bool(p["position_estimated"]),
@@ -130,8 +130,10 @@ def uefa_qualifiers(games: pd.DataFrame, elo: dict[str, float], league_of: dict,
     return out
 
 
-def match_players(fixtures: pd.DataFrame, lineups: pd.DataFrame, names: dict[int, str], stamp: str) -> dict:
-    """Oynanmış maçlarda süre alanlar; önce ilk 11, sonra girenler. Satırlar yer kazanmak için dizidir."""
+def match_players(fixtures: pd.DataFrame, lineups: pd.DataFrame, names: dict[int, str], changes: dict, stamp: str) -> dict:
+    """Oynanmış maçlarda süre alanlar; önce ilk 11, sonra girenler. Satırlar yer kazanmak için dizidir.
+
+    `changes`: {(maç, oyuncu): (Elo değişimi, değer değişimi)}"""
     rows: dict[tuple[int, str], list[list]] = {}
     lineups = lineups[lineups["event_id"].isin(fixtures["event_id"])]
     order = lineups.assign(sub=lineups["place"] == 0).sort_values(
@@ -139,11 +141,18 @@ def match_players(fixtures: pd.DataFrame, lineups: pd.DataFrame, names: dict[int
     for p in order.itertuples():
         rows.setdefault((p.event_id, p.team_id), []).append(
             [player_id(p.player_id), names[p.player_id], slot_position(p.formation, p.place), p.minutes, p.goals, p.assists,
-             p.own_goals, p.yellow_cards, p.red_cards])
+             p.own_goals, p.yellow_cards, p.red_cards, *changes.get((p.event_id, p.player_id), (None, None))])
     done = fixtures[fixtures["event_id"].isin(lineups["event_id"])].sort_values(["date", "id"])
     return {"last_updated": stamp, "matches": [
         {"id": f.id, **{s: rows.get((f.event_id, getattr(f, f"{s}_team_id")), []) for s in ("home", "away")}}
         for f in done.itertuples()]}
+
+
+def match_changes(changes: pd.DataFrame) -> dict[tuple[int, int], tuple[float | None, float | None]]:
+    """PlayerModel.season_changes() satırlarından {(maç, oyuncu): (Elo değişimi, milyon euro değer değişimi)}."""
+    club = changes[changes["event_id"] >= 0]
+    return {(e, p): (number(elo, 1), number(value / 1e6, 3))
+            for e, p, elo, value in zip(club["event_id"], club["player_id"], club["elo_delta"], club["value_delta"])}
 
 
 def search_index(teams: pd.DataFrame, players: pd.DataFrame, name_of) -> list[dict]:
@@ -200,7 +209,7 @@ def meta_file(teams: pd.DataFrame, players: pd.DataFrame, matches: int, stamp: s
                         "team_count": len(t), "player_count": len(p), "avg_elo": round(float(t["elo"].mean()), 1),
                         "total_market_value_eur": int(p["market_value_eur"].sum())})
     leagues.sort(key=lambda x: -x["avg_elo"])
-    return {"schema_version": "3.3", "last_updated": stamp, "season": config.CURRENT_SEASON,
+    return {"schema_version": "3.4", "last_updated": stamp, "season": config.CURRENT_SEASON,
             "first_season": config.HISTORY_SEASONS[0], "leagues": leagues,
             "uefa_competitions": [{"id": c.code, "name": c.name, "k_factor": c.k_factor}
                                   for c in config.CUPS.values() if not c.qualifier],

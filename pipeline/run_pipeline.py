@@ -25,6 +25,8 @@ from simulate import simulate_league
 from strength import team_charts
 from teams import TeamRegistry
 from uefa import simulate_cup
+from rounds import assign_rounds
+from weekly import season_movers, weekly_file
 
 log = logging.getLogger("pipeline.run")
 
@@ -33,7 +35,9 @@ def current_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
     """Güncel sezonun lig maçları; play-off'lar puan durumuna girmez."""
     f = matches[(matches["season"] == config.CURRENT_SEASON) & matches["competition"].isin(config.LEAGUES)
                 & (matches["stage"] == "regular")]
-    return f.assign(id=outputs.fixture_ids(f))
+    f = f.assign(id=outputs.fixture_ids(f))
+    rounds = [assign_rounds(g) for _, g in f.groupby("competition")]
+    return f.assign(round=pd.concat(rounds) if rounds else 0)
 
 
 def uefa_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
@@ -85,19 +89,25 @@ def build_files(matches: pd.DataFrame, model: PlayerModel, lineups: pd.DataFrame
     files["national_teams"] = {"last_updated": stamp, "teams": build_national(
         fetch_national.load_national_matches(), fetch_national.load_national_teams(), call_ups,
         players, outputs.player_id)}
+    changes = model.season_changes()
     for code, lg in config.LEAGUES.items():
+        weekly = weekly_file(lg, fixtures[fixtures["competition"] == code], teams[teams["league"] == code], model, today, stamp)
+        files[f"weekly/{code}"] = weekly
         files[f"leagues/{code}"] = outputs.league_file(
             lg, teams[teams["league"] == code], fixtures[fixtures["competition"] == code],
-            players[players["league"] == code], charts, team_histories, histories, recent, stats, name_of, stamp)
+            players[players["league"] == code], charts, team_histories, histories, recent, stats, name_of,
+            weekly["current_round"], stamp)
+    files["season_movers"] = {"last_updated": stamp, "players": season_movers(model, config.SEASON_MOVERS_ALL)}
     # Lig aşaması kurası çekilmemiş turnuvanın maçları dosyada yoktur; kadroları da yazılmaz.
     listed = {f["id"] for games in (*(c["fixtures"] for c in cups), files["uefa_tournaments"]["qualifiers"]) for f in games}
     uefa = uefa[uefa["id"].isin(listed)]
     names = pd.read_csv(config.PLAYERS_CSV).set_index("player_id")["name"].to_dict()
+    deltas = outputs.match_changes(changes)
     for code in config.LEAGUES:
-        files[f"matches/{code}"] = outputs.match_players(fixtures[fixtures["competition"] == code], lineups, names, stamp)
+        files[f"matches/{code}"] = outputs.match_players(fixtures[fixtures["competition"] == code], lineups, names, deltas, stamp)
     for code, cup in config.CUPS.items():
         if not cup.qualifier:
-            files[f"matches/{code}"] = outputs.match_players(uefa[uefa["competition"].isin([code, f"{code}-Q"])], lineups, names, stamp)
+            files[f"matches/{code}"] = outputs.match_players(uefa[uefa["competition"].isin([code, f"{code}-Q"])], lineups, names, deltas, stamp)
     return files | outputs.legacy_files(teams, players, fixtures, name_of, stamp)
 
 

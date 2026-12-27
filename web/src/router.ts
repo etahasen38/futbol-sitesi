@@ -9,6 +9,10 @@ import { CUP_IDS, type CupId } from './types'
  * hangi barındırmada olursa olsun 404 vermez.
  */
 const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator'] as const
+/** Lig sayfasının görünümleri; ilki adreste yazılmaz */
+export const LEAGUE_VIEWS = ['table', 'week', 'players', 'season'] as const
+export type LeagueView = (typeof LEAGUE_VIEWS)[number]
+
 export type Page = (typeof PAGES)[number] | 'missing'
 
 export interface Route {
@@ -52,7 +56,10 @@ const scenario = (mods?: Modifications) => [
 ].filter(Boolean).join('&')
 
 export const link = {
-  league: (id: string) => `#/league/${id}`,
+  league: (id: string, view: LeagueView = 'table', week?: number) => {
+    const q = [view !== 'table' && `view=${view}`, week && `week=${week}`].filter(Boolean).join('&')
+    return `#/league/${id}${q && `?${q}`}`
+  },
   list: (page: 'players' | 'teams', league = '', filters?: Record<string, string>) => {
     const q = new URLSearchParams(Object.entries(filters ?? {}).filter(([, v]) => v)).toString()
     return `#/${page}${league && `/${league}`}${q && `?${q}`}`
@@ -88,6 +95,15 @@ export function readScenario(query: URLSearchParams): Modifications {
     removedPlayerIds,
     transferredPlayers: [...moves].flatMap(([playerId, toTeamId]) =>
       toTeamId && !removedPlayerIds.includes(playerId) ? [{ playerId, toTeamId }] : []),
+  }
+}
+
+/** Lig sayfasının görünümü ve seçili haftası; geçersiz ya da eksik hafta `current` olur. */
+export function readLeagueView(query: URLSearchParams, current: number, last: number): { view: LeagueView; week: number } {
+  const week = Number(query.get('week'))
+  return {
+    view: LEAGUE_VIEWS.find((v) => v === query.get('view')) ?? 'table',
+    week: Number.isInteger(week) && week >= 1 ? Math.min(week, last) : current,
   }
 }
 
