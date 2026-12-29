@@ -137,7 +137,7 @@ event_id,season,competition,stage,date,home_team_id,away_team_id,status,home_goa
 401885354,2026,POR-1,regular,2026-12-28T18:00:00Z,maritimo,braga,FINISHED,0,2,False,False,False,
 401885355,2026,POR-1,regular,2026-12-28T18:45:00Z,gil-vicente,arouca,FINISHED,1,1,False,False,False,
 401885352,2026,POR-1,regular,2026-12-28T20:45:00Z,fc-porto,c-d-nacional,FINISHED,3,1,False,False,False,
-401885357,2026,POR-1,regular,2026-12-29T18:45:00Z,casa-pia,fc-famalicao,SCHEDULED,,,False,False,False,
+401885357,2026,POR-1,regular,2026-12-29T18:45:00Z,casa-pia,fc-famalicao,FINISHED,2,2,False,False,False,
 401885350,2026,POR-1,regular,2026-12-29T20:45:00Z,benfica,sporting-cp,SCHEDULED,,,False,False,False,
 401885356,2026,POR-1,regular,2026-12-30T20:15:00Z,estoril,alverca,SCHEDULED,,,False,False,False,
 401885340,2026,POR-1,regular,2027-01-02T20:30:00Z,sporting-cp,santa-clara,SCHEDULED,,,False,False,False,
