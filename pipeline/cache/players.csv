@@ -1348,7 +1348,7 @@ player_id,name,birth_date,group,nationality
 204352,Yan Dhanda,1998-12-14,FWD,England
 204441,Nicolò Barella,1997-02-07,MID,Italy
 204669,Mattia Zaccagni,1995-06-16,MID,Italy
-204673,Isaac Cissé,1994-02-03,FWD,
+204673,Isaac Cissé,2006-10-10,MID,
 204679,Victor Lindelöf,1994-07-17,DEF,Sweden
 204701,Lubomir Satka,,,
 204769,Lorenzo Dickmann,,,
@@ -2140,7 +2140,7 @@ player_id,name,birth_date,group,nationality
 236136,Alessio Castro-Montes,1997-05-17,MID,Belgium
 236156,Álvaro Odriozola,1995-12-14,DEF,Spain
 236185,Yangel Herrera,1998-01-07,MID,Venezuela
-236200,Lucas França,1996-01-19,GK,Brazil
+236200,Lucas Oliveira,1994-01-25,DEF,Brazil
 236209,Tammy Abraham,1997-10-02,FWD,England
 236210,Fikayo Tomori,1997-12-19,DEF,England
 236211,Jack Whittaker,2006-10-14,MID,England
@@ -3007,7 +3007,7 @@ player_id,name,birth_date,group,nationality
 264245,Moritz Jenz,,,
 264447,Matan Baltaksa,,,
 264450,Jorgo Pellumbi,,,
-264484,Gideon Mensah,2000-10-09,DEF,Ghana
+264484,Gideon Mensah,1998-07-18,DEF,Ghana
 264488,Diego Pampín,,,
 264656,Apostolos Stamatelopoulos,,,
 264705,Adrian Rus,,,
@@ -3608,7 +3608,7 @@ player_id,name,birth_date,group,nationality
 281125,Ian Maatsen,2002-03-10,DEF,Netherlands
 281139,Milan van Ewijk,2000-09-08,DEF,Netherlands
 281140,Sékou Sylla,1999-01-09,FWD,Guinea
-281316,Kevin Rodríguez,2005-10-29,DEF,Uruguay
+281316,Kevin Rodríguez,2000-03-04,FWD,Ecuador
 281385,Borja Sánchez,,,
 281525,Youssef El Kachati,,,
 281531,Drissa Camara,2002-02-18,MID,Ivory Coast
@@ -6073,7 +6073,7 @@ player_id,name,birth_date,group,nationality
 338585,Alie Conteh,,,
 338644,Brenner,2002-01-02,FWD,Brazil
 338678,Neneca,2003-08-27,GK,Brazil
-338713,Gabriel Indio,2008-07-26,DEF,Brazil
+338713,Gabriel Índio,2004-03-08,DEF,Brazil
 338770,Sander Innvær,,,
 338775,Ro-Zangelo Daal,2004-02-10,FWD,Netherlands
 338806,Anil Yigit Cinar,,,
@@ -6092,7 +6092,7 @@ player_id,name,birth_date,group,nationality
 338950,Kauã Santos,2003-04-11,GK,Brazil
 338959,Weslley Patati,2003-10-01,FWD,Brazil
 339191,Gianluca Prestianni,2006-01-31,FWD,Argentina
-339195,Thiago Fernandez,2007-07-08,DEF,Paraguay
+339195,Thiago Fernández,2004-04-03,FWD,Argentina
 339198,Christian Ordoñez,2004-07-24,MID,Argentina
 339797,Julio Soler,2005-02-16,DEF,Argentina
 339879,Jamie Gittens,2004-08-08,FWD,England
@@ -7247,6 +7247,7 @@ player_id,name,birth_date,group,nationality
 367976,Vladyslav Krapyvtsov,,,
 367996,Selu Diallo,2003-10-01,MID,Guinea
 367999,Yoël Van Den Ban,2006-01-10,FWD,Netherlands
+368001,Emirhan Cavus,2002-10-13,MID,
 368003,Max Finkgrafe,2004-03-27,DEF,Germany
 368006,Diego Mascardi,2006-09-26,GK,Italy
 368008,Mathias De Amorim,2004-12-10,MID,Portugal
@@ -7345,7 +7346,7 @@ player_id,name,birth_date,group,nationality
 371596,Keita Kosugi,2006-03-18,DEF,Japan
 371605,Iván Corralejo,2007-05-01,MID,Spain
 371608,Buba Sangaré,2007-08-06,DEF,Spain
-371612,Simon Garcia,2005-01-11,DEF,Colombia
+371612,Simón García,2007-04-19,GK,Spain
 371619,Joselillo,2007-02-25,FWD,Spain
 371688,David López,,,
 371689,Chuki,2004-04-29,MID,Spain
@@ -7626,7 +7627,7 @@ player_id,name,birth_date,group,nationality
 380970,Adrian Lahdo,2007-12-26,MID,Sweden
 381055,Daniel Armer,2007-10-23,DEF,Scotland
 381057,Jim Thwaites,2007-12-20,MID,England
-381071,Jorge Cabello,2003-01-20,DEF,Argentina
+381071,Jorge Cabello,2004-04-25,DEF,Spain
 381074,Jorthy Mokio,2008-02-29,MID,Belgium
 381082,Jeremy Agbonifo,,,
 381088,Konan Loukou,,,
@@ -9709,3 +9710,4 @@ player_id,name,birth_date,group,nationality
 5339189,Barış Baş,,MID,
 5339190,Mahmut Sevilgen,,FWD,
 5339197,Ahmet Haktan Ele,,DEF,
+5339531,Don-Emmanuel Leonard Lomami,,FWD,
