@@ -53,7 +53,7 @@ player_id,name,birth_date,group,nationality
 43199,Christopher Scott,2002-06-07,MID,Germany
 43575,Matt Doherty,,,
 46976,Ricardo Batista,,,
-48106,Juan Angulo,2008-01-12,FWD,Ecuador
+48106,Juan Angulo,1988-09-26,DEF,Colombia
 50959,João Moutinho,1986-09-08,MID,Portugal
 66410,Óscar Trejo,,,
 68070,Lorenzo De Silvestri,1988-05-23,DEF,Italy
@@ -306,7 +306,7 @@ player_id,name,birth_date,group,nationality
 137073,Petteri Pennanen,,,
 137076,Filip Djuricic,,,
 137367,Cristian Montano,,,
-137397,Formose Mendy,1993-10-08,DEF,Guinea-Bissau
+137397,Formose Mendy,2001-01-02,DEF,Senegal
 137403,Florent Hanin,,,
 137564,Danijel Aleksic,,,
 137780,Kostas Lamprou,,,
@@ -5788,7 +5788,7 @@ player_id,name,birth_date,group,nationality
 330295,Damián Pizarro,,,
 330297,Martin Moormann,2001-04-30,DEF,Austria
 330298,Martin Suchomel,,,
-330352,Mario Rivas,2000-03-27,FWD,Spain
+330352,Mario Rivas,2007-03-16,DEF,Spain
 330412,Kamory Doumbia,2003-02-18,MID,Mali
 330425,Tom De Graaff,2004-12-10,GK,Netherlands
 330433,Alejandro Iturbe,2003-09-02,GK,Spain
@@ -6103,7 +6103,7 @@ player_id,name,birth_date,group,nationality
 340086,Tom Moustier,2002-05-02,MID,France
 340132,Matteo Bignetti,,,
 340184,Isak Vural,,,
-340186,Yigit Demir,2004-08-02,DEF,Türkiye
+340186,Yiğit Demir,2004-08-02,DEF,Türkiye
 340196,Yellu Santiago,2004-05-25,MID,Spain
 340197,Mario Dominguez,2009-01-23,FWD,Spain
 340198,Lorenzo Scipioni,,,
@@ -7195,7 +7195,7 @@ player_id,name,birth_date,group,nationality
 366823,Livan Burcu,2004-09-28,FWD,Türkiye
 366827,Dennis Egel,2005-02-21,DEF,Germany
 366828,Jonah Sticker,2004-05-08,DEF,Germany
-366829,Severin Nioule,,,
+366829,Severin Nioule,2005-03-03,FWD,
 366835,Shandre Campbell,2005-07-15,FWD,South Africa
 366842,Josué Ndenge,2006-04-13,DEF,Belgium
 366869,Freddie Owens,2005-09-28,GK,Scotland
@@ -9711,3 +9711,4 @@ player_id,name,birth_date,group,nationality
 5339190,Mahmut Sevilgen,,FWD,
 5339197,Ahmet Haktan Ele,,DEF,
 5339531,Don-Emmanuel Leonard Lomami,,FWD,
+5339539,Ben Robinson,,DEF,
