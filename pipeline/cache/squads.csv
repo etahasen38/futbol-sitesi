@@ -206,6 +206,7 @@ ajax-amsterdam,232810
 ajax-amsterdam,238919
 ajax-amsterdam,240353
 ajax-amsterdam,241392
+ajax-amsterdam,285885
 ajax-amsterdam,295861
 ajax-amsterdam,304571
 ajax-amsterdam,305372
@@ -230,6 +231,7 @@ ajax-amsterdam,417684
 alanyaspor,143774
 alanyaspor,202173
 alanyaspor,212334
+alanyaspor,224017
 alanyaspor,232492
 alanyaspor,236628
 alanyaspor,238638
@@ -304,6 +306,7 @@ alverca,276256
 alverca,302601
 alverca,303812
 alverca,304380
+alverca,312752
 alverca,314864
 alverca,318087
 alverca,321359
@@ -392,6 +395,7 @@ anderlecht,420945
 anderlecht,422946
 anderlecht,3116725
 angers,131743
+angers,137397
 angers,191712
 angers,196234
 angers,206993
@@ -952,6 +956,7 @@ bologna,287790
 bologna,291560
 bologna,304222
 bologna,309110
+bologna,318238
 bologna,320947
 bologna,331770
 bologna,337058
@@ -1042,7 +1047,6 @@ bournemouth,243364
 bournemouth,243725
 bournemouth,245916
 bournemouth,279155
-bournemouth,280764
 bournemouth,282675
 bournemouth,289824
 bournemouth,291613
@@ -1123,6 +1127,7 @@ brentford,362266
 brentford,366004
 brentford,376683
 brentford,394418
+brentford,408469
 brest,164187
 brest,180174
 brest,186408
@@ -1324,6 +1329,7 @@ celtic,259208
 celtic,272624
 celtic,274522
 celtic,276440
+celtic,285949
 celtic,288959
 celtic,291504
 celtic,293691
@@ -1398,6 +1404,7 @@ chelsea,320760
 chelsea,332343
 chelsea,339879
 chelsea,353951
+chelsea,358746
 chelsea,362486
 chelsea,363218
 chelsea,368317
@@ -1647,6 +1654,7 @@ dundee-united,297794
 dundee-united,306392
 dundee-united,310321
 dundee-united,312246
+dundee-united,324759
 dundee-united,325549
 dundee-united,326717
 dundee-united,342893
@@ -1691,6 +1699,7 @@ eintracht-frankfurt,418030
 eintracht-frankfurt,3109554
 elche,167297
 elche,173749
+elche,176808
 elche,190291
 elche,194553
 elche,214330
@@ -1882,6 +1891,7 @@ excelsior,305597
 excelsior,321080
 excelsior,321341
 excelsior,321905
+excelsior,326258
 excelsior,328957
 excelsior,328982
 excelsior,340197
@@ -1905,12 +1915,12 @@ eyupspor,196296
 eyupspor,214690
 eyupspor,241321
 eyupspor,249364
-eyupspor,252293
 eyupspor,259114
 eyupspor,266284
 eyupspor,284718
 eyupspor,285799
 eyupspor,318659
+eyupspor,322690
 eyupspor,322822
 eyupspor,340085
 eyupspor,340186
@@ -2026,6 +2036,7 @@ fc-cologne,306161
 fc-cologne,306378
 fc-cologne,306653
 fc-cologne,357337
+fc-cologne,357685
 fc-cologne,365332
 fc-cologne,378369
 fc-cologne,380795
@@ -2040,6 +2051,7 @@ fc-cologne,3114554
 fc-famalicao,115044
 fc-famalicao,229573
 fc-famalicao,240259
+fc-famalicao,253010
 fc-famalicao,261366
 fc-famalicao,287018
 fc-famalicao,289899
@@ -2117,6 +2129,7 @@ fc-porto,307601
 fc-porto,332687
 fc-porto,345752
 fc-porto,346111
+fc-porto,361299
 fc-porto,364656
 fc-porto,364657
 fc-porto,364815
@@ -2136,6 +2149,7 @@ fc-twente,169050
 fc-twente,177042
 fc-twente,187956
 fc-twente,207780
+fc-twente,265872
 fc-twente,277315
 fc-twente,277855
 fc-twente,290517
@@ -2273,6 +2287,7 @@ fiorentina,276254
 fiorentina,289511
 fiorentina,297784
 fiorentina,308082
+fiorentina,309471
 fiorentina,310216
 fiorentina,312757
 fiorentina,356213
@@ -2349,6 +2364,7 @@ frosinone,360714
 frosinone,364685
 frosinone,368011
 frosinone,388779
+frosinone,409605
 fulham,12172
 fulham,87297
 fulham,127035
@@ -2390,6 +2406,7 @@ galatasaray,217267
 galatasaray,219444
 galatasaray,222922
 galatasaray,228296
+galatasaray,235940
 galatasaray,258917
 galatasaray,266575
 galatasaray,268478
@@ -2471,6 +2488,7 @@ genclerbirligi,296162
 genclerbirligi,297219
 genclerbirligi,322841
 genclerbirligi,324122
+genclerbirligi,333792
 genclerbirligi,345237
 genclerbirligi,387711
 genclerbirligi,388090
@@ -2504,6 +2522,7 @@ genoa,270884
 genoa,275444
 genoa,279786
 genoa,281736
+genoa,282564
 genoa,297220
 genoa,306935
 genoa,309518
@@ -2630,6 +2649,7 @@ go-ahead-eagles,3118770
 go-ahead-eagles,3135530
 go-ahead-eagles,5336525
 goztepe,195086
+goztepe,198245
 goztepe,258926
 goztepe,266196
 goztepe,271737
@@ -2771,9 +2791,12 @@ hibernian,272137
 hibernian,282449
 hibernian,288580
 hibernian,324615
+hibernian,324790
 hibernian,330824
 hibernian,338304
+hibernian,347064
 hibernian,347065
+hibernian,347068
 hibernian,348287
 hibernian,366869
 hibernian,384068
@@ -2798,6 +2821,7 @@ hull,250478
 hull,270752
 hull,277531
 hull,284199
+hull,291172
 hull,303338
 hull,306055
 hull,306557
@@ -2838,6 +2862,7 @@ internazionale,271769
 internazionale,286369
 internazionale,309185
 internazionale,319167
+internazionale,337972
 internazionale,341494
 internazionale,362674
 internazionale,384534
@@ -2859,6 +2884,7 @@ ipswich,219390
 ipswich,222300
 ipswich,228393
 ipswich,230963
+ipswich,238192
 ipswich,243440
 ipswich,243648
 ipswich,246244
@@ -2877,6 +2903,7 @@ ipswich,318680
 ipswich,322654
 ipswich,330045
 ipswich,336794
+ipswich,355078
 ipswich,3132863
 juventus,24412
 juventus,76017
@@ -2884,6 +2911,7 @@ juventus,121036
 juventus,138398
 juventus,179359
 juventus,181673
+juventus,194072
 juventus,204082
 juventus,206153
 juventus,217538
@@ -3044,7 +3072,6 @@ kocaelispor,324323
 kocaelispor,324657
 kocaelispor,365331
 kocaelispor,384295
-kocaelispor,406835
 kocaelispor,406842
 kocaelispor,406849
 kocaelispor,408090
@@ -3243,6 +3270,7 @@ le-havre-ac,401045
 le-havre-ac,401714
 le-havre-ac,408085
 le-havre-ac,411169
+le-havre-ac,416177
 le-havre-ac,417261
 le-havre-ac,3132216
 le-havre-ac,3140852
@@ -3301,6 +3329,7 @@ lecce,318604
 lecce,324661
 lecce,326642
 lecce,330550
+lecce,332018
 lecce,334793
 lecce,341756
 lecce,344844
@@ -3422,6 +3451,7 @@ lille,290165
 lille,297157
 lille,301648
 lille,304011
+lille,310476
 lille,318577
 lille,318779
 lille,337855
@@ -3473,6 +3503,7 @@ liverpool,380624
 liverpool,395778
 liverpool,395890
 liverpool,397545
+liverpool,398380
 liverpool,414255
 lommel-sk,129801
 lommel-sk,179131
@@ -3485,6 +3516,7 @@ lommel-sk,277378
 lommel-sk,298070
 lommel-sk,302927
 lommel-sk,322263
+lommel-sk,334108
 lommel-sk,334109
 lommel-sk,334164
 lommel-sk,336542
@@ -3505,7 +3537,6 @@ lommel-sk,422226
 lommel-sk,422228
 lommel-sk,422229
 lommel-sk,3124730
-lorient,137397
 lorient,139363
 lorient,199381
 lorient,207369
@@ -3548,6 +3579,7 @@ lyon,290401
 lyon,298522
 lyon,301354
 lyon,303308
+lyon,303794
 lyon,305545
 lyon,320945
 lyon,333310
@@ -3695,6 +3727,7 @@ maritimo,200659
 maritimo,219235
 maritimo,222217
 maritimo,233707
+maritimo,238800
 maritimo,265987
 maritimo,271914
 maritimo,274283
@@ -3787,6 +3820,7 @@ monza,3131891
 moreirense,75433
 moreirense,219004
 moreirense,301820
+moreirense,304065
 moreirense,306836
 moreirense,314574
 moreirense,321375
@@ -3870,7 +3904,6 @@ napoli,255344
 napoli,255850
 napoli,261594
 napoli,274217
-napoli,282564
 napoli,282585
 napoli,297360
 napoli,309273
@@ -4002,6 +4035,7 @@ nottingham-forest,296321
 nottingham-forest,298518
 nottingham-forest,303765
 nottingham-forest,307114
+nottingham-forest,334756
 nottingham-forest,338876
 nottingham-forest,338894
 nottingham-forest,343964
@@ -4330,6 +4364,7 @@ rangers,322494
 rangers,322732
 rangers,323129
 rangers,326077
+rangers,334106
 rangers,340208
 rangers,345115
 rangers,346819
@@ -4646,9 +4681,11 @@ santa-clara,141692
 santa-clara,215726
 santa-clara,236200
 santa-clara,256866
+santa-clara,269912
 santa-clara,271772
 santa-clara,290439
 santa-clara,298067
+santa-clara,304530
 santa-clara,306663
 santa-clara,314863
 santa-clara,318190
@@ -4767,6 +4804,7 @@ sc-freiburg,347980
 sc-freiburg,364596
 sc-freiburg,367557
 sc-freiburg,367558
+sc-freiburg,381471
 sc-freiburg,387472
 sc-freiburg,387474
 sc-freiburg,390031
@@ -4828,6 +4866,7 @@ schalke-04,318343
 schalke-04,326766
 schalke-04,332429
 schalke-04,386465
+schalke-04,387473
 schalke-04,403400
 schalke-04,408247
 schalke-04,409974
@@ -4975,10 +5014,13 @@ st-johnstone,259952
 st-johnstone,261453
 st-johnstone,261513
 st-johnstone,263340
+st-johnstone,287449
 st-johnstone,291644
 st-johnstone,294322
+st-johnstone,307843
 st-johnstone,308606
 st-johnstone,321973
+st-johnstone,324855
 st-johnstone,326253
 st-johnstone,327188
 st-johnstone,340467
@@ -5221,6 +5263,7 @@ torino,305589
 torino,330707
 torino,336394
 torino,338266
+torino,363899
 torino,364590
 torino,367168
 torino,367321
@@ -5235,7 +5278,6 @@ torino,3131323
 tottenham,6327
 tottenham,104943
 tottenham,126703
-tottenham,156799
 tottenham,194115
 tottenham,194450
 tottenham,215772
@@ -5299,6 +5341,7 @@ toulouse,5337579
 toulouse,5337913
 trabzonspor,31006
 trabzonspor,150541
+trabzonspor,156799
 trabzonspor,169512
 trabzonspor,173896
 trabzonspor,176287
