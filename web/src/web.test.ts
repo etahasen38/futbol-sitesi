@@ -8,7 +8,7 @@ import { setMessages } from './i18n'
 import { LEAGUES } from './leagues'
 import { LEAGUE_OUTCOMES } from './outcomes'
 import { roundMatches } from './matchPredictor'
-import { LEAGUE_VIEWS, link, parseHash, readLeagueView, readScenario } from './router'
+import { fromHash, LEAGUE_VIEWS, link, parsePath, readLeagueView, readScenario } from './router'
 import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
 import { playerRanks, recentForm } from './stats'
@@ -20,29 +20,36 @@ const index: Index = { entries, byId: new Map(entries.map((e) => [e.id, e])), la
 
 describe('adresler', () => {
   it('oyuncu, takım ve lig bağlantıları geri okunur', () => {
-    expect(parseHash(link.player('espn-1'))).toMatchObject({ page: 'player', id: 'espn-1' })
-    expect(parseHash('#/team/galatasaray')).toMatchObject({ page: 'team', id: 'galatasaray' })
-    expect(parseHash(link.compare('x', 'y')).query.get('b')).toBe('y')
-    expect(parseHash('')).toMatchObject({ page: 'league', id: 'TUR-1' })
-    expect(parseHash('#oyuncular')).toMatchObject({ page: 'players', id: '' })
-    expect(parseHash(link.list('teams', 'ENG-1', { nat: 'Ivory Coast', q: '' }))).toMatchObject({ page: 'teams', id: 'ENG-1' })
-    expect(parseHash(link.list('teams', '', { nat: 'Ivory Coast' })).query.get('nat')).toBe('Ivory Coast')
-    expect(parseHash('#/uefa')).toMatchObject({ page: 'uefa', id: 'UCL' })
-    expect(parseHash(link.uefa('UECL', 'whatif'))).toMatchObject({ page: 'uefa', id: 'UECL' })
-    expect(parseHash('#/uefa/XYZ').page).toBe('missing')
-    expect(parseHash(link.nationalTeam('turkiye'))).toMatchObject({ page: 'national-team', id: 'turkiye' })
-    expect(parseHash(link.team('galatasaray', 'fixtures')).query.get('view')).toBe('fixtures')
-    expect(parseHash(link.match('ucl-q-2026-a-b', { removedPlayerIds: ['espn-1'], transferredPlayers: [] }))).toMatchObject({ page: 'match', id: 'ucl-q-2026-a-b' })
-    expect(parseHash('#/match/abc-1-2026-a-b').page).toBe('missing')
-    expect(parseHash('#/yok').page).toBe('missing')
-    expect(parseHash('#/league/XXX-9').page).toBe('missing')
-    expect(parseHash('#/player/%E0%A4%A').id).toBe('')
+    expect(parsePath(link.player('espn-1'))).toMatchObject({ page: 'player', id: 'espn-1' })
+    expect(parsePath('/team/galatasaray')).toMatchObject({ page: 'team', id: 'galatasaray' })
+    expect(parsePath(link.compare('x', 'y')).query.get('b')).toBe('y')
+    expect(parsePath('')).toMatchObject({ page: 'league', id: 'TUR-1' })
+    expect(parsePath('/oyuncular')).toMatchObject({ page: 'players', id: '' })
+    expect(parsePath(link.list('teams', 'ENG-1', { nat: 'Ivory Coast', q: '' }))).toMatchObject({ page: 'teams', id: 'ENG-1' })
+    expect(parsePath(link.list('teams', '', { nat: 'Ivory Coast' })).query.get('nat')).toBe('Ivory Coast')
+    expect(parsePath('/uefa')).toMatchObject({ page: 'uefa', id: 'UCL' })
+    expect(parsePath(link.uefa('UECL', 'whatif'))).toMatchObject({ page: 'uefa', id: 'UECL' })
+    expect(parsePath('/uefa/XYZ').page).toBe('missing')
+    expect(parsePath(link.nationalTeam('turkiye'))).toMatchObject({ page: 'national-team', id: 'turkiye' })
+    expect(parsePath(link.team('galatasaray', 'fixtures')).query.get('view')).toBe('fixtures')
+    expect(parsePath(link.match('ucl-q-2026-a-b', { removedPlayerIds: ['espn-1'], transferredPlayers: [] }))).toMatchObject({ page: 'match', id: 'ucl-q-2026-a-b' })
+    expect(parsePath('/match/abc-1-2026-a-b').page).toBe('missing')
+    expect(parsePath('/yok').page).toBe('missing')
+    expect(parsePath('/league/XXX-9').page).toBe('missing')
+    expect(parsePath('/player/%E0%A4%A').id).toBe('')
+    expect(parsePath(link.matchSimulator('a', 'b'))).toMatchObject({ page: 'match-simulator' })
+  })
+  it('# ile paylaşılmış eski bağlantılar yeni adrese çevrilir', () => {
+    expect(fromHash('#/player/espn-1')).toBe('/player/espn-1')
+    expect(fromHash('#/compare?a=x&b=y')).toBe('/compare?a=x&b=y')
+    expect(fromHash('#oyuncular')).toBe('/oyuncular')
+    expect([fromHash(''), fromHash('#'), fromHash('#//kotu.example')]).toEqual([null, null, null])
   })
   it('senaryo adresten aynen okunur, bilinmeyen oyuncu ayıklanır', () => {
     const [p, q] = entries.filter((e) => e.type === 'player')
     const mods = { removedPlayerIds: [p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'galatasaray' }] }
-    expect(readScenario(parseHash(link.simulator('TUR-1', mods)).query)).toEqual(mods)
-    expect(readScenario(parseHash(link.uefa('UEL', 'whatif', mods)).query)).toEqual(mods)
+    expect(readScenario(parsePath(link.simulator('TUR-1', mods)).query)).toEqual(mods)
+    expect(readScenario(parsePath(link.uefa('UEL', 'whatif', mods)).query)).toEqual(mods)
     expect(knownScenario({ removedPlayerIds: ['yok', p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'yok' }] }, index))
       .toEqual({ mods: { removedPlayerIds: [p!.id], transferredPlayers: [] }, dropped: 2 })
   })
@@ -64,10 +71,10 @@ describe('arama', () => {
 
 it('lig görünümü ve hafta adresten okunur, geçersiz hafta güncel haftadır', () => {
   for (const view of LEAGUE_VIEWS) {
-    const { page, id, query } = parseHash(link.league('TUR-1', view, 5))
+    const { page, id, query } = parsePath(link.league('TUR-1', view, 5))
     expect([page, id, readLeagueView(query, 16, 34)]).toEqual(['league', 'TUR-1', { view, week: 5 }])
   }
-  expect(link.league('TUR-1')).toBe('#/league/TUR-1')
+  expect(link.league('TUR-1')).toBe('/league/TUR-1')
   const read = (q: string) => readLeagueView(new URLSearchParams(q), 16, 34)
   for (const q of ['', 'week=0', 'week=-3', 'week=x', 'week=2.5', 'view=yok']) expect(read(q)).toEqual({ view: 'table', week: 16 })
   expect(read('week=99').week).toBe(34)

@@ -4,7 +4,8 @@ import { decimal, euroMillions, euroShort, integer, lower, percentShort, power, 
 import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
-import type { Forecast, Match } from '../matchPredictor'
+import type { Match } from '../matchPredictor'
+import type { Forecast } from '../sim/match'
 import { mostAffected, type TeamSummary } from '../scenario'
 import { metricText, teamMetricText, type PlayerRow, type PlayerSort, type TeamRow, type TeamSort } from '../explore'
 import type { playerRanks } from '../stats'
@@ -165,7 +166,7 @@ export function drawMatchCard({ format, match, forecast, strength, insights, com
   card.text(percentShort(best.prob), MARGIN + pad + w + 20, y + scoreHeight - (square ? 32 : 52), { size: 32, color: soft })
   const facts = [
     [msg.match.expectedGoals, `${decimal(forecast.goals.home)} - ${decimal(forecast.goals.away)}`],
-    [msg.match.over, percentShort(forecast.over25)], [msg.match.both, percentShort(forecast.bothScore)],
+    [msg.match.over, percentShort(forecast.over[1])], [msg.match.both, percentShort(forecast.bothScore)],
   ] as const
   facts.forEach(([label, value], i) => {
     const line = y + (square ? 48 : 62) + i * (square ? 42 : 54)

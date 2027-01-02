@@ -92,20 +92,6 @@ export function expectedGoals(home: Rated, away: Rated, averages: GoalAverages, 
   }
 }
 
-/** Ev sahibi galibiyeti, beraberlik ve deplasman galibiyeti olasılıkları */
-export function matchProbabilities(lambdaHome: number, lambdaAway: number) {
-  const home = poissonCdf(lambdaHome)
-  const away = poissonCdf(lambdaAway)
-  const at = (cdf: Float64Array, k: number) => cdf[k]! - (k ? cdf[k - 1]! : 0)
-  let win = 0
-  let draw = 0
-  for (let k = 0; k <= MAX_GOALS; k++) {
-    draw += at(home, k) * at(away, k)
-    if (k) win += at(home, k) * away[k - 1]!
-  }
-  return { home: win, draw, away: Math.max(0, 1 - win - draw) }
-}
-
 /** Kadro değişikliklerinin takımlara etkisi. Yalnızca değişen takımlar bulunur. */
 export function squadChanges(players: SimPlayer[], mods: Modifications, squads: Squad[]): Map<string, SquadChange> {
   const byId = new Map(players.map((p) => [p.id, p]))

@@ -36,7 +36,7 @@ jobs:
         run: |
           # pipeline/cache da saklanır: maç kadroları burada birikir, yalnızca yenileri çekilir;
           # kaynak bozulursa son geçerli veri de buradan okunur.
-          git add web/public/data pipeline/cache
+          git add web/public/data web/public/sitemap.xml web/public/robots.txt pipeline/cache
           if git diff --cached --quiet; then
             echo "Veri değişmedi."
             exit 0

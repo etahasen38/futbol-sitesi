@@ -50,7 +50,7 @@ function Standings({ tournament }: { tournament: Tournament }) {
               <tr key={r.team_id} className={`border-b last:border-0 hover:bg-raised ${last ? 'border-soft/60' : 'border-line'}`}>
                 <td className={cell} style={{ boxShadow: `inset 3px 0 0 ${color}`, color }}>{r.position}</td>
                 <th scope="row" className={nameCell}>
-                  {team.league ? <a href={link.team(team.id)} className={tapLink}>{team.name}</a> : team.name}
+                  <a href={link.team(team.id)} className={tapLink}>{team.name}</a>
                   {!team.league && <span className="ml-2 font-normal max-sm:hidden"><Badge title={msg.uefa.outside}>{msg.uefa.outsideShort}</Badge></span>}
                 </th>
                 <td className={cell}>{r.played}</td>
@@ -153,7 +153,7 @@ export function UefaPage({ cup, query, index }: { cup: CupId; query: URLSearchPa
         : <>
           <Highlights items={favourites.map((r, i) => {
             const team = name.get(r.team_id)!
-            return { label: msg.uefa.favourite(i + 1), name: team.name, href: team.league ? link.team(team.id) : undefined, value: percent(r.title_prob) }
+            return { label: msg.uefa.favourite(i + 1), name: team.name, href: link.team(team.id), value: percent(r.title_prob) }
           })} />
           <Standings tournament={tournament} />
         </>}

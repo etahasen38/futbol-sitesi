@@ -5,10 +5,10 @@ import type { Modifications } from './sim/engine'
 import { CUP_IDS, type CupId } from './types'
 
 /**
- * Adres # işaretinden sonradır (/#/player/espn-1). Sunucuya hiç gitmediği için paylaşılan bağlantı
- * hangi barındırmada olursa olsun 404 vermez.
+ * Her sayfanın kendi adresi vardır (/player/espn-1). Doğrudan açılan adreste barındırma index.html'i verir
+ * (public/_redirects). Sayfalar arası geçiş History API ile yapılır, sayfa yeniden yüklenmez.
  */
-const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator'] as const
+const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator', 'match-simulator'] as const
 /** Lig sayfasının görünümleri; ilki adreste yazılmaz */
 export const LEAGUE_VIEWS = ['table', 'week', 'players', 'season'] as const
 export type LeagueView = (typeof LEAGUE_VIEWS)[number]
@@ -36,8 +36,9 @@ const decode = (s: string) => {
   }
 }
 
-export function parseHash(hash: string): Route {
-  const [path = '', search] = hash.replace(/^#\/?/, '').split('?')
+/** `path`: adresin alan adından sonrası, sorgu dahil: "/team/galatasaray?view=fixtures" */
+export function parsePath(url: string): Route {
+  const [path = '', search] = url.replace(/^\//, '').split('?')
   const [first = '', second = ''] = path.split('/')
   const name = OLD[first] ?? (first || 'league')
   const query = new URLSearchParams(search)
@@ -58,32 +59,37 @@ const scenario = (mods?: Modifications) => [
 export const link = {
   league: (id: string, view: LeagueView = 'table', week?: number) => {
     const q = [view !== 'table' && `view=${view}`, week && `week=${week}`].filter(Boolean).join('&')
-    return `#/league/${id}${q && `?${q}`}`
+    return `/league/${id}${q && `?${q}`}`
   },
   list: (page: 'players' | 'teams', league = '', filters?: Record<string, string>) => {
     const q = new URLSearchParams(Object.entries(filters ?? {}).filter(([, v]) => v)).toString()
-    return `#/${page}${league && `/${league}`}${q && `?${q}`}`
+    return `/${page}${league && `/${league}`}${q && `?${q}`}`
   },
   uefa: (cup: CupId = 'UCL', view?: 'whatif', mods?: Modifications, team?: string) => {
     const q = [view && `view=${view}`, team && `team=${team}`, scenario(mods)].filter(Boolean).join('&')
-    return `#/uefa/${cup}${q && `?${q}`}`
+    return `/uefa/${cup}${q && `?${q}`}`
   },
-  nationalTeams: (confederation = '') => `#/national-teams${confederation && `?conf=${confederation}`}`,
-  nationalTeam: (id: string) => `#/national-team/${id}`,
-  player: (id: string) => `#/player/${id}`,
-  team: (id: string, view?: 'fixtures') => `#/team/${id}${view ? `?view=${view}` : ''}`,
+  nationalTeams: (confederation = '') => `/national-teams${confederation && `?conf=${confederation}`}`,
+  nationalTeam: (id: string) => `/national-team/${id}`,
+  player: (id: string) => `/player/${id}`,
+  team: (id: string, view?: 'fixtures') => `/team/${id}${view ? `?view=${view}` : ''}`,
   match: (id: string, mods?: Modifications) => {
     const q = scenario(mods)
-    return `#/match/${id}${q && `?${q}`}`
+    return `/match/${id}${q && `?${q}`}`
+  },
+  /** İstenen iki takımın maçı; `mods` oynamayan oyuncuları taşır. */
+  matchSimulator: (home?: string, away?: string, mods?: Modifications) => {
+    const q = [home && `home=${home}`, away && `away=${away}`, scenario(mods)].filter(Boolean).join('&')
+    return `/match-simulator${q && `?${q}`}`
   },
   compare: (a?: string, b?: string) => {
     const q = [a && `a=${a}`, b && `b=${b}`].filter(Boolean).join('&')
-    return `#/compare${q && `?${q}`}`
+    return `/compare${q && `?${q}`}`
   },
   /** Senaryo adreste durur; bağlantı paylaşılınca aynı senaryo açılır. */
   simulator: (league: string, mods?: Modifications, team?: string) => {
     const q = [team && `team=${team}`, scenario(mods)].filter(Boolean).join('&')
-    return `#/simulator/${league}${q && `?${q}`}`
+    return `/simulator/${league}${q && `?${q}`}`
   },
 }
 
@@ -107,22 +113,55 @@ export function readLeagueView(query: URLSearchParams, current: number, last: nu
   }
 }
 
-const subscribe = (notify: () => void) => {
-  addEventListener('hashchange', notify)
-  return () => removeEventListener('hashchange', notify)
+const listeners = new Set<() => void>()
+const notify = () => listeners.forEach((listener) => listener())
+const current = () => location.pathname + location.search
+
+/** Eski sürümün paylaşılmış bağlantıları: "#/team/x" → "/team/x". Öyle bir bağlantı değilse null. */
+export const fromHash = (hash: string) => (/^#\/?[a-z]/.test(hash) ? `/${hash.replace(/^#\/?/, '')}` : null)
+
+function upgradeHash() {
+  const path = fromHash(location.hash)
+  if (path) history.replaceState(null, '', path)
+}
+
+/** Sayfadaki sıradan bağlantılar tam yükleme yapmadan açılır. Yeni sekme, indirme ve dış bağlantılar tarayıcıya kalır. */
+function onLinkClick(e: MouseEvent) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const a = (e.target as Element).closest?.('a')
+  if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin) return
+  e.preventDefault()
+  go(a.pathname + a.search)
+}
+
+/** Sayfa çizilmeden önce bir kez çağrılır. */
+export function startRouter() {
+  upgradeHash()
+  addEventListener('popstate', () => {
+    upgradeHash()
+    notify()
+  })
+  document.addEventListener('click', onLinkClick)
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
 }
 
 export function useRoute(): Route {
-  const hash = useSyncExternalStore(subscribe, () => location.hash)
-  return useMemo(() => parseHash(hash), [hash])
+  const path = useSyncExternalStore(subscribe, current)
+  return useMemo(() => parsePath(path), [path])
 }
 
-export const setTitle = (page: string) => { document.title = `${page} | TransferLab` }
-
-export const go = (hash: string) => { location.hash = hash }
+export function go(path: string) {
+  if (path === current()) return
+  history.pushState(null, '', path)
+  notify()
+}
 
 /** Geri tuşuna yeni bir adım eklemeden adresi değiştirir. */
-export function replace(hash: string) {
-  history.replaceState(null, '', hash)
-  dispatchEvent(new HashChangeEvent('hashchange'))
+export function replace(path: string) {
+  history.replaceState(null, '', path)
+  notify()
 }

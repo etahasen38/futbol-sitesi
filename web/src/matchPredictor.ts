@@ -1,6 +1,7 @@
 import type { League } from './data'
 import { CUP_IDS, type CupFixture, type CupQualifier, type CupStage, type Fixture, type PositionalStrength, type Position, type Team, type UefaTournaments } from './types'
-import { expectedGoals, goalAverages, matchProbabilities, poissonCdf, type Change, type GoalAverages } from './sim/engine'
+import { expectedGoals, goalAverages, type Change, type GoalAverages } from './sim/engine'
+import { forecast, playerWeights, simulateMatch, type Forecast, type MatchSimulation, type Scorer } from './sim/match'
 import { LEAGUES } from './leagues'
 
 /**
@@ -10,39 +11,8 @@ import { LEAGUES } from './leagues'
 
 /** Bir Elo puanı farkın her iki takımın beklenen golüne etkisi; pipeline/config.py UEFA_ELO_TO_GOALS ile aynı */
 const ELO_TO_GOALS = 0.0019
-/** Skor tablosu bu gole kadar hesaplanır; ötesinin payı yok denecek kadar azdır. */
-const MAX_GOALS = 12
 
 type Rated = Pick<Team, 'attack_rating' | 'defense_rating'>
-
-export interface Forecast {
-  home: number
-  draw: number
-  away: number
-  goals: { home: number; away: number }
-  /** En olası skorlar, olasılığa göre */
-  scores: { home: number; away: number; prob: number }[]
-  over25: number
-  bothScore: number
-}
-
-/** Beklenen gollerden bütün ihtimaller; iki takımın golleri bağımsız Poisson dağılımlarından gelir. */
-export function forecast(home: number, away: number, top = 5): Forecast {
-  const chances = (lambda: number) => {
-    const cdf = poissonCdf(lambda)
-    return Array.from({ length: MAX_GOALS + 1 }, (_, k) => cdf[k]! - (k ? cdf[k - 1]! : 0))
-  }
-  const [h, a] = [chances(home), chances(away)]
-  const scores = h.flatMap((p, i) => a.map((q, j) => ({ home: i, away: j, prob: p * q })))
-  const under = scores.filter((s) => s.home + s.away < 3).reduce((sum, s) => sum + s.prob, 0)
-  return {
-    ...matchProbabilities(home, away),
-    goals: { home, away },
-    scores: scores.sort((x, y) => y.prob - x.prob).slice(0, top),
-    over25: 1 - under,
-    bothScore: (1 - h[0]!) * (1 - a[0]!),
-  }
-}
 
 /** Yalnızca Elo'su bilinen takımın katsayıları; iki takım karşılaşınca geriye Elo farkı kalır. */
 const byElo = (elo: number): Rated => ({
@@ -76,12 +46,37 @@ export interface SquadChanges {
  * Gelecek maçta bugünkü güçlerle, oynanmış maçta o günkü Elo'larla tahmin.
  * Hükmen sonuçlanan maçın Elo kaydı yoktur, tahmini de olmaz.
  */
-export function predict({ ratings, fixture, averages }: Match, changes: SquadChanges = {}): Forecast | null {
+export function predict(match: Match, changes: SquadChanges = {}): Forecast | null {
+  const goals = matchGoals(match, changes)
+  return goals && forecast(goals.home, goals.away)
+}
+
+function matchGoals({ ratings, fixture, averages }: Match, changes: SquadChanges): Forecast['goals'] | null {
   const { home_elo, away_elo } = fixture
   const teams = ratings ?? (home_elo && away_elo ? { home: byElo(home_elo), away: byElo(away_elo) } : null)
   if (!teams) return null
   const goals = expectedGoals(teams.home, teams.away, averages, changes.home, changes.away)
-  return forecast(goals.lambda_home, goals.lambda_away)
+  return { home: goals.lambda_home, away: goals.lambda_away }
+}
+
+/**
+ * Maçı 10.000 kez oynatır. `squads`: takımların oyuncuları (bilinmeyende null), `out`: oynamayanlar.
+ * Çıkan oyuncu hem `changes` ile beklenen golü değiştirir hem de gol ve asist listesinden düşer.
+ */
+export function simulate(match: Match, squads: { home: Scorer[] | null; away: Scorer[] | null }, changes: SquadChanges = {}, out: ReadonlySet<string> = new Set()): MatchSimulation | null {
+  const goals = matchGoals(match, changes)
+  const weights = (players: Scorer[] | null) => players && playerWeights(players, out)
+  return goals && simulateMatch({ goals, home: weights(squads.home), away: weights(squads.away), seed: match.fixture.id })
+}
+
+/** Takvimde olmayan maç: aynı ligde lig maçının, farklı liglerde UEFA maçının hesabı uygulanır. */
+export function customMatch(home: Team, away: Team, competition: string, averages: GoalAverages, sameLeague: boolean, date: string): Match {
+  const rated = (t: Team) => (sameLeague ? t : byElo(t.elo))
+  return {
+    fixture: { id: `${home.id}-${away.id}`, date, home_team_id: home.id, away_team_id: away.id, status: 'SCHEDULED',
+      home_goals: null, away_goals: null, home_elo: null, away_elo: null, elo_change: null },
+    competition, stage: null, home, away, averages, ratings: { home: rated(home), away: rated(away) },
+  }
 }
 
 function leagueMatches(league: League, averages = goalAverages(league.fixtures)): Match[] {
@@ -132,8 +127,8 @@ export function matchCompetition(id: string): { code: string; cup: boolean } | n
   return cup || code in LEAGUES ? { code, cup } : null
 }
 
-export const findMatch = (id: string, source: League | UefaTournaments): Match | undefined =>
-  ('tournaments' in source ? cupMatches(source) : leagueMatches(source)).find((m) => m.fixture.id === id)
+export const allMatches = (source: League | UefaTournaments): Match[] => ('tournaments' in source ? cupMatches(source) : leagueMatches(source))
+export const findMatch = (id: string, source: League | UefaTournaments): Match | undefined => allMatches(source).find((m) => m.fixture.id === id)
 
 /** 0 (çok kolay) - 4 (çok zor): takımın ekranda yazan (tam sayı) kazanma yüzdesine göre, saha ve rakip birlikte */
 export const difficulty = (win: number) => [65, 50, 35, 20].filter((limit) => Math.round(win * 100) < limit).length
@@ -156,8 +151,8 @@ export interface TeamMatch {
 }
 
 /** Takımın bu sezonki lig ve UEFA maçları: oynananlar en yeniden, gelecekler en yakından başlar. */
-export function teamMatches(teamId: string, league: League, cups: UefaTournaments): { played: TeamMatch[]; upcoming: TeamMatch[] } {
-  const all = [...leagueMatches(league), ...cupMatches(cups)]
+export function teamMatches(teamId: string, league: League | null, cups: UefaTournaments): { played: TeamMatch[]; upcoming: TeamMatch[] } {
+  const all = [...(league ? leagueMatches(league) : []), ...cupMatches(cups)]
     .filter((m) => m.home.id === teamId || m.away.id === teamId)
     .sort((a, b) => a.fixture.date.localeCompare(b.fixture.date))
     .map((match): TeamMatch => {
@@ -197,13 +192,40 @@ const DUELS: { area: Insight['area']; own: Position[]; other: Position[] }[] = [
   { area: 'goal', own: ['GK'], other: ['GK'] },
 ]
 
+const mean = ({ positions }: PositionalStrength, list: Position[]) => {
+  // Takımın kullanmadığı mevki sayılmaz.
+  const used = list.flatMap((p) => (positions[p].slots > 0 && positions[p].score !== null ? [positions[p].score!] : []))
+  return used.length ? Math.round(used.reduce((s, x) => s + x, 0) / used.length) : null
+}
+
+export const MATCHUPS = ['homeAttack', 'awayAttack', 'midfield', 'homeLeft', 'homeRight'] as const
+export interface Matchup {
+  key: (typeof MATCHUPS)[number]
+  home: number | null
+  away: number | null
+  winner: 'home' | 'away' | null
+  clear: boolean
+}
+
+/** Sahada karşılaşan hatlar: hücum savunmaya, orta saha orta sahaya, kanat rakibin karşı kanadına karşı */
+export function matchups(home: PositionalStrength, away: PositionalStrength): Matchup[] {
+  const line = (s: PositionalStrength, key: 'DEF' | 'MID' | 'ATT') => (s.lines[key] === null ? null : Math.round(s.lines[key]))
+  const [left, right]: Position[][] = [['LW', 'LB'], ['RW', 'RB']]
+  const pairs: [Matchup['key'], number | null, number | null][] = [
+    ['homeAttack', line(home, 'ATT'), line(away, 'DEF')],
+    ['awayAttack', line(home, 'DEF'), line(away, 'ATT')],
+    ['midfield', line(home, 'MID'), line(away, 'MID')],
+    ['homeLeft', mean(home, left!), mean(away, right!)],
+    ['homeRight', mean(home, right!), mean(away, left!)],
+  ]
+  return pairs.map(([key, a, b]) => {
+    const gap = a === null || b === null ? 0 : a - b
+    return { key, home: a, away: b, winner: gap >= EDGE ? 'home' : gap <= -EDGE ? 'away' : null, clear: Math.abs(gap) >= CLEAR_EDGE }
+  })
+}
+
 /** Sahada karşı karşıya gelen bölgelerden farkın en büyük olduğu en çok üçü; belirgin fark yoksa boş. */
 export function insights(home: PositionalStrength, away: PositionalStrength): Insight[] {
-  // Takımın kullanmadığı mevki sayılmaz.
-  const mean = ({ positions }: PositionalStrength, list: Position[]) => {
-    const used = list.flatMap((p) => (positions[p].slots > 0 && positions[p].score !== null ? [positions[p].score!] : []))
-    return used.length ? Math.round(used.reduce((s, x) => s + x, 0) / used.length) : null
-  }
   return ([['home', home, away], ['away', away, home]] as const)
     .flatMap(([side, a, b]) => DUELS.flatMap(({ area, own, other }): Insight[] => {
       const [x, y] = [mean(a, own), mean(b, other)]

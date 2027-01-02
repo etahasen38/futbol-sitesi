@@ -588,7 +588,10 @@ hat    = hattaki mevkilerin `slots` ağırlıklı ortalaması; DEF = CB, LB, RB 
 
 Maç tahminleri dosyada tutulmaz, web'de (`matchPredictor.ts`) hesaplanır:
 
-- **Gelecek maç:** yukarıdaki beklenen gol formülü; finalde iki tarafa da gol ortalamalarının ortası uygulanır. Skorlar bağımsız Poisson dağılımlarından gelir. Hat skorları formüle ayrıca eklenmez: bu sezonun 1.072 lig maçında maçtan önceki veriyle denendi, katsayısı sıfırdan ayırt edilemedi (−0,0017 ± 0,0013). Kadro değişikliği `Δh` ve `Δs` ile girer.
+- **Gelecek maç:** yukarıdaki beklenen gol formülü; finalde iki tarafa da gol ortalamalarının ortası uygulanır. Skorlar çift değişkenli Poisson dağılımından gelir: `ev = X + Z`, `deplasman = Y + Z`, ortak bileşen `Z`'nin ortalaması 0,02'dir. Bu değer on ligin 2021-2026 arası 17.911 maçında olabilirliği en yüksek yapandır (0,05 ve üstü bağımsız dağılımdan kötüdür); ortalama goller değişmez, bu yüzden sezon simülasyonuyla çelişmez. Hat skorları formüle ayrıca eklenmez: bu sezonun 1.072 lig maçında maçtan önceki veriyle denendi, katsayısı sıfırdan ayırt edilemedi (−0,0017 ± 0,0013). Kadro değişikliği `Δh` ve `Δs` ile girer.
+- **Maç sayfası ve Maç Simülatörü** (`web/src/sim/match.ts`): maç 10.000 kez oynatılır. Skorlar tabakalı çekilir, yani 10.000 eşit olasılık diliminin her birinden bir maç gelir; ihtimaller listelerdeki kısa hesaptan en çok binde bir sapar. Aynı maç her açılışta aynı sonucu verir.
+- **Gol ve asist adayları:** takımın golleri oyunculara `beklenen süre payı × 90 dakikalık ortalama` ile dağıtılır. Ortalama, oyuncunun bu sezonki sayısına mevkisinin ortalaması gol için 15, asist için 25 maçlık eklenerek bulunur. Gollerin %70'i asistlidir, %3'ü kendi kalesinedir. Çıkarılan oyuncunun süresi aynı hattakilere geçer. Sezonun önceki maçlarıyla kurulup sonraki maçlarda denendiğinde, her takımın ilk üç adayına verilen ortalama ihtimal golde %20,7 (gerçekleşen %19,7), asistte %12,3 (gerçekleşen %11,3) çıktı.
+- **Maç Simülatörü:** aynı ligden iki takımda lig maçının formülü; farklı liglerde `exp(±0.0019 × Elo farkı)` ve Şampiyonlar Ligi gol ortalamaları.
 - **Oynanmış maçın öncesi:** yalnızca o günkü Elo'lardan. `ev_golü = ev ortalaması × exp(0.0019 × (home_elo − away_elo))`, `deplasman_golü = deplasman ortalaması × exp(−0.0019 × (home_elo − away_elo))`.
 
 **players**:
@@ -1172,6 +1175,10 @@ Sezonun başlamış her haftası için bir kayıt; sonuncusu `current_round`'dur
   }
 }
 ```
+
+### sitemap.xml ve robots.txt
+
+`web/public/` altındadır, JSON değildir. `pipeline/sitemap.py` her çalışmada sitedeki bütün sayfaların adresini yazar. `lastmod` takım ve oyuncuda son oynadığı maçın, oynanmış maçta maçın günüdür; bilinmiyorsa yazılmaz. Alan adı `web/site.json`'dan gelir. Boşsa `https://site-adresi.invalid` yazılır ve web derlemesi yerine Cloudflare'in verdiği `*.pages.dev` adresini koyar.
 
 ## 8. Eski dosyalar
 

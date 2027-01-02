@@ -2,10 +2,12 @@ import { useState } from 'react'
 import type { Index } from '../data'
 import { decimal, percentShort, power } from '../format'
 import { msg } from '../i18n'
-import type { Forecast, Match } from '../matchPredictor'
+import type { Match } from '../matchPredictor'
+import type { Forecast } from '../sim/match'
 import { link } from '../router'
 import type { MatchPlayer, MatchPlayers } from '../types'
 import { Chances, type Side } from './MatchPreview'
+import { GoalsPanel, ScoresPanel } from './MatchSimulation'
 import { cell, Change, DeltaBadge, fromSm, headCell, Notice, Panel, Stat, tapLink, Toggle, ValueBadge } from './ui'
 
 const SIDES = ['home', 'away'] as const
@@ -168,6 +170,12 @@ export function MatchSummary({ match, forecast, lineups, error, index }: {
           </Panel>
         </div>
         : <p className="rounded-xl border border-line bg-panel p-4 text-sm text-soft">{msg.match.awarded}</p>}
+      {forecast && (
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <ScoresPanel forecast={forecast} />
+          <GoalsPanel match={match} forecast={forecast} />
+        </div>
+      )}
       <Panel title={msg.match.impact} note={rows && `${msg.match.lineupsNote} ${msg.match.impactNote}`}>
         {!lineups ? <Notice error={error}>{msg.site.loadingName(msg.match.impact)}</Notice>
           : !rows ? <p className="py-4 text-sm text-soft">{msg.match.noLineup}</p>

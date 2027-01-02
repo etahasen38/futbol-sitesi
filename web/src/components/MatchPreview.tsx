@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import { drawMatchCard } from '../card/cards'
 import type { Index } from '../data'
-import { decimal, fileSlug, percent, percentShort, power } from '../format'
+import { decimal, fileSlug, integer, percent, power } from '../format'
 import { msg } from '../i18n'
-import { insights, predict, type Forecast, type Match } from '../matchPredictor'
-import { link, replace } from '../router'
-import { squadChanges, type Modifications } from '../sim/engine'
+import { insights, simulate, type Match } from '../matchPredictor'
+import type { Forecast } from '../sim/match'
+import { link } from '../router'
+import { squadChanges } from '../sim/engine'
+import type { SquadChange } from '../sim/strength'
 import type { Player, Team } from '../types'
 import { DownloadButton } from './DownloadButton'
+import { GoalsPanel, ScoresPanel, ScorersPanel, ScriptPanel } from './MatchSimulation'
 import { OutcomeBar } from './OutcomeBar'
 import { LineDuel, MiniMap, StrengthChanges } from './Strength'
 import { button, DeltaBadge, Panel, Toggle } from './ui'
@@ -53,49 +56,6 @@ export function Chances({ match, forecast, before }: { match: Match; forecast: F
         ))}
       </dl>
       <OutcomeBar chances={forecast} tall />
-    </div>
-  )
-}
-
-/** En olası beş skor; çubuklar en olası skora göre uzar. */
-function Scores({ forecast }: { forecast: Forecast }) {
-  const most = forecast.scores[0]!.prob
-  return (
-    <ol className="space-y-2 text-sm">
-      {forecast.scores.map((s) => (
-        <li key={`${s.home}-${s.away}`} className="grid grid-cols-[3rem_minmax(0,1fr)_3.5rem] items-center gap-3 tabular-nums">
-          <span className="text-base font-semibold">{s.home} - {s.away}</span>
-          <span aria-hidden="true" className="h-2 rounded-full bg-ink/10"><span className="block h-2 rounded-full bg-accent" style={{ width: `${(s.prob / most) * 100}%` }} /></span>
-          <span className="text-right">{percent(s.prob)}</span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function Goals({ match, forecast }: { match: Match; forecast: Forecast }) {
-  const meters = [[msg.match.over, forecast.over25, msg.match.overHint], [msg.match.both, forecast.bothScore, msg.match.bothHint]] as const
-  return (
-    <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-4">
-        {SIDES.map((side) => (
-          <div key={side} className="min-w-0">
-            <dt className="truncate text-xs text-soft">{match[side].name}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{decimal(forecast.goals[side])}</dd>
-          </div>
-        ))}
-      </dl>
-      <dl className="space-y-3 text-sm">
-        {meters.map(([label, value, hint]) => (
-          <div key={label}>
-            <div className="flex items-baseline justify-between gap-3">
-              <dt><span className="font-semibold">{label}</span> <span className="text-xs text-soft">{hint}</span></dt>
-              <dd className="font-semibold tabular-nums">{percentShort(value)}</dd>
-            </div>
-            <dd aria-hidden="true" className="mt-1 h-2 rounded-full bg-ink/10"><span className="block h-2 rounded-full bg-accent" style={{ width: `${value * 100}%` }} /></dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
@@ -146,20 +106,15 @@ function SquadSwitches({ squad, out, onToggle }: { squad: Squads[Side]; out: Set
   )
 }
 
-function MatchWhatIf({ match, squads, base, removed }: { match: Match; squads: Squads; base: Forecast; removed: string[] }) {
+function MatchWhatIf({ match, squads, base, scenario, changes, removed, onRemoved }: {
+  match: Match; squads: Squads; base: Forecast; scenario: Forecast; changes: Map<string, SquadChange>; removed: string[]; onRemoved: (ids: string[]) => void
+}) {
   const [side, setSide] = useState<Side>(squads.home ? 'home' : 'away')
   const out = useMemo(() => new Set(removed), [removed])
-  const set = (ids: string[]) => replace(link.match(match.fixture.id, { removedPlayerIds: ids, transferredPlayers: [] }))
-  const changes = useMemo(() => {
-    const known = SIDES.flatMap((s) => squads[s] ?? [])
-    const mods: Modifications = { removedPlayerIds: removed, transferredPlayers: [] }
-    return squadChanges(known.flatMap((s) => s.players), mods, known.map((s) => s.team))
-  }, [squads, removed])
-  const scenario = predict(match, { home: changes.get(match.home.id)?.change, away: changes.get(match.away.id)?.change })!
-  const toggle = (id: string) => set(out.has(id) ? removed.filter((x) => x !== id) : [...removed, id])
+  const toggle = (id: string) => onRemoved(out.has(id) ? removed.filter((x) => x !== id) : [...removed, id])
   return (
     <Panel title={msg.match.whatIf} note={msg.match.whatIfNote}
-      action={<button type="button" disabled={out.size === 0} onClick={() => set([])} className={button}>{msg.whatIf.reset}</button>}>
+      action={<button type="button" disabled={out.size === 0} onClick={() => onRemoved([])} className={button}>{msg.whatIf.reset}</button>}>
       <div aria-live="polite" className="sticky top-14 z-10 -mx-4 mb-4 border-b border-line bg-panel px-4 pb-4 sm:-mx-5 sm:px-5 md:static md:border-0 md:pb-0">
         <Chances match={match} forecast={scenario} before={out.size ? base : undefined} />
         {out.size === 0 && <p className="mt-3 text-sm text-soft">{msg.match.whatIfHint}</p>}
@@ -183,23 +138,41 @@ function MatchWhatIf({ match, squads, base, removed }: { match: Match; squads: S
   )
 }
 
-export function MatchPreview({ match, forecast, squads, removed, competition, index }: {
-  match: Match; forecast: Forecast; squads: Squads; removed: string[]; competition: string; index: Index
+/** Maç sayfasının ve Maç Simülatörü'nün ortak gövdesi. Bütün sonuçlar `removed` oyuncuları olmadan hesaplanır. */
+export function MatchPreview({ match, forecast, squads, removed, competition, index, onRemoved }: {
+  match: Match; /** Kadro değişikliği olmadan */ forecast: Forecast; squads: Squads; removed: string[]; competition: string; index: Index; onRemoved: (ids: string[]) => void
 }) {
   const { home, away } = squads
+  const changes = useMemo(() => {
+    const known = SIDES.flatMap((s) => squads[s] ?? [])
+    return squadChanges(known.flatMap((s) => s.players), { removedPlayerIds: removed, transferredPlayers: [] }, known.map((s) => s.team))
+  }, [squads, removed])
+  const sim = useMemo(() => simulate(match, { home: squads.home?.players ?? null, away: squads.away?.players ?? null },
+    { home: changes.get(match.home.id)?.change, away: changes.get(match.away.id)?.change }, new Set(removed))!, [match, squads, changes, removed])
+  const names = useMemo(() => new Map(SIDES.flatMap((s) => squads[s]?.players.map((p) => [p.id, p.name] as const) ?? [])), [squads])
+  const now = (s: Side) => changes.get(match[s].id)?.strength?.after ?? squads[s]?.team.positional_strength ?? null
+  const [homeNow, awayNow] = [now('home'), now('away')]
   const texts = insightTexts(match, squads)
   const known = home && away ? { home: home.team.positional_strength, away: away.team.positional_strength } : null
   return (
     <div className="space-y-6">
-      <Panel title={msg.match.chances} note={`${msg.match.chancesNote} ${msg.match.estimate}`}
-        action={<DownloadButton fileName={fileSlug(match.home.name, match.away.name)}
+      <Panel title={msg.match.chances} note={`${msg.match.simulated(integer(sim.iterations))} ${msg.match.chancesNote} ${msg.match.estimate}`}
+        action={<DownloadButton disabled={removed.length > 0} fileName={fileSlug(match.home.name, match.away.name)}
           draw={(format) => drawMatchCard({ format, match, forecast, strength: known, insights: texts, competition, updated: index.lastUpdated })} />}>
-        <Chances match={match} forecast={forecast} />
+        {removed.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-raised px-4 py-2 text-sm">
+            <p>{msg.match.withoutPlayers(removed.map((id) => names.get(id)).join(', '))}</p>
+            <button type="button" onClick={() => onRemoved([])} className={button}>{msg.whatIf.reset}</button>
+          </div>
+        )}
+        <Chances match={match} forecast={sim} before={removed.length ? forecast : undefined} />
       </Panel>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Panel title={msg.match.scores}><Scores forecast={forecast} /></Panel>
-        <Panel title={msg.match.expectedGoals}><Goals match={match} forecast={forecast} /></Panel>
+      <div className="grid items-start gap-6 md:grid-cols-2">
+        <ScoresPanel forecast={sim} />
+        <GoalsPanel match={match} forecast={sim} />
       </div>
+      <ScriptPanel match={match} sim={sim} strength={homeNow && awayNow ? { home: homeNow, away: awayNow } : null} />
+      {(home || away) && <ScorersPanel match={match} sim={sim} names={names} />}
       <Panel title={msg.match.comparison} note={known ? msg.match.comparisonNote : undefined}>
         <h3 className="sr-only">{msg.match.insights}</h3>
         <ul className="mb-5 space-y-2 text-sm">
@@ -227,7 +200,7 @@ export function MatchPreview({ match, forecast, squads, removed, competition, in
             {SIDES.map((s) => <KeyPlayers key={s} name={match[s].name} squad={squads[s]} />)}
           </div>
         </Panel>
-        <MatchWhatIf match={match} squads={squads} base={forecast} removed={removed} />
+        <MatchWhatIf match={match} squads={squads} base={forecast} scenario={sim} changes={changes} removed={removed} onRemoved={onRemoved} />
       </>}
     </div>
   )

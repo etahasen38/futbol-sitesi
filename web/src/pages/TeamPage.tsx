@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
 import { LineCards, StrengthMap } from '../components/Strength'
 import { TeamFixtures } from '../components/TeamFixtures'
@@ -9,6 +9,7 @@ import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import { teamMatches } from '../matchPredictor'
 import { link } from '../router'
+import { applyMeta, cupTeamMeta, routeMeta } from '../seo'
 import { POSITIONS, type Player, type Position, type Team } from '../types'
 import { useSort } from '../useSort'
 import { countryName } from '../countries'
@@ -136,11 +137,44 @@ function Profile({ team, league, view }: { team: Team; league: League; view: 'fi
   )
 }
 
+/** On ligin dışından kupaya katılan takım: kadro verisi yoktur, kupadaki durumu ve maçları gösterilir. */
+function CupTeamPage({ id }: { id: string }) {
+  const { data, error } = useTournaments()
+  const cup = data?.tournaments.find((t) => t.teams.some((x) => x.id === id))
+  const team = cup?.teams.find((t) => t.id === id)
+  const matches = useMemo(() => data && teamMatches(id, null, data), [id, data])
+  useEffect(() => {
+    if (cup && team) applyMeta(cupTeamMeta(team, cup.id))
+    else if (data) applyMeta(routeMeta({ page: 'team', id, query: new URLSearchParams() }))
+  }, [cup, team, data])
+  if (!data) return <Notice error={error}>{msg.site.loadingName(msg.common.team)}</Notice>
+  if (!cup || !team) return <Notice>{msg.team.missing}</Notice>
+  const row = cup.standings.find((r) => r.team_id === id)!
+  return (
+    <div className="space-y-6">
+      <section className="rounded-xl border border-line bg-panel p-5">
+        <h1 tabIndex={-1} className="text-2xl font-semibold outline-none sm:text-3xl">{team.name}</h1>
+        <p className="mt-1 text-sm text-soft">
+          <a href={link.uefa(cup.id)} className={`text-ink underline decoration-line underline-offset-4 hover:decoration-ink ${tapLink}`}>{msg.cups[cup.id]}</a>
+        </p>
+        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+          <Stat label={msg.metric.power}>{power(team.elo)}</Stat>
+          <Stat label={msg.team.cupRank} sub={msg.team.cupPoints(row.played, row.points)}>{msg.player.rank(row.position)}</Stat>
+          <Stat label={msg.outcome.top8_prob}>{percent(row.top8_prob)}</Stat>
+          <Stat label={msg.outcome.title_prob}>{percent(row.title_prob)}</Stat>
+        </dl>
+        <p className="mt-4 text-xs text-soft">{msg.team.outside}</p>
+      </section>
+      <Fixtures matches={matches!} />
+    </div>
+  )
+}
+
 export function TeamPage({ id, query, index }: { id: string; query: URLSearchParams; index: Index }) {
   const entry = index.byId.get(id)
   const known = entry?.type === 'team'
   const { leagues, error } = useLeagues(known ? [entry.league] : [])
-  if (!known) return <Notice>{msg.team.missing}</Notice>
+  if (!known) return <CupTeamPage key={id} id={id} />
   const league = leagues.get(entry.league)
   const team = league?.teams.find((t) => t.id === id)
   if (!league || !team) return <Notice error={error}>{msg.site.loadingName(entry.name)}</Notice>

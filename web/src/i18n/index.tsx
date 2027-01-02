@@ -39,7 +39,6 @@ export function LangProvider({ children }: { children: ReactNode }) {
   setMessages(lang)
   useEffect(() => {
     document.documentElement.lang = lang
-    document.querySelector('meta[name="description"]')?.setAttribute('content', msg.site.description)
   }, [lang])
   const value = useMemo(() => ({
     lang,

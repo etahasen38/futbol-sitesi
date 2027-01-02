@@ -19,6 +19,7 @@ pipeline/            Python 3.13, pandas, numpy, scipy, pytest, jsonschema
   rounds.py          hafta numaraları (kaynakta yok, takvimden çıkarılır) ve güncel hafta
   weekly.py          haftalık takım özeti, haftanın ve sezonun yükselen/düşen oyuncuları
   outputs.py, contract.py  JSON üretimi ve şema denetimi
+  sitemap.py         sitemap.xml ve robots.txt
   cache/             çekilen ham veri ve hafta sonu şampiyonluk ihtimalleri (snapshots/); depoya girer
   tests/, test_sanity.py   birim testleri; üretilmiş gerçek veride akıl sağlığı testleri
 web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index.css)
@@ -27,36 +28,43 @@ web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index
                      WhatIf.tsx lig ve UEFA simülatörünün ortak ekranı; Strength.tsx Kadro Güç Haritası ve skor kutuları;
                      Sheet.tsx telefonda alttan açılan panel; PlayerCards.tsx mobil oyuncu kartları
   src/explore.ts     Keşfet sayfasının filtre ve sıralamaları; strength.ts skor renkleri; outcomes.ts simülasyon sütunları
-  src/matchPredictor.ts  maç ihtimalleri, skorlar, zorluk, içgörüler ve takım fikstürü
+  src/matchPredictor.ts  maçın beklenen golleri, zorluk, hat eşleşmeleri, içgörüler ve takım fikstürü
   src/sim/           What-If motoru, Web Worker içinde (varsayılan 5.000 simülasyon);
-                     strength.ts mevki güçleri, tournament.ts UEFA turnuvaları
+                     strength.ts mevki güçleri, tournament.ts UEFA turnuvaları;
+                     match.ts tek maçın 10.000 kez oynatılması, gol ve asist adayları (Worker'sız, yaklaşık 15 ms)
   src/i18n/          tr.ts ve en.ts metinleri, dil seçimi (React Context)
   src/countries.ts   ülke adlarının Türkçesi; İngilizcede kaynaktaki ad yazılır
   src/card/          Canvas ile 2x PNG kartları: Story 9:16, dikey 4:5, kare 1:1
-  src/router.ts      hash adresleri; senaryo ve kıyaslama adreste durur
+  src/router.ts      sayfa adresleri (History API); senaryo ve kıyaslama adreste durur, eski #/ bağlantıları çevrilir
+  src/seo.ts         sayfaların başlığı, açıklaması ve Open Graph etiketleri
+  prerender.ts       derlemede her sayfanın kendi HTML'i (önizleme botları JavaScript çalıştırmaz)
+  site.json, site.ts sitenin adresi; boşsa Cloudflare'in *.pages.dev adresi
+  public/_redirects, sitemap.xml, robots.txt  son ikisini pipeline yazar
 docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 .github/workflows/   daily_update.yml, deploy.yml
 ```
 
-## Durum (27 Aralık 2026)
+## Durum (2 Ocak 2027)
 
 - v3.0 veri, simülasyon motoru ve arayüz tamam. Site Türkçe ve İngilizce; telefon görünümü 375-430 px'te denendi (Chrome'un telefon öykünmesiyle).
 
 | Adres | Sayfa |
 |---|---|
-| `#/league/{lig}` | Haftalık fikstür, puan durumu, güç tablosu; `?view=week` haftanın takımları, `?view=players` haftanın oyuncuları, `?view=season` sezon geneli; `?week=5` hafta seçer |
-| `#/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
-| `#/national-teams`, `#/national-team/{id}` | Milli takım sıralaması ve profili |
-| `#/players/{lig?}`, `#/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`; takımlarda ayrıca `cup, pmin, pmax`); iki listede de Top 10 PNG kartı |
-| `#/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar |
-| `#/match/{id}` | Gelecek maçta tahmin, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet, oyuncuların Güç ve değer değişimi |
-| `#/player/{id}`, `#/compare`, `#/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
+| `/league/{lig}` | Haftalık fikstür, puan durumu, güç tablosu; `?view=week` haftanın takımları, `?view=players` haftanın oyuncuları, `?view=season` sezon geneli; `?week=5` hafta seçer |
+| `/uefa/{UCL,UEL,UECL}` | Lig aşaması ve olasılıklar; `?view=whatif` UEFA simülatörü |
+| `/national-teams`, `/national-team/{id}` | Milli takım sıralaması ve profili |
+| `/players/{lig?}`, `/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`; takımlarda ayrıca `cup, pmin, pmax`); iki listede de Top 10 PNG kartı |
+| `/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar. On lig dışından kupaya katılan takımda yalnızca kupa durumu ve maçlar |
+| `/match/{id}` | Gelecek maçta 10.000 maçlık simülasyon, hat eşleşmeleri, gol ve asist adayları, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet, oyuncuların Güç ve değer değişimi |
+| `/player/{id}`, `/compare`, `/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
+| `/match-simulator` | Maç Simülatörü: `?home=&away=&out=` ile on ligden istenen iki takım |
 
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
 - **Yayın:** Site Cloudflare Pages'te, alan adının kökünde (`base: '/'`). Ayarlar: dal `main`, kök dizin `web`, komut `npm run build`, çıktı `dist`.
 
 ### Doğrulanmadı
 
+- Canlı sitede `/team/...` adreslerinin doğrudan açıldığı ve WhatsApp / X önizlemesi; `wrangler pages dev` ile yerelde denendi.
 - PNG paylaşma menüsü ve Story kartı gerçek iPhone / Android cihazda denenmedi; tarayıcı testinde paylaşma çağrısı taklit edildi.
 - Botun gece commit'inin Cloudflare yayınını tetiklediği. Cloudflare panelindeki yayın listesinden bakılmalı.
 
@@ -99,6 +107,10 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 **Etki Puanı.** `impact_elo` = bu sezonki süre payı × katkı; katkının yarısı takım ortalamasına, yarısı yedeğe göredir ve güçlü görünen yedek puanı eksiye çekmez. Etki, mevki gücü ve What-If `player_elo` yerine `effective_elo` kullanır: az oynayanın Elo'su yedek seviyesine çekilir. `player_elo` ve piyasa değeri bundan etkilenmez.
 
 **Maç tahminleri.** Dosyada tutulmaz, `matchPredictor.ts` hesaplar. Gelecek lig maçı sezon simülasyonuyla aynı beklenen gol formülünü kullanır; oynanmış maçın öncesi yalnızca o günkü Elo'lardan gelir. Hat skorları ihtimallere eklenmez: 1.072 lig maçında denendi, katsayısı −0,0017 ± 0,0013 çıktı ve tahmini iyileştirmedi. Zorluk etiketi ekranda yazan kazanma yüzdesine göredir (%65, 50, 35, 20). İhtimaller 90 dakika içindir; uzatmaya giden maçın skoruyla karşılaştırılmaz. Sayfada ihtimallerin tahmin olduğu ve bahis tavsiyesi olmadığı yazılı kalır.
+
+**Sayfa adresleri.** Her takım, oyuncu ve maçın kendi adresi vardır; `link` dışında adres yazılmaz. Yeni sayfa türü eklenince `routeMeta`, `prerender.ts` ve `pipeline/sitemap.py` birlikte güncellenir (`seo.test.ts` sayfa listelerini karşılaştırır). Köke `404.html` eklenmez, Cloudflare'in uygulamaya düşmesini kapatır. Derleme yaklaşık 9.900 dosya üretir; Cloudflare'in ücretsiz planında sınır 20.000'dir. Alan adı değişirse `web/site.json`'a yazılır.
+
+**Maç simülasyonu.** Beklenen gol sezon simülasyonuyla aynıdır; maç sayfasındaki 10.000 maç ve listelerdeki kısa hesap aynı skor dağılımından (`scoreTable`) gelir, biri değişirse öteki de değişir. Ekrandaki "gol beklentisi (xG)" şut verisinden hesaplanmaz, bu sayfada yazılı kalır.
 
 **Milli takımlar.** Milli Elo, kulüp Elo'sundan ayrı bir ölçektir. Kadrolar yalnızca on ligdeki oyunculardan kurulur; `call_ups_covered` / `call_ups` oranı düşükse kadro değeri ve mevki gücü eksik gösterir, arayüzde bu belirtilmelidir. Milli kaynak bozulursa kulüp verisi yine de güncellenir.
 

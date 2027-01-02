@@ -4,37 +4,23 @@ import { SiteFooter } from './components/SiteFooter'
 import { field, Notice, tapLink } from './components/ui'
 import { useMeta, type Index } from './data'
 import { LANGUAGES, msg, useLang, type Lang } from './i18n'
-import { DEFAULT_LEAGUE, leagueName } from './leagues'
+import { DEFAULT_LEAGUE } from './leagues'
 import { ComparePage } from './pages/ComparePage'
 import { ExplorePage } from './pages/ExplorePage'
 import { LeaguePage } from './pages/LeaguePage'
 import { MatchPage } from './pages/MatchPage'
+import { MatchSimulatorPage } from './pages/MatchSimulatorPage'
 import { NationalTeamPage, NationalTeamsPage } from './pages/NationalPages'
 import { PlayerPage } from './pages/PlayerPage'
 import { SimulatorPage } from './pages/SimulatorPage'
 import { TeamPage } from './pages/TeamPage'
 import { UefaPage } from './pages/UefaPage'
 import { matchCompetition } from './matchPredictor'
-import { go, link, readScenario, setTitle, useRoute, type Page, type Route } from './router'
+import { go, link, readScenario, useRoute, type Page, type Route } from './router'
+import { applyMeta, entryMeta, routeMeta } from './seo'
 import { CUP_IDS, type CupId, type LeagueInfo } from './types'
 
 const BY_LEAGUE: Page[] = ['league', 'simulator']
-
-function pageTitle({ page, id }: Route, index?: Index): string {
-  const name = index?.byId.get(id)?.name
-  switch (page) {
-    case 'league': return msg.league.title(leagueName(id))
-    case 'players': return id ? msg.explore.leaguePlayers(leagueName(id)) : msg.explore.players
-    case 'teams': return id ? msg.explore.leagueTeams(leagueName(id)) : msg.explore.teams
-    case 'uefa': return msg.cups[id as CupId]
-    case 'national-teams': return msg.national.title
-    case 'national-team': return msg.national.profile
-    case 'compare': return msg.compare.title
-    case 'simulator': return `${leagueName(id)}, ${msg.league.whatIf}`
-    case 'missing': return msg.site.notFound
-    default: return name ?? msg.site.tagline
-  }
-}
 
 function Content({ route, index, simulator }: { route: Route; index: Index; simulator: string }) {
   const { page, id, query } = route
@@ -50,6 +36,7 @@ function Content({ route, index, simulator }: { route: Route; index: Index; simu
     case 'match': return <MatchPage key={id} id={id} query={query} index={index} />
     case 'compare': return <ComparePage query={query} index={index} />
     case 'simulator': return <SimulatorPage code={id} query={query} index={index} />
+    case 'match-simulator': return <MatchSimulatorPage query={query} index={index} />
     case 'missing': return <Notice>{msg.site.notFoundText} <a href={link.league(DEFAULT_LEAGUE)} className={`text-accent ${tapLink}`}>{msg.site.home}</a></Notice>
   }
 }
@@ -104,7 +91,7 @@ const ICONS = {
 /** Telefonda üst menünün yerini alan, başparmakla erişilen alt sekme çubuğu */
 function TabBar({ page, league, cup }: { page: Page; league: string; cup: string }) {
   const tabs: [keyof typeof ICONS, string, string, Page[]][] = [
-    ['leagues', msg.nav.leagues, league, ['league', 'team', 'simulator']],
+    ['leagues', msg.nav.leagues, league, ['league', 'team', 'simulator', 'match-simulator']],
     ['uefa', msg.nav.uefa, cup, ['uefa']],
     ['national', msg.nav.nationalShort, link.nationalTeams(), ['national-teams', 'national-team']],
     ['compare', msg.nav.compare, link.compare(), ['compare']],
@@ -145,8 +132,12 @@ export default function App() {
   const simulator = scenario.current.league === league.current ? scenario.current.href : link.simulator(league.current)
 
   useEffect(() => {
-    // Maç sayfası takım adlarını kendi verisinden okur ve başlığı kendisi yazar.
-    if (route.page !== 'match') setTitle(pageTitle(route, data?.index))
+    // Maç, milli takım ve on lig dışındaki takımın sayfası başlığını kendi verisinden yazar.
+    const entry = data?.index.byId.get(id)
+    if (entry?.type === page) applyMeta(entryMeta(entry, data!.index))
+    else if (page === 'player' ? data : !['match', 'national-team', 'team'].includes(page)) {
+      applyMeta(location.pathname === '/' ? { ...routeMeta(route), path: '/' } : routeMeta(route))
+    }
   }, [route, data, lang])
   useEffect(() => { scrollTo(0, 0) }, [page, id])
   useEffect(() => {
@@ -166,6 +157,7 @@ export default function App() {
     [msg.nav.explore, link.list('players'), ['players', 'teams', 'player']],
     [msg.nav.compare, link.compare(), ['compare']],
     [msg.nav.simulator, simulator, ['simulator']],
+    [msg.nav.matchSimulator, link.matchSimulator(), ['match-simulator']],
   ]
 
   return (
@@ -182,7 +174,7 @@ export default function App() {
           <nav aria-label={msg.nav.pages} className="flex flex-1 self-stretch max-md:hidden">
             {tabs.map(([label, href, pages]) => (
               <a key={label} href={href} aria-current={pages.includes(section) ? 'page' : undefined}
-                className={`flex items-center border-b-2 px-1.5 text-[0.8125rem] whitespace-nowrap lg:px-2.5 lg:text-sm ${pages.includes(section) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
+                className={`flex items-center border-b-2 px-1 text-[0.8125rem] whitespace-nowrap lg:px-2.5 lg:text-sm ${pages.includes(section) ? 'border-accent font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>
                 {label}
               </a>
             ))}

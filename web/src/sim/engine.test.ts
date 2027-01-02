@@ -3,7 +3,7 @@ import { LEAGUES } from '../leagues'
 import { readLeague } from '../testData'
 import type { Fixture, Player } from '../types'
 import {
-  expectedGoals, goalAverages, matchProbabilities, runWhatIf, simulateSeason, squadChanges, type Modifications, type SimPlayer,
+  expectedGoals, goalAverages, runWhatIf, simulateSeason, squadChanges, type Modifications, type SimPlayer,
 } from './engine'
 
 const none: Modifications = { removedPlayerIds: [], transferredPlayers: [] }
@@ -31,15 +31,6 @@ describe('expectedGoals', () => {
     const { fixtures } = readLeague('TUR-1')
     expect(goalAverages(fixtures)).toEqual(goalAverages(fixtures.filter((f) => f.status === 'FINISHED')))
   })
-})
-
-it('maç olasılıkları bire tamamlanır, eşit takımlarda simetriktir', () => {
-  const p = matchProbabilities(1.4, 1.4)
-  expect(p.home + p.draw + p.away).toBeCloseTo(1)
-  expect(p.home).toBeCloseTo(p.away)
-  const q = matchProbabilities(1, 0)
-  expect(q.home).toBeCloseTo(1 - Math.exp(-1))
-  expect(q.away).toBeCloseTo(0)
 })
 
 describe('squadChanges', () => {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { LineChart } from '../components/LineChart'
 import { PlayerCards } from '../components/PlayerCards'
 import { LineCards, LineChips, StrengthMap } from '../components/Strength'
@@ -9,6 +9,7 @@ import { euroMillions, power } from '../format'
 import { msg } from '../i18n'
 import { leagueName } from '../leagues'
 import { link } from '../router'
+import { applyMeta, nationalMeta, routeMeta } from '../seo'
 import { POSITIONS, type NationalTeam, type Position } from '../types'
 
 const CONFEDERATIONS = ['UEFA', 'CONMEBOL', 'CAF', 'AFC', 'CONCACAF', 'OFC'] as const
@@ -153,7 +154,10 @@ function Profile({ team, index }: { team: NationalTeam; index: Index }) {
 
 export function NationalTeamPage({ id, index }: { id: string; index: Index }) {
   const { data, error } = useNationalTeams()
+  const team = data?.teams.find((t) => t.id === id)
+  useEffect(() => {
+    if (data) applyMeta(team ? nationalMeta(team, countryName(team.name)) : routeMeta({ page: 'national-team', id, query: new URLSearchParams() }))
+  }, [data, team])
   if (!data) return <Notice error={error}>{msg.site.loadingName(msg.national.team)}</Notice>
-  const team = data.teams.find((t) => t.id === id)
   return team ? <Profile key={id} team={team} index={index} /> : <Notice>{msg.national.missing}</Notice>
 }

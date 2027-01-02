@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { competitionName } from './leagues'
-import { difficulty, findMatch, forecast, insights, matchCompetition, predict, teamMatches } from './matchPredictor'
+import { customMatch, difficulty, findMatch, insights, matchCompetition, matchups, predict, simulate, teamMatches } from './matchPredictor'
 import { expectedGoals, goalAverages, squadChanges } from './sim/engine'
 import { readIndex, readLeague, readMatchPlayers, readUefa } from './testData'
 import type { PositionalStrength } from './types'
@@ -10,19 +10,6 @@ const cups = readUefa()
 const chances = (f: { home: number; draw: number; away: number }) => f.home + f.draw + f.away
 
 describe('maç tahmini', () => {
-  it('ihtimaller ve skorlar aynı dağılımdan gelir', () => {
-    const f = forecast(1.7, 0.9, 200)
-    expect(chances(f)).toBeCloseTo(1, 6)
-    const sum = (test: (h: number, a: number) => boolean) => f.scores.filter((s) => test(s.home, s.away)).reduce((t, s) => t + s.prob, 0)
-    expect(sum((h, a) => h > a)).toBeCloseTo(f.home, 5)
-    expect(sum((h, a) => h === a)).toBeCloseTo(f.draw, 5)
-    expect(sum((h, a) => h + a > 2)).toBeCloseTo(f.over25, 5)
-    expect(sum((h, a) => h > 0 && a > 0)).toBeCloseTo(f.bothScore, 5)
-    // Elle: e^-2.6 (1 + 2.6 + 2.6²/2)
-    expect(f.over25).toBeCloseTo(1 - Math.exp(-2.6) * (1 + 2.6 + 3.38), 6)
-    expect(forecast(1.7, 0.9).scores[0]).toMatchObject({ home: 1, away: 0 })
-    expect(forecast(1.7, 0.9).scores).toHaveLength(5)
-  })
   it('lig maçı sezon simülasyonunun formülünü kullanır', () => {
     const f = league.fixtures.find((x) => x.status === 'SCHEDULED')!
     const team = (id: string) => league.teams.find((t) => t.id === id)!
@@ -55,6 +42,29 @@ describe('maç tahmini', () => {
     const final = { ...cups, tournaments: [{ ...cups.tournaments[0]!, fixtures: [{ ...f, stage: 'final' as const }] }] }
     const { averages } = findMatch(f.id, final)!
     expect(averages.home).toBe(averages.away)
+  })
+})
+
+describe('maç simülasyonu', () => {
+  const fixture = league.fixtures.find((x) => x.status === 'SCHEDULED')!
+  const match = findMatch(fixture.id, league)!
+  const squad = (id: string) => league.players.filter((p) => p.team_id === id)
+  const squads = { home: squad(match.home.id), away: squad(match.away.id) }
+  it('listelerdeki tahminle aynı ihtimali verir', () => {
+    const [short, sim] = [predict(match)!, simulate(match, squads)!]
+    for (const k of ['home', 'draw', 'away'] as const) expect(Math.abs(sim[k] - short[k])).toBeLessThan(0.002)
+    expect(sim.goals).toEqual(short.goals)
+  })
+  it('çıkarılan oyuncu adaylardan düşer', () => {
+    const star = [...simulate(match, squads)!.players.home!].sort((a, b) => b.goal - a.goal)[0]!
+    expect(simulate(match, squads, {}, new Set([star.id]))!.players.home!.some((p) => p.id === star.id)).toBe(false)
+  })
+  it('seçilen iki takım aynı ligdeyse takvimdeki maçla aynı sonucu verir', () => {
+    const team = (id: string) => league.teams.find((t) => t.id === id)!
+    const own = customMatch(team(match.home.id), team(match.away.id), 'TUR-1', goalAverages(league.fixtures), true, '')
+    expect(predict(own)!.goals).toEqual(predict(match)!.goals)
+    const other = customMatch(team(match.home.id), readLeague('ENG-1').teams[0]!, 'UCL', { home: 1.85, away: 1.4 }, false, '')
+    expect(chances(predict(other)!)).toBeCloseTo(1, 6)
   })
 })
 
@@ -102,6 +112,8 @@ describe('takım fikstürü', () => {
       expect(upcoming.map((m) => m.date)).toEqual(upcoming.map((m) => m.date).sort())
       for (const m of upcoming) expect(m.difficulty).toBe(difficulty(m.atHome ? m.forecast!.home : m.forecast!.away))
     }
+    const outside = cups.tournaments[0]!.teams.find((t) => !t.league)!
+    expect(teamMatches(outside.id, null, cups).played.length).toBeGreaterThan(0)
     expect(teamMatches('galatasaray', league, cups).played.some((m) => m.match.competition === 'UCL')).toBe(true)
   })
   it('zorluk kazanma ihtimaliyle azalır', () => {
@@ -121,6 +133,15 @@ describe('içgörüler', () => {
     // Ev sahibinin solu, rakibin sağıyla karşılaşır.
     expect(insights(map({ LW: 80, LB: 60 }), map({ RW: 50, RB: 40 }))).toEqual([{ side: 'home', area: 'left', clear: true, own: 70, other: 45 }])
     expect(insights(map({}), map({ RW: 62, RB: 60 }))).toEqual([{ side: 'away', area: 'right', clear: false, own: 61, other: 50 }])
+  })
+  it('hücumu savunmayla, kanadı karşı kanatla eşleştirir', () => {
+    const lines = (ATT: number, MID: number, DEF: number, wings = {}) => ({ ...map(wings), lines: { GK: 50, ATT, MID, DEF } })
+    const rows = Object.fromEntries(matchups(lines(80, 52, 60, { LW: 80, LB: 60 }), lines(70, 50, 55, { RW: 50, RB: 40 })).map((m) => [m.key, m]))
+    expect(rows.homeAttack).toMatchObject({ home: 80, away: 55, winner: 'home', clear: true })
+    expect(rows.awayAttack).toMatchObject({ home: 60, away: 70, winner: 'away', clear: false })
+    expect(rows.midfield).toMatchObject({ winner: null, clear: false })
+    expect(rows.homeLeft).toMatchObject({ home: 70, away: 45, winner: 'home' })
+    expect(rows.homeRight).toMatchObject({ home: 50, away: 50, winner: null })
   })
   it('yakın takımlarda ve kullanılmayan mevkide sonuç üretmez', () => {
     expect(insights(map({}), map({ GK: 53 }))).toEqual([])

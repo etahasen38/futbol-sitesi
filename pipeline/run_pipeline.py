@@ -16,6 +16,7 @@ import fetch_daily
 import fetch_history
 import fetch_national
 import outputs
+import sitemap
 from common import setup_logging
 from contract import ContractError, check_outputs
 from elo_engine import build_teams, month_ends, run_pool, team_history
@@ -150,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("Çıktı kontrata uymuyor, JSON dosyaları değiştirilmedi: %s", e)
         return 1
     outputs.write_files(files)
+    sitemap.write(files)
     return 0
 
 

@@ -1,6 +1,6 @@
 import { percentShort } from '../format'
 import { msg } from '../i18n'
-import type { Forecast } from '../matchPredictor'
+import type { Forecast } from '../sim/match'
 
 type Chances = Pick<Forecast, 'home' | 'draw' | 'away'>
 const KEYS = ['home', 'draw', 'away'] as const

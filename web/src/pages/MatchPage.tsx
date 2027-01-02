@@ -1,20 +1,22 @@
 import { useEffect, useMemo } from 'react'
 import { MatchPreview, type Squads } from '../components/MatchPreview'
 import { MatchSummary } from '../components/MatchSummary'
-import { Notice, tapLink } from '../components/ui'
+import { button, Notice, tapLink } from '../components/ui'
 import { useLeagues, useMatchPlayers, useTournaments, type Index } from '../data'
 import { power, shortDate } from '../format'
 import { msg } from '../i18n'
 import { competitionName } from '../leagues'
 import { findMatch, matchCompetition, predict, type Match, type MatchTeam } from '../matchPredictor'
-import { link, readScenario, setTitle } from '../router'
+import { link, readScenario, replace } from '../router'
+import { applyMeta, matchMeta, routeMeta } from '../seo'
 import type { CupId } from '../types'
 
-function TeamName({ team, index, right }: { team: MatchTeam; index: Index; right?: boolean }) {
+/** `inCup`: kupanın ana turundaki takım; on ligin dışından olsa da sayfası vardır. */
+function TeamName({ team, index, inCup, right }: { team: MatchTeam; index: Index; inCup: boolean; right?: boolean }) {
   return (
     <div className={`min-w-0 ${right ? 'text-right' : ''}`}>
       <p className="leading-tight font-semibold break-words sm:text-2xl">
-        {index.byId.has(team.id) ? <a href={link.team(team.id)} className={tapLink}>{team.name}</a> : team.name}
+        {index.byId.has(team.id) || inCup ? <a href={link.team(team.id)} className={tapLink}>{team.name}</a> : team.name}
       </p>
       {team.elo !== null && <p className="mt-1 text-xs text-soft tabular-nums sm:text-sm">{msg.metric.power} {power(team.elo)}</p>}
     </div>
@@ -34,11 +36,11 @@ function Header({ match, competition, index }: { match: Match; competition: stri
         {`, ${shortDate(f.date, true)}`}
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
-        <TeamName team={done ? { ...home, elo: null } : home} index={index} />
+        <TeamName team={done ? { ...home, elo: null } : home} index={index} inCup={!!match.stage} />
         <p className={`text-center font-semibold whitespace-nowrap tabular-nums ${done ? 'text-2xl sm:text-5xl' : 'text-xl text-soft'}`}>
           {done ? <><span className="sr-only">{msg.match.result}: </span>{f.home_goals} - {f.away_goals}</> : '-'}
         </p>
-        <TeamName team={done ? { ...away, elo: null } : away} index={index} right />
+        <TeamName team={done ? { ...away, elo: null } : away} index={index} inCup={!!match.stage} right />
       </div>
       {f.extra_time && <p className="mt-3 text-center text-xs text-soft">{[msg.match.extraTime, winner && msg.match.penalties(winner)].filter(Boolean).join(', ')}</p>}
     </section>
@@ -58,8 +60,12 @@ export function MatchPage({ id, query, index }: { id: string; query: URLSearchPa
   const squadLeagues = useLeagues(codes)
   const lineups = useMatchPlayers(match && !upcoming ? code : null)
 
-  const title = match ? msg.match.versus(match.home.name, match.away.name) : msg.match.title
-  useEffect(() => setTitle(title), [title])
+  const forecast = useMemo(() => match ? predict(match) : null, [match])
+  const missing = !!source && !match
+  useEffect(() => {
+    if (match) applyMeta(matchMeta(match, forecast))
+    else if (missing) applyMeta(routeMeta({ page: 'match', id, query }))
+  }, [match, forecast, missing])
 
   const { leagues, ready } = squadLeagues
   const squads = useMemo((): Squads | null => {
@@ -78,14 +84,17 @@ export function MatchPage({ id, query, index }: { id: string; query: URLSearchPa
 
   if (!source) return <Notice error={cup ? cups.error : own.error}>{msg.site.loadingName(msg.match.loading)}</Notice>
   if (!match) return <Notice>{msg.match.missing}</Notice>
-  const forecast = predict(match)
   const competition = [competitionName(match.competition), match.stage && msg.match.stages[match.stage]].filter(Boolean).join(', ')
   return (
     <div className="space-y-6">
       <Header match={match} competition={competition} index={index} />
       {!upcoming ? <MatchSummary match={match} forecast={forecast} lineups={lineups.data} error={lineups.error} index={index} />
         : !squads || !forecast ? <Notice error={squadLeagues.error}>{msg.site.loadingName(msg.match.loading)}</Notice>
-          : <MatchPreview match={match} forecast={forecast} squads={squads} removed={removed} competition={competition} index={index} />}
+          : <MatchPreview match={match} forecast={forecast} squads={squads} removed={removed} competition={competition} index={index}
+            onRemoved={(out) => replace(link.match(id, { removedPlayerIds: out, transferredPlayers: [] }))} />}
+      {upcoming && squads?.home && squads.away && (
+        <p className="text-center"><a href={link.matchSimulator(match.home.id, match.away.id)} className={button}>{msg.match.open}</a></p>
+      )}
     </div>
   )
 }
