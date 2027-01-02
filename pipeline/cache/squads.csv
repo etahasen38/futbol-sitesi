@@ -3,12 +3,12 @@ team_id,player_id
 1-fc-union-berlin,159152
 1-fc-union-berlin,165424
 1-fc-union-berlin,170604
+1-fc-union-berlin,196032
 1-fc-union-berlin,202642
 1-fc-union-berlin,212478
 1-fc-union-berlin,218596
 1-fc-union-berlin,220796
 1-fc-union-berlin,221460
-1-fc-union-berlin,222567
 1-fc-union-berlin,233499
 1-fc-union-berlin,238706
 1-fc-union-berlin,242439
@@ -243,6 +243,7 @@ alanyaspor,297014
 alanyaspor,297033
 alanyaspor,308850
 alanyaspor,322811
+alanyaspor,323056
 alanyaspor,324561
 alanyaspor,337894
 alanyaspor,340656
@@ -400,6 +401,7 @@ angers,191712
 angers,196234
 angers,206993
 angers,218703
+angers,223557
 angers,284333
 angers,297161
 angers,301262
@@ -634,7 +636,6 @@ atalanta,312862
 atalanta,334283
 atalanta,377831
 atalanta,378193
-atalanta,378197
 atalanta,384831
 atalanta,387841
 atalanta,394493
@@ -787,7 +788,6 @@ basaksehir,108303
 basaksehir,154647
 basaksehir,173335
 basaksehir,193147
-basaksehir,196032
 basaksehir,212149
 basaksehir,216937
 basaksehir,241168
@@ -1127,7 +1127,6 @@ brentford,362266
 brentford,366004
 brentford,376683
 brentford,394418
-brentford,408469
 brest,164187
 brest,180174
 brest,186408
@@ -1843,7 +1842,6 @@ estrela,352178
 estrela,357717
 estrela,362113
 estrela,364988
-estrela,367725
 estrela,367924
 estrela,373606
 estrela,380121
@@ -1986,7 +1984,6 @@ falkirk,418883
 falkirk,422217
 falkirk,3098399
 falkirk,3102258
-fc-augsburg,140624
 fc-augsburg,146804
 fc-augsburg,192672
 fc-augsburg,207623
@@ -2081,7 +2078,6 @@ fc-groningen,206463
 fc-groningen,218947
 fc-groningen,227420
 fc-groningen,254214
-fc-groningen,261212
 fc-groningen,289883
 fc-groningen,303648
 fc-groningen,306435
@@ -2127,7 +2123,6 @@ fc-porto,304965
 fc-porto,307381
 fc-porto,307601
 fc-porto,332687
-fc-porto,345752
 fc-porto,346111
 fc-porto,361299
 fc-porto,364656
@@ -2473,6 +2468,7 @@ genclerbirligi,173614
 genclerbirligi,183152
 genclerbirligi,187896
 genclerbirligi,224188
+genclerbirligi,224357
 genclerbirligi,228556
 genclerbirligi,231367
 genclerbirligi,235299
@@ -2903,7 +2899,6 @@ ipswich,318680
 ipswich,322654
 ipswich,330045
 ipswich,336794
-ipswich,355078
 ipswich,3132863
 juventus,24412
 juventus,76017
@@ -3421,6 +3416,7 @@ levante,334794
 levante,339195
 levante,340744
 levante,342136
+levante,345752
 levante,346676
 levante,362752
 levante,381071
@@ -3503,7 +3499,6 @@ liverpool,380624
 liverpool,395778
 liverpool,395890
 liverpool,397545
-liverpool,398380
 liverpool,414255
 lommel-sk,129801
 lommel-sk,179131
@@ -3631,6 +3626,7 @@ malaga,145565
 malaga,180444
 malaga,184488
 malaga,192430
+malaga,231918
 malaga,240624
 malaga,261199
 malaga,262061
@@ -3912,6 +3908,7 @@ napoli,332411
 napoli,339953
 napoli,346622
 napoli,367690
+napoli,409662
 napoli,413630
 napoli,416154
 napoli,3138825
@@ -4183,7 +4180,6 @@ parma,356358
 parma,361749
 parma,366510
 parma,366526
-parma,371539
 parma,396009
 parma,402608
 parma,403819
@@ -4340,6 +4336,7 @@ racing-santander,394309
 racing-santander,397596
 racing-santander,399278
 racing-santander,400222
+racing-santander,409019
 racing-santander,414075
 racing-santander,417258
 racing-santander,3100788
@@ -4507,7 +4504,6 @@ real-madrid,388339
 real-madrid,402479
 real-madrid,405490
 real-madrid,405544
-real-madrid,409019
 real-madrid,409318
 real-madrid,415478
 real-madrid,418384
@@ -4754,7 +4750,6 @@ sc-cambuur,292770
 sc-cambuur,298565
 sc-cambuur,306047
 sc-cambuur,306401
-sc-cambuur,323989
 sc-cambuur,337056
 sc-cambuur,338919
 sc-cambuur,340532
@@ -5349,7 +5344,6 @@ trabzonspor,177084
 trabzonspor,208789
 trabzonspor,215340
 trabzonspor,221738
-trabzonspor,224357
 trabzonspor,265917
 trabzonspor,270325
 trabzonspor,301348
@@ -5360,7 +5354,6 @@ trabzonspor,305565
 trabzonspor,315227
 trabzonspor,321113
 trabzonspor,322807
-trabzonspor,323056
 trabzonspor,326671
 trabzonspor,332394
 trabzonspor,364585
@@ -5561,7 +5554,6 @@ venezia,286317
 venezia,288472
 venezia,289560
 venezia,291405
-venezia,297233
 venezia,328300
 venezia,342763
 venezia,345152
@@ -5601,6 +5593,7 @@ vfb-stuttgart,345905
 vfb-stuttgart,355487
 vfb-stuttgart,357684
 vfb-stuttgart,362585
+vfb-stuttgart,367725
 vfb-stuttgart,372026
 vfb-stuttgart,372027
 vfb-stuttgart,376559
@@ -5624,6 +5617,7 @@ villarreal,307390
 villarreal,307648
 villarreal,311163
 villarreal,318098
+villarreal,323989
 villarreal,331047
 villarreal,337011
 villarreal,343640
