@@ -193,7 +193,7 @@ describe.each(Object.keys(LEAGUES))('runReplay %s', (code) => {
 
   it('ortalama oyuncuyla telafi hiçbir asıl oyuncuda kaybı büyütmez', () => {
     for (const t of teams) for (const p of players.filter((x) => x.team_id === t.id)) {
-      if (!t.depth_chart.positions[p.primary_position].starters.some((s) => s.id === p.id)) continue
+      if (!Object.values(t.depth_chart.positions).some((c) => c.slots && c.starters.some((s) => s.id === p.id))) continue
       const total = (fill?: 'average') => {
         const c = squadChanges(players, { ...none, removedPlayerIds: [p.id], fill }, teams).get(t.id)!
         return c.change.attack + c.change.defense

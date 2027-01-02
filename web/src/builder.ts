@@ -134,11 +134,11 @@ export function pickedPlayers(lineup: Lineup, index: Index, leagues: ReadonlyMap
 }
 
 /**
- * Takımın Güç İndeksi, ilk 11'inin ortalama seviyesinden. On ligin 180 takımında ölçüldü (2 Ocak 2027): R² 0,957,
- * tipik sapma 37 puan. Sapma, oyuncuların toplamından görünmeyen şeylerdir (uyum, teknik ekip, yedekler);
+ * Takımın Güç İndeksi, ilk 11'inin ortalama seviyesinden. On ligin 180 takımında ölçüldü (2 Ocak 2027): R² 0,963,
+ * tipik sapma 35 puan. Sapma, oyuncuların toplamından görünmeyen şeylerdir (uyum, teknik ekip, yedekler);
  * kurulan takımda bilinmediği için katılmaz.
  */
-export const TEAM_ELO = { at: 1700, base: 1687, slope: 1.144 }
+export const TEAM_ELO = { at: 1700, base: 1682, slope: 1.123 }
 export const teamElo = (average: number) => TEAM_ELO.base + TEAM_ELO.slope * (average - TEAM_ELO.at)
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length

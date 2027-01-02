@@ -44,17 +44,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.362),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.345),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.373),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.418),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.383),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.693),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.32),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.412),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.42),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.734),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.587),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.618),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.67),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.581),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.834),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.414),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.565),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.495),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 0.92, split_after=33),
+           386_480_000, 0.926, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -286,6 +286,7 @@ MISSED_COUNTED = 2        # süre payı, oynanan maçta ondan önce kaçırılan
 # Elo yalnızca oynanan resmi maçta değişir. Takım sonucunun payı: oynadığı dakika kadar, takımının sonucu ile oyuncunun kendi
 # seviyesine göre beklenen sonuç arasındaki fark bu katsayıyla eklenir. TEAM_WEIGHT gibi takım K'sinin yarısıdır.
 RESULT_K = 10.0
+RESULT_GAP, RESULT_GAP_LIMIT = 60.0, 300.0  # oyuncunun payı takımının düzeyinden her 60 Elo uzakta hız bir kat daha artar
 MATCH_ELO_LIMIT = 30.0    # tek maçta en çok değişim
 
 # --- impact_elo ---
@@ -296,6 +297,12 @@ MATCH_ELO_LIMIT = 30.0    # tek maçta en çok değişim
 IMPACT_TEAM_PART = 0.5
 USAGE_FULL_SHARE = 0.5
 USAGE_PRIOR_MATCHES = 3
+# Asıl 11: bu sezon takımının dakikalarının bu payından fazlasında oynayan önceliklidir
+ELEVEN_MIN_SHARE = 0.20
+ELEVEN_ELO_WEIGHT = 0.0005       # süreler yakınsa güçlü olan oynar: 100 Elo, süre payının %5'i kadar sayılır
+# Yan mevkisi kayıtlı olmasa da o slota doğal olarak geçebilen asıl mevkiler
+ELEVEN_NEIGHBOURS = {"DM": ("CM",), "CM": ("DM", "AM"), "AM": ("CM", "LW", "RW"), "LW": ("RW", "AM"), "RW": ("LW", "AM")}
+NEIGHBOUR_WEIGHT = 0.75
 SECONDARY_BACKUP_WEIGHT = 0.85   # yan mevkisi uyan yedeğin, yedek tabanının üstündeki Elo'su bu oranda sayılır
 NO_BACKUP_PENALTY = 15.0         # mevkide yedek yoksa (ya da daha kötüyse) yerine sıradan yedekten bu kadar zayıf biri oynar
 IMPACT_PRIOR_MINUTES = 600
@@ -323,15 +330,21 @@ EXTERNAL_DAMPED_MATCHES = 3
 EXTERNAL_MIN_MINUTES = 270   # Avrupa ilk 100'üne ve haftanın listesine girmek için bu sezon (lig + UEFA)
 
 # --- Piyasa değeri ---
-# değer = VALUE_BASE_EUR * exp((değer Elo'su - 1700) / VALUE_ELO_SCALE) * üst kuyruk * yaş * mevki * süre
+# değer = VALUE_BEND_EUR * exp((değer Elo'su - VALUE_BEND_ELO) / VALUE_ELO_SCALE) * üst kuyruk * yaş * mevki * süre
 #         * çok yönlülük * UEFA * hücum/yaş primi * ligin market_factor'ı; eşiğin üstü sıkıştırılır.
 # Değer Elo'su, player_elo'ya parlak oyuncunun lig ve süre kaybının bir kısmını geri ekler. Katsayılar,
 # Aralık 2026 Transfermarkt değerlerine (dünya ilk 100, Süper Lig ilk 10, Süper Lig kadroları) göre seçildi.
-VALUE_BASE_ELO = 1700.0
-VALUE_BASE_EUR = 42_000_000
 VALUE_ELO_SCALE = 110.0
+# Bu Elo'daki değer; üstünde eğri yumuşar, aynı Elo farkı değeri daha az artırır
+VALUE_BEND_ELO, VALUE_BEND_EUR = 1550.0, 11_000_000
+VALUE_ELO_SCALE_TOP = 170.0
 VALUE_KNEE_EUR = 60_000_000
-VALUE_KNEE_POWER = 0.33
+VALUE_KNEE_POWER = 0.40
+# 31 yaşından sonra değerin yumuşak tavanı (milyon euro, en büyük lig): yeniden satış pazarı daralır. Öteki liglerde tavan, lig
+# toplamının en büyüğe oranının bu üssü kadar düşüktür. Kaleciler iki yaş genç sayılır.
+VALUE_AGE_CAPS = ((29.5, 400.0), (30.5, 180.0), (31.5, 100.0), (32.5, 80.0), (33.5, 72.0), (34.5, 40.0), (35.5, 22.0), (36.5, 12.0), (38.5, 6.0))
+VALUE_CAP_LEAGUE_POWER, VALUE_CAP_SHARPNESS = 0.45, 4
+VALUE_CAP_KEEPER_YEARS = 2
 # Parlaklık (0-1): mevki ortalamasının üstündeki performans / bu kadar Elo
 VALUE_TALENT_ELO = 120.0
 # Performans her mevkide aynı ölçekte Elo'dur, ama piyasa iyi kaleciye ve savunmacıya iyi hücumcu kadar ödemez:
@@ -348,8 +361,8 @@ VALUE_ABSENCE_RELIEF, VALUE_ABSENCE_SHARE = 0.35, 0.75
 VALUE_TAIL = ((0.95, 0.25), (0.99, 0.25))
 # Eşikler, mevki başına değer Elo'su; `--calibrate-market` bugünkü dağılımdan hesaplar
 VALUE_TAIL_ELO = {
-    "GK": (1823, 1900), "CB": (1798, 1885), "LB": (1825, 1909), "RB": (1812, 1909), "DM": (1872, 1952),
-    "CM": (1798, 1943), "AM": (1839, 1976), "LW": (1846, 1932), "RW": (1837, 2002), "ST": (1800, 1947),
+    "GK": (1821, 1899), "CB": (1797, 1888), "LB": (1832, 1908), "RB": (1811, 1912), "DM": (1871, 1953),
+    "CM": (1799, 1944), "AM": (1831, 1977), "LW": (1851, 1928), "RW": (1842, 2005), "ST": (1801, 1941),
 }
 VALUE_TAIL_AGES = (27, 31)                    # ilk yaşa kadar tam, ikincide sıfır
 VALUE_ATTACK_POSITIONS = ("ST", "LW", "RW", "AM")

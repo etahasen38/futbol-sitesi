@@ -281,3 +281,23 @@ def test_cache_is_complete():
             assert counts[code, season] >= 220, (code, season)
     assert m[m["season"] < config.CURRENT_SEASON]["status"].eq("FINISHED").all()
     assert m["event_id"].is_unique
+
+
+# --- İlk 11 ve yaş tavanı ---
+
+def test_depth_chart_eleven_is_made_of_regulars(teams, players):
+    rows = [(t.id, p, s["id"]) for t in teams.itertuples() for p, c in t.depth_chart["positions"].items() if c["slots"] for s in c["starters"]]
+    eleven = pd.DataFrame(rows, columns=["team", "position", "player"])
+    assert not eleven.duplicated(["team", "player"]).any()
+    assert (eleven.groupby("team").size() >= 11).mean() > 0.95
+    assert all(sum(c["slots"] for c in t.depth_chart["positions"].values()) == 11 for t in teams.itertuples())
+    minutes = players.set_index("id")["minutes_season"] + players.set_index("id")["minutes_uefa"]
+    most = players.assign(m=players["id"].map(minutes)).groupby("team_id")["m"].max()
+    low = eleven["player"].map(minutes) < 0.1 * eleven["team"].map(most)
+    assert low.mean() < 0.01
+
+
+def test_veterans_outside_the_top_leagues_stay_affordable(players):
+    old = players[(players["age"] >= 32) & (players["primary_position"] != "GK")]
+    assert old.loc[old["league"] == "TUR-1", "value_m"].max() < 40
+    assert players["value_m"].max() < 190

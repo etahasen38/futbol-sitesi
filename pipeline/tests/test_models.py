@@ -328,7 +328,8 @@ def value_parts(model, **changes):
     return pd.Series(model._raw_value(s, model.today).to_numpy(), index=model.pid)
 
 
-def test_top_of_a_position_grows_faster_than_exponential():
+def test_top_of_a_position_grows_faster_than_exponential(monkeypatch):
+    monkeypatch.setattr(config, "VALUE_BEND_ELO", 9999.0)
     model = make_model()
     model.snapshot(model.today)
     model._tail.loc["ST"] = [1600.0, 1700.0]
@@ -636,7 +637,83 @@ def test_player_weaker_than_the_new_team_rises_faster():
         path = moved_model(1500.0, level, True)
         base = path.state[path.state_key // pe.DAY_BASE == 209][:, 2]
         return base[-1] - base[-7]
-    assert gain(1300.0) > gain(1500.0) > gain(1700.0) > 0
+    assert gain(1300.0) > gain(1500.0) > 0 and gain(1700.0) > 0
+
+
+def test_base_far_from_the_team_moves_faster_but_only_in_matches(monkeypatch):
+    """Üst ligden gelenin Elo'su transfer günü aynen kalır, sonra kaybettikçe farkı küçük olandan hızlı iner."""
+    def path(level, gap=config.RESULT_GAP):
+        monkeypatch.setattr(config, "RESULT_GAP", gap)
+        model = moved_model(1500.0, level, False)
+        return model.state[model.state_key // pe.DAY_BASE == 209][:, 2]
+    def fall(base):
+        return base[-7] - base[-1]
+    far, slow = path(1800.0), path(1800.0, 1e9)
+    assert fall(far) > fall(path(1550.0)) > 0
+    assert fall(far) > 1.5 * fall(slow) > 0
+    assert np.abs(np.diff(far)).max() <= config.RESULT_K * (1 + config.RESULT_GAP_LIMIT / 60.0)
+
+
+def test_value_curve_flattens_above_the_bend():
+    model = make_model()
+    model.snapshot(model.today)
+    model._tail[:] = 9999.0
+    bend = config.VALUE_BEND_ELO
+    value = [value_parts(model, player_elo=bend + d, performance=0.0)[109] for d in (-200, -100, 0, 100, 200)]
+    steps = np.diff(np.log(value))
+    assert steps[:2] == pytest.approx(100 / config.VALUE_ELO_SCALE) and steps[2:] == pytest.approx(100 / config.VALUE_ELO_SCALE_TOP)
+
+
+def test_age_cap_is_soft_and_shrinks_with_age_and_league(monkeypatch):
+    assert pe.soft_ceiling(np.array([1e6, 200e6]), np.array([50e6, 50e6])) == pytest.approx([1e6, 50e6], rel=0.01)
+    assert pe.soft_ceiling(np.array([200e6]), np.array([np.inf])) == pytest.approx([200e6])
+    model = make_model(births={109: "1994-06-01", 209: "1990-06-01", 110: "2000-01-01"})
+    model.snapshot(model.today)
+    model._target_path()
+    (name, league), = config.LEAGUES.items()
+    monkeypatch.setattr(config, "LEAGUES", {name: league, "BIG": dataclasses.replace(league, market_target_eur=10 * league.market_target_eur)})
+    n, at = len(model.pid), {p: i for i, p in enumerate(model.pid)}
+    small, large = (model._age_caps(np.array([lg] * n))[-1] for lg in (name, "BIG"))
+    assert np.isinf(large[at[110]]) and large[at[109]] > large[at[209]]
+    assert small[at[109]] < large[at[109]]
+
+
+def chosen(players, slots):
+    """eleven()'i elle verilmiş oyuncularla çalıştırır: {ad: (asıl mevki, yan mevkiler, süre payı, Elo)}"""
+    names = list(players)
+    frame = pd.DataFrame({"team_id": "x", "primary": [players[n][0] for n in names], "secondary": [players[n][1] for n in names]})
+    model = pe.PlayerModel.__new__(pe.PlayerModel)
+    model.players, model._eleven = frame, None
+    model.slots = {("x", q): k for q, k in slots.items()}
+    model.usage = lambda: pd.Series([players[n][2] for n in names])
+    model.effective_elo = lambda s: pd.Series([float(players[n][3]) for n in names])
+    model.reserve_floor = lambda s: pd.Series(1500.0, index=frame.index)
+    out = model.eleven(pd.DataFrame({"seen": True}, index=frame.index))
+    return {n: q for n, q in zip(names, out) if isinstance(q, str)}
+
+
+def test_only_player_with_the_label_does_not_start_without_minutes():
+    # Fenerbahçe, Ocak 2027: 164 dakika oynayan tek DM, çok oynayan CM'lerin önüne geçmez
+    fb = {"yedek": ("DM", (), 0.06, 1700), "a": ("CM", (), 0.8, 1650), "b": ("CM", (), 0.7, 1640)}
+    assert chosen(fb, {"DM": 1, "CM": 1}).keys() == {"a", "b"}
+    # Beşiktaş: AM etiketli yedek yerine çok oynayan CM ya da kanat
+    for stand_in in ("CM", "LW", "RW"):
+        bjk = {"yedek": ("AM", (), 0.15, 1700), "a": (stand_in, (), 0.6, 1600)}
+        assert chosen(bjk, {"AM": 1}) == {"a": "AM"}
+
+
+def test_minutes_come_before_elo_and_the_label_before_neighbours():
+    assert chosen({"az": ("ST", (), 0.15, 1900), "çok": ("ST", (), 0.5, 1500)}, {"ST": 1}) == {"çok": "ST"}
+    assert chosen({"dm": ("DM", (), 0.5, 1550), "cm": ("CM", (), 0.55, 1560)}, {"DM": 1}) == {"dm": "DM"}
+    assert chosen({"yedek": ("DM", (), 0.1, 1500)}, {"DM": 1}) == {"yedek": "DM"}      # başka kimse yoksa o oynar
+    assert chosen({"st": ("ST", (), 0.9, 1800)}, {"GK": 1}) == {}                      # uymayan mevkiye kimse konmaz
+
+
+def test_slots_always_add_up_to_eleven():
+    share = pd.Series({("x", "GK"): 1.0, ("x", "CB"): 2.4, ("x", "LB"): 0.9, ("x", "RB"): 0.9, ("x", "DM"): 0.6, ("x", "CM"): 1.5,
+                       ("x", "AM"): 0.07, ("x", "LW"): 1.0, ("x", "RW"): 1.0, ("x", "ST"): 1.63})
+    out = pe.whole_eleven(share)
+    assert sum(out.values()) == 11 and out["x", "AM"] == 0 and out["x", "GK"] == 1
 
 
 def international_rows(player, kind="INT-WC", goals=2, date="2026-11-15", credit=1.0):

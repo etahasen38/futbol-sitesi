@@ -26,7 +26,8 @@ def ranked(rows: list[tuple[float, int]]) -> list[tuple[int, float]]:
 def team_charts(model: PlayerModel, s: pd.DataFrame) -> dict[str, dict]:
     """{takım: {emergency_elo, average_elo, level, positions: {mevki: {slots, starters, reserves}}}}; `s`, bugünün snapshot'ıdır."""
     p = model.players
-    starting, elo, bench = model.bench(s)
+    place, elo, bench = model.bench(s)
+    usage = model.usage()
     floor = model.reserve_floor(s)
     seen = s["seen"].to_numpy()
     out = {}
@@ -36,11 +37,11 @@ def team_charts(model: PlayerModel, s: pd.DataFrame) -> dict[str, dict]:
         positions = {}
         for position in config.POSITIONS:
             slots = model.slots.get((team, position), 0)
-            starters = [(elo[i], i) for i in g.index if starting[i] and p.at[i, "primary"] == position]
-            # Asıl oyuncusu eksik mevkiyi, orayı yan mevki olarak oynayanların en iyisi doldurur.
-            spare = sorted(((floor[i] + config.SECONDARY_BACKUP_WEIGHT * (elo[i] - floor[i]), i) for i in g.index
-                            if seen[i] and position in p.at[i, "secondary"]), reverse=True)
-            starters += spare[:max(0, max(slots, 1) - len(starters))]
+            chosen = [i for i in g.index if place[i] == position]
+            if not slots:  # kullanılmayan mevki: 11'dekiler dahil, oraya uyanların en çok oynayanı
+                fits = [(usage[i] * model.position_fit_of(i, position), -i) for i in g.index if seen[i]]
+                chosen = [-max(fits)[1]] if fits and max(fits)[0] > 0 else []
+            starters = [(floor[i] + model.position_fit_of(i, position) * (elo[i] - floor[i]), i) for i in chosen]
             used = {i for _, i in starters}
             reserves = [(e, i) for e, i in bench.get((team, position), ()) if i not in used]
 

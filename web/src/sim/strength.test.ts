@@ -146,3 +146,11 @@ it('milli takımlar sıralı ve kadrolar en çok 26 kişi', () => {
   expect(teams.map((t) => t.elo)).toEqual(teams.map((t) => t.elo).sort((x, y) => y - x))
   expect(teams.every((t) => t.squad.length <= 26)).toBe(true)
 })
+
+it('ilk 11\'de asıl mevkisi dışında oynayan çıkınca o yeri oradaki yedek alır', () => {
+  const team = chart({ DM: [['dm-yedek', 1700]], CM: [['cm-yedek', 1650]] })
+  const { strength } = changeSquad(team, [player('DM0', 'CM', 1800, 1700)], [])
+  expect(strength!.after.positions.DM.starters).toBeLessThan(strength!.before.positions.DM.starters!)
+  expect(strength!.after.positions.DM.starters).toBe(67.5) // 1700
+  expect(strength!.after.positions.CM).toEqual(strength!.before.positions.CM)
+})

@@ -102,12 +102,14 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
   const fills: Fill[] = []
   const eleven = POSITIONS.flatMap((p) => (chart.positions[p].slots ? chart.positions[p].starters : [])).filter((s) => !gone.has(s.id))
   const average = Math.max(chart.average_elo, eleven.length ? mean(eleven.map((s) => s.elo)) : 0)
-  const isStarter = (p: SimPlayer) => chart.positions[p.primary_position].starters.some((s) => s.id === p.id)
+  /** İlk 11'deki yeri; asıl mevkisinden farklı olabilir. Kullanılmayan mevkideki ad yalnızca bilgidir. */
+  const placeOf = (p: SimPlayer) => POSITIONS.find((q) => chart.positions[q].slots > 0 && chart.positions[q].starters.some((s) => s.id === p.id))
+  const isStarter = (p: SimPlayer) => placeOf(p) !== undefined
 
   // En etkili oyuncunun yerini en iyi yedek alır.
   const order = [...out].sort((a, b) => Number(isStarter(b)) - Number(isStarter(a)) || b.impact_elo - a.impact_elo || a.id.localeCompare(b.id))
   for (const p of order) {
-    const position = p.primary_position
+    const position = placeOf(p) ?? p.primary_position
     const elo = (entry?: DepthEntry) => Math.max(chart.emergency_elo, entry?.elo ?? 0)
     const usual = elo(chart.positions[position].reserves.find((r) => r.id !== p.id))
     const entry = next(position)

@@ -1,19 +1,19 @@
 {
 "schema_version":"3.4",
-"last_updated":"2027-01-02T14:08:23Z",
+"last_updated":"2027-01-02T16:28:44Z",
 "season":2026,
 "first_season":2021,
 "leagues":[
-{"id":"ENG-1","name":"Premier League","country":"England","file":"leagues/ENG-1.json","team_count":20,"player_count":625,"avg_elo":1753.9,"total_market_value_eur":13170850000},
-{"id":"GER-1","name":"Bundesliga","country":"Germany","file":"leagues/GER-1.json","team_count":18,"player_count":553,"avg_elo":1644.9,"total_market_value_eur":5435510000},
-{"id":"ESP-1","name":"La Liga","country":"Spain","file":"leagues/ESP-1.json","team_count":20,"player_count":670,"avg_elo":1641.0,"total_market_value_eur":6375330000},
-{"id":"ITA-1","name":"Serie A","country":"Italy","file":"leagues/ITA-1.json","team_count":20,"player_count":673,"avg_elo":1626.0,"total_market_value_eur":6355380000},
-{"id":"FRA-1","name":"Ligue 1","country":"France","file":"leagues/FRA-1.json","team_count":18,"player_count":563,"avg_elo":1614.8,"total_market_value_eur":4442510000},
-{"id":"NED-1","name":"Eredivisie","country":"Netherlands","file":"leagues/NED-1.json","team_count":18,"player_count":568,"avg_elo":1498.2,"total_market_value_eur":1637590000},
-{"id":"POR-1","name":"Liga Portugal","country":"Portugal","file":"leagues/POR-1.json","team_count":18,"player_count":572,"avg_elo":1496.0,"total_market_value_eur":2228330000},
-{"id":"BEL-1","name":"Belgian Pro League","country":"Belgium","file":"leagues/BEL-1.json","team_count":18,"player_count":564,"avg_elo":1447.4,"total_market_value_eur":1272190000},
-{"id":"TUR-1","name":"Süper Lig","country":"Türkiye","file":"leagues/TUR-1.json","team_count":18,"player_count":629,"avg_elo":1443.0,"total_market_value_eur":2086190000},
-{"id":"SCO-1","name":"Scottish Premiership","country":"Scotland","file":"leagues/SCO-1.json","team_count":12,"player_count":375,"avg_elo":1304.9,"total_market_value_eur":549840000}
+{"id":"ENG-1","name":"Premier League","country":"England","file":"leagues/ENG-1.json","team_count":20,"player_count":625,"avg_elo":1753.9,"total_market_value_eur":13154960000},
+{"id":"GER-1","name":"Bundesliga","country":"Germany","file":"leagues/GER-1.json","team_count":18,"player_count":553,"avg_elo":1644.9,"total_market_value_eur":5436940000},
+{"id":"ESP-1","name":"La Liga","country":"Spain","file":"leagues/ESP-1.json","team_count":20,"player_count":670,"avg_elo":1641.0,"total_market_value_eur":6374780000},
+{"id":"ITA-1","name":"Serie A","country":"Italy","file":"leagues/ITA-1.json","team_count":20,"player_count":673,"avg_elo":1626.0,"total_market_value_eur":6355980000},
+{"id":"FRA-1","name":"Ligue 1","country":"France","file":"leagues/FRA-1.json","team_count":18,"player_count":563,"avg_elo":1614.8,"total_market_value_eur":4442280000},
+{"id":"NED-1","name":"Eredivisie","country":"Netherlands","file":"leagues/NED-1.json","team_count":18,"player_count":568,"avg_elo":1498.2,"total_market_value_eur":1637060000},
+{"id":"POR-1","name":"Liga Portugal","country":"Portugal","file":"leagues/POR-1.json","team_count":18,"player_count":572,"avg_elo":1496.0,"total_market_value_eur":2231390000},
+{"id":"BEL-1","name":"Belgian Pro League","country":"Belgium","file":"leagues/BEL-1.json","team_count":18,"player_count":564,"avg_elo":1447.4,"total_market_value_eur":1271600000},
+{"id":"TUR-1","name":"Süper Lig","country":"Türkiye","file":"leagues/TUR-1.json","team_count":18,"player_count":629,"avg_elo":1443.0,"total_market_value_eur":2086610000},
+{"id":"SCO-1","name":"Scottish Premiership","country":"Scotland","file":"leagues/SCO-1.json","team_count":12,"player_count":375,"avg_elo":1304.9,"total_market_value_eur":550020000}
 ],
 "uefa_competitions":[
 {"id":"UCL","name":"UEFA Champions League","k_factor":1.25},

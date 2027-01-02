@@ -11,6 +11,7 @@ from itertools import repeat
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import linear_sum_assignment
 
 import config
 import performance
@@ -235,9 +236,9 @@ class PlayerModel:
         # Takımın sahaya sürdüğü mevki sayısı (ör. 2 stoper): kimin asıl, kimin yedek olduğunu belirler.
         usual = r[r["season"] == config.CURRENT_SEASON].dropna(subset=["position"])
         count = usual.groupby(["team_id", "position"]).size() / usual.groupby("team_id")["event_id"].nunique()
-        self.slots = {k: max(1, round(v)) for k, v in count.items()}
+        self.slots = whole_eleven(count)
         self.set_tail(config.VALUE_TAIL_ELO)
-        self._targets = self._path = self._usage = self._changes = None
+        self._targets = self._path = self._usage = self._changes = self._eleven = None
         self._day_states: dict[int, tuple[np.ndarray, ...]] = {}
 
         played = r.drop_duplicates(["team_id", "event_id"]).sort_values(["day", "event_id"])
@@ -359,7 +360,9 @@ class PlayerModel:
                         brought = max(base - level, 0.0) / kept_share
                     # Beklenen sonuç takımın değil oyuncunun seviyesine göredir: takımından zayıf görünen kazandıkça yükselir.
                     expected = 1 / (1 + 10 ** (-(edge + base - level) / 400))
-                    base += config.RESULT_K * part * (result - expected)
+                    # Takımının düzeyinden uzak olan (büyük transfer) daha hızlı öğrenilir: sonuçlar beklenene uymuyorsa maç maç yakınsar.
+                    k = config.RESULT_K * (1 + min(abs(base - level), config.RESULT_GAP_LIMIT) / config.RESULT_GAP)
+                    base += k * part * (result - expected)
                     kept_share = min(max(base - level, 0.0) / brought, 1.0) if brought else 0.0
                     # Boş geçen en çok iki maç da ortalamaya girer; rotasyon oyuncusunun payı böylece şişmez. Ama her zamanki
                     # kadar süre alanın payı düşmez: sakatlıktan dönen, kaçırdığı maçların cezasını sonradan ödemez.
@@ -458,7 +461,9 @@ class PlayerModel:
         premium = 1 + (config.VALUE_ATTACK_PREMIUM * attacker * self._talent(s)
                        * ramp(age, *config.VALUE_ATTACK_AGES, values=(0, 1, 1, 0)))
         versatility = 1 + p["secondary"].map(len).map(dict(enumerate(config.VERSATILITY_PREMIUM)))
-        return (config.VALUE_BASE_EUR * np.exp((value_elo - config.VALUE_BASE_ELO) / config.VALUE_ELO_SCALE)
+        steep = (value_elo.clip(upper=config.VALUE_BEND_ELO) - config.VALUE_BEND_ELO) / config.VALUE_ELO_SCALE
+        gentle = (value_elo - config.VALUE_BEND_ELO).clip(lower=0) / config.VALUE_ELO_SCALE_TOP
+        return (config.VALUE_BEND_EUR * np.exp(steep + gentle)
                 * self._tail_factor(value_elo, s, age, day) * premium
                 * p["primary"].map(config.VALUE_POSITION)
                 * (low + (1 - low) * (s["share"] / config.VALUE_FULL_SHARE).clip(upper=1)) * versatility * s["uefa_factor"])
@@ -509,23 +514,20 @@ class PlayerModel:
     def replacement_elo(self, s: pd.DataFrame) -> pd.Series:
         """Oyuncu olmasa yerine geçecek en iyi yedeğin (effective) Elo'su.
 
-        Takım o mevkide n kişi oynatıyorsa en çok süre alan n oyuncu asıldır; yedek, takımın hiçbir
-        mevkisinde asıl olmayanlardan seçilir (başka mevkinin aslı oraya kayarsa kendi yeri boş kalır).
+        Asıl 11'i `eleven()` seçer; yedek, 11'de olmayanlardan, oyuncunun 11'deki (yoksa asıl) mevkisi için bulunur.
         Yan mevkisi uyan yedeğin tabanın (takımın sıradan yedeğinin seviyesi) üstündeki farkı 0.85 ile
         sayılır. Uygun yedek yoksa yerine tabandan NO_BACKUP_PENALTY kadar zayıf biri oynar.
         """
-        bench = self.bench(s)[2]
+        bench, place = self.bench(s)[2], self.eleven(s)
         out = self.reserve_floor(s) - config.NO_BACKUP_PENALTY
-        for i, key in zip(out.index, zip(self.players["team_id"], self.players["primary"])):
+        for i, key in zip(out.index, zip(self.players["team_id"], place.fillna(self.players["primary"]))):
             out[i] = max([out[i], *(elo for elo, j in bench.get(key, ()) if j != i)])
         return out
 
     def bench(self, s: pd.DataFrame) -> tuple[pd.Series, pd.Series, dict[tuple[str, str], list[tuple[float, int]]]]:
-        """(asıl mı, effective Elo, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
-        p, floor, elo = self.players, self.reserve_floor(s), self.effective_elo(s)
-        order = pd.Series(self.usage(), index=p.index).groupby([p["team_id"], p["primary"]]).rank(method="first", ascending=False)
-        slots = np.array([self.slots.get(k, 1) for k in zip(p["team_id"], p["primary"])])
-        reserve = (order > slots) & s["seen"]
+        """(11'deki mevkisi ya da NaN, effective Elo, {(takım, mevki): [(o mevkideki Elo, satır)]}). Hiç oynamamış oyuncu yedek sayılmaz."""
+        p, floor, elo, place = self.players, self.reserve_floor(s), self.effective_elo(s), self.eleven(s)
+        reserve = place.isna() & s["seen"]
 
         bench: dict[tuple[str, str], list[tuple[float, int]]] = {}
         for i in p.index[reserve]:
@@ -534,7 +536,39 @@ class PlayerModel:
             for position in p.at[i, "secondary"]:
                 part = floor[i] + config.SECONDARY_BACKUP_WEIGHT * (elo[i] - floor[i])
                 bench.setdefault((team, position), []).append((part, i))
-        return (order <= slots) & s["seen"], elo, bench
+        return place, elo, bench
+
+    def position_fit_of(self, i: int, position: str) -> float:
+        """Oyuncunun o mevkiye uygunluğu: asıl mevki 1, yan mevki, komşu mevki (ELEVEN_NEIGHBOURS) ya da 0."""
+        p = self.players
+        if p.at[i, "primary"] == position:
+            return 1.0
+        if position in p.at[i, "secondary"]:
+            return config.SECONDARY_BACKUP_WEIGHT
+        return config.NEIGHBOUR_WEIGHT if p.at[i, "primary"] in config.ELEVEN_NEIGHBOURS.get(position, ()) else 0.0
+
+    def eleven(self, s: pd.DataFrame) -> pd.Series:
+        """Oyuncunun takımının asıl 11'indeki mevkisi, 11'de değilse NaN.
+
+        11 slot birlikte doldurulur: toplam (süre payı × mevkiye uygunluk) en büyük olan dağılım seçilir. Bu sezon takımının
+        dakikalarının ELEVEN_MIN_SHARE'inden fazlasında oynayan, daha az oynayanın önüne geçer; Elo yalnızca süreler yakınsa
+        belirleyicidir. Böylece etiketi tutan tek kişi olduğu için az oynayan yedek 11'e girmez."""
+        if self._eleven is None:
+            p, usage, elo, floor = self.players, self.usage(), self.effective_elo(s).to_numpy(), self.reserve_floor(s).to_numpy()
+            seen = s["seen"].to_numpy()
+            out = pd.Series(np.nan, index=p.index, dtype=object)
+            for team, g in p.groupby("team_id"):
+                slots = [q for q in config.POSITIONS for _ in range(self.slots.get((team, q), 0))]
+                rows = [i for i in g.index if seen[i]]
+                fit = np.array([[self.position_fit_of(i, q) for i in rows] for q in slots]).reshape(len(slots), len(rows))
+                worth = np.array([usage[i] + config.ELEVEN_ELO_WEIGHT * max(elo[i] - floor[i], 0) for i in rows])
+                regular = np.array([usage[i] > config.ELEVEN_MIN_SHARE for i in rows])
+                gain = np.where(fit > 0, 0.01 + fit * (worth + regular), 0.0)
+                for a, b in zip(*linear_sum_assignment(gain, maximize=True)):
+                    if gain[a, b] > 0:
+                        out[rows[b]] = slots[a]
+            self._eleven = out
+        return self._eleven
 
     @staticmethod
     def team_level(team_elo):
@@ -613,12 +647,24 @@ class PlayerModel:
                 "raw_value", "age_factor", "seen", "league", "old_league", "old_share"))
         return self._targets
 
+    def _age_caps(self, league: np.ndarray) -> np.ndarray:
+        """Gün × oyuncu: 31 yaş ve üstünde değerin yumuşak tavanı, oyuncunun o günkü ligine göre."""
+        days = np.arange(self.value_day0, self.today + 1)[:, None]
+        keeper = (self.players["primary"] == "GK").to_numpy()
+        age = (days - np.asarray(self.birth_day)[None, :]) / 365.25 - config.VALUE_CAP_KEEPER_YEARS * keeper
+        caps = np.exp(np.interp(age, [a for a, _ in config.VALUE_AGE_CAPS], [np.log(c * 1e6) for _, c in config.VALUE_AGE_CAPS]))
+        top = max(lg.market_target_eur for lg in config.LEAGUES.values())
+        size = {c: (lg.market_target_eur / top) ** config.VALUE_CAP_LEAGUE_POWER for c, lg in config.LEAGUES.items()}
+        # İlk yaşın altında ve yaşı bilinmeyende tavan yoktur.
+        return np.where(np.nan_to_num(age, nan=0) < config.VALUE_AGE_CAPS[0][0], np.inf, caps * np.select([league == c for c in size], list(size.values())))
+
     def _walk(self, factors: dict[str, float]) -> tuple[np.ndarray, np.ndarray]:
         """Hedefi maç maç izleyen değer ve ilk değerleme dönemini bitirmiş oyuncular; ikisi de gün × oyuncu."""
         raw, ages, seen, league, old_league, old = self._target_path()
         scale = lambda codes: np.log(np.select([codes == c for c in factors], list(factors.values())))
         # Yaş çarpanı sıkıştırmadan sonra uygulanır; yoksa yıldızlarda yaşın etkisi de sıkışırdı.
         value = squeeze(raw * np.exp((1 - old) * scale(league) + old * scale(old_league))) * ages
+        value = soft_ceiling(value, self._age_caps(league))
         target = np.log(np.maximum(value, config.VALUE_MIN_EUR))
         r = self.rows[(self.rows["day"] > self.value_day0) & self.rows["player_id"].isin(self.pid)]
         columns = ["day", "player_id", "goals", "assists", "punished"]
@@ -741,6 +787,17 @@ class PlayerModel:
         return self._changes
 
 
+def whole_eleven(count: pd.Series) -> dict[tuple[str, str], int]:
+    """Mevki başına maçtaki ortalama oyuncu sayısını, takım başına toplamı 11 olan tam sayılara yuvarlar (en büyük kalan)."""
+    out = {}
+    for team, c in count.groupby(level=0):
+        whole = np.floor(c)
+        order = (c - whole).sort_values(ascending=False, kind="stable").index[:max(0, 11 - int(whole.sum()))]
+        whole[order] += 1
+        out |= whole.astype(int).to_dict()
+    return out
+
+
 def match_step(value: np.ndarray, target: np.ndarray, m: pd.DataFrame) -> np.ndarray:
     """Bir maçın log değere etkisi: hedefe doğru küçük bir adım ile gol ve asistin takım sonucundan bağımsız payı.
 
@@ -756,6 +813,12 @@ def match_step(value: np.ndarray, target: np.ndarray, m: pd.DataFrame) -> np.nda
     down = np.minimum(np.where(cup, uefa_down, league_down), max_down / euro)
     up = np.minimum(np.where(cup, uefa_up, league_up), max_up / euro)
     return np.clip(step, np.log1p(-down), np.log1p(up))
+
+
+def soft_ceiling(value: np.ndarray, cap: np.ndarray) -> np.ndarray:
+    """Tavanın çok altındaki değer değişmez, üstündeki tavana yaklaşır ama onu geçmez."""
+    n = config.VALUE_CAP_SHARPNESS
+    return value / (1 + (value / cap) ** n) ** (1 / n)
 
 
 def squeeze(value: np.ndarray) -> np.ndarray:
