@@ -1,35 +1,19 @@
 import { useMemo } from 'react'
 import { MatchPreview } from '../components/MatchPreview'
-import { button, field, Notice } from '../components/ui'
+import { TeamSelect, useTeamGroups } from '../components/TeamSelect'
+import { button, Notice } from '../components/ui'
 import { useLeagues, useTournaments, type Index } from '../data'
-import { collator } from '../format'
 import { msg } from '../i18n'
-import { DEFAULT_LEAGUE, LEAGUES, leagueName } from '../leagues'
+import { DEFAULT_LEAGUE } from '../leagues'
 import { customMatch, predict } from '../matchPredictor'
 import { link, readScenario, replace } from '../router'
 import { goalAverages } from '../sim/engine'
-import type { IndexEntry } from '../types'
 
 const SIDES = ['home', 'away'] as const
 
-function TeamSelect({ label, value, groups, onChange }: { label: string; value: string; groups: { code: string; teams: IndexEntry[] }[]; onChange: (id: string) => void }) {
-  return (
-    <label className="min-w-0 flex-1 text-xs text-soft">
-      {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`${field} mt-1 w-full font-semibold`}>
-        {groups.map((g) => (
-          <optgroup key={g.code} label={leagueName(g.code)}>{g.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
-        ))}
-      </select>
-    </label>
-  )
-}
-
 /** On ligden istenen iki takımı karşılaştırır; takımlar ve çıkarılan oyuncular adreste durur. */
 export function MatchSimulatorPage({ query, index }: { query: URLSearchParams; index: Index }) {
-  const groups = useMemo(() => Object.keys(LEAGUES).map((code) => ({
-    code, teams: index.entries.filter((e) => e.type === 'team' && e.league === code).sort((a, b) => collator.compare(a.name, b.name)),
-  })), [index])
+  const groups = useTeamGroups(index)
   // Adreste takım yoksa varsayılan ligin en güçlü iki takımı
   const ids = useMemo(() => {
     const known = (key: string) => {
@@ -63,9 +47,12 @@ export function MatchSimulatorPage({ query, index }: { query: URLSearchParams; i
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{msg.nav.matchSimulator}</h1>
-        <p className="mt-1 text-sm text-soft">{msg.match.simulatorIntro}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{msg.nav.matchSimulator}</h1>
+          <p className="mt-1 text-sm text-soft">{msg.match.simulatorIntro}</p>
+        </div>
+        <a href={link.builder()} className={button}>{msg.builder.open}</a>
       </div>
       <div className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 sm:flex-row sm:items-end sm:p-5">
         <TeamSelect label={msg.match.homeTeam} value={ids.home} groups={groups} onChange={(id) => replace(link.matchSimulator(id, ids.away))} />

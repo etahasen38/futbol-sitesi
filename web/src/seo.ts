@@ -66,6 +66,7 @@ export function routeMeta({ page, id }: Route): PageMeta {
     case 'compare': return meta(msg.compare.title, link.compare())
     case 'simulator': return meta(`${leagueName(id)}, ${msg.league.whatIf}`, link.simulator(id))
     case 'match-simulator': return { ...meta(msg.nav.matchSimulator, link.matchSimulator()), description: msg.match.simulatorIntro }
+    case 'builder': return { ...meta(msg.builder.title, link.builder()), description: msg.builder.intro }
     default: return { ...meta(msg.site.notFound, '/'), missing: true }
   }
 }

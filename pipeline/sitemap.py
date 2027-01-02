@@ -39,7 +39,7 @@ def page_dates(files: dict) -> dict[str, str | None]:
     fixtures = [f for x in (*leagues, *cups) for f in x["fixtures"]] + qualifiers
     last = _played(fixtures)
     pages: dict[str, str | None] = dict.fromkeys(
-        ["/", "/players", "/teams", "/national-teams", "/compare", "/match-simulator", *(f"/uefa/{c['id']}" for c in cups)])
+        ["/", "/players", "/teams", "/national-teams", "/compare", "/match-simulator", "/builder", *(f"/uefa/{c['id']}" for c in cups)])
     for lg in leagues:
         pages |= dict.fromkeys(f"/{page}/{lg['id']}" for page in ("league", "simulator", "players", "teams"))
     pages |= {f"/team/{t['id']}": last.get(t["id"]) for x in (*leagues, *cups) for t in x["teams"]}

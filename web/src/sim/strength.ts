@@ -7,7 +7,7 @@ import {
 const STARTER_WEIGHT = 0.8
 const SCORE_ELO = 1560
 const SCORE_STEP = 8
-const SECONDARY_WEIGHT = 0.85
+export const SECONDARY_WEIGHT = 0.85
 const RESERVE_SHARE = 0.2
 const TEAM_PART = 0.5
 const IMPACT_MIN = -15
@@ -45,7 +45,7 @@ export interface Fill {
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
-const score = (elo: number): Score => Math.round(Math.min(100, Math.max(0, 50 + (elo - SCORE_ELO) / SCORE_STEP)) * 10) / 10
+export const score = (elo: number): Score => Math.round(Math.min(100, Math.max(0, 50 + (elo - SCORE_ELO) / SCORE_STEP)) * 10) / 10
 const softLimit = (x: number) => (x >= 0 ? IMPACT_MAX * Math.tanh(x / IMPACT_MAX) : IMPACT_MIN * Math.tanh(x / IMPACT_MIN))
 
 /** 10 mevkinin ve 4 hattın skoru; pipeline/strength.py ile aynı hesap. */

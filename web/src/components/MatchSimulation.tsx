@@ -76,10 +76,10 @@ function Duel({ duel, match }: { duel: Matchup; match: Match }) {
         <span>{labels[0]}</span><span className="text-right">{labels[1]}</span>
       </p>
       <p className="flex items-center gap-2 text-lg tabular-nums">
-        <span className={`w-7 ${strong('home')}`}><span className="sr-only">{match.home.name} {labels[0]}: </span>{text(duel.home)}</span>
+        <span className={`w-9 ${strong('home')}`}><span className="sr-only">{match.home.name} {labels[0]}: </span>{text(duel.home)}</span>
         <span aria-hidden="true" className="flex h-2 flex-1 justify-end rounded-full bg-ink/10"><span className={`rounded-full bg-first ${duel.winner === 'away' ? 'opacity-50' : ''}`} style={{ width: `${duel.home ?? 0}%` }} /></span>
         <span aria-hidden="true" className="flex h-2 flex-1 rounded-full bg-ink/10"><span className={`rounded-full bg-second ${duel.winner === 'home' ? 'opacity-50' : ''}`} style={{ width: `${duel.away ?? 0}%` }} /></span>
-        <span className={`w-7 text-right ${strong('away')}`}><span className="sr-only">{match.away.name} {labels[1]}: </span>{text(duel.away)}</span>
+        <span className={`w-9 text-right ${strong('away')}`}><span className="sr-only">{match.away.name} {labels[1]}: </span>{text(duel.away)}</span>
       </p>
       <p className="text-center text-xs">{duel.winner ? msg.match.matchupEdge(match[duel.winner].name, duel.clear) : <span className="text-soft">{msg.match.matchupEven}</span>}</p>
     </li>

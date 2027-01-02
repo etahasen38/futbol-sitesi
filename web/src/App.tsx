@@ -5,6 +5,7 @@ import { field, Notice, tapLink } from './components/ui'
 import { useMeta, type Index } from './data'
 import { LANGUAGES, msg, useLang, type Lang } from './i18n'
 import { DEFAULT_LEAGUE } from './leagues'
+import { BuilderPage } from './pages/BuilderPage'
 import { ComparePage } from './pages/ComparePage'
 import { ExplorePage } from './pages/ExplorePage'
 import { LeaguePage } from './pages/LeaguePage'
@@ -37,6 +38,7 @@ function Content({ route, index, simulator }: { route: Route; index: Index; simu
     case 'compare': return <ComparePage query={query} index={index} />
     case 'simulator': return <SimulatorPage code={id} query={query} index={index} />
     case 'match-simulator': return <MatchSimulatorPage query={query} index={index} />
+    case 'builder': return <BuilderPage query={query} index={index} />
     case 'missing': return <Notice>{msg.site.notFoundText} <a href={link.league(DEFAULT_LEAGUE)} className={`text-accent ${tapLink}`}>{msg.site.home}</a></Notice>
   }
 }
@@ -91,7 +93,7 @@ const ICONS = {
 /** Telefonda üst menünün yerini alan, başparmakla erişilen alt sekme çubuğu */
 function TabBar({ page, league, cup }: { page: Page; league: string; cup: string }) {
   const tabs: [keyof typeof ICONS, string, string, Page[]][] = [
-    ['leagues', msg.nav.leagues, league, ['league', 'team', 'simulator', 'match-simulator']],
+    ['leagues', msg.nav.leagues, league, ['league', 'team', 'simulator', 'match-simulator', 'builder']],
     ['uefa', msg.nav.uefa, cup, ['uefa']],
     ['national', msg.nav.nationalShort, link.nationalTeams(), ['national-teams', 'national-team']],
     ['compare', msg.nav.compare, link.compare(), ['compare']],
@@ -158,6 +160,7 @@ export default function App() {
     [msg.nav.compare, link.compare(), ['compare']],
     [msg.nav.simulator, simulator, ['simulator']],
     [msg.nav.matchSimulator, link.matchSimulator(), ['match-simulator']],
+    [msg.nav.builder, link.builder(), ['builder']],
   ]
 
   return (

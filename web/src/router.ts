@@ -8,7 +8,7 @@ import { CUP_IDS, type CupId } from './types'
  * Her sayfanın kendi adresi vardır (/player/espn-1). Doğrudan açılan adreste barındırma index.html'i verir
  * (public/_redirects). Sayfalar arası geçiş History API ile yapılır, sayfa yeniden yüklenmez.
  */
-const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator', 'match-simulator'] as const
+const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator', 'match-simulator', 'builder'] as const
 /** Lig sayfasının görünümleri; ilki adreste yazılmaz */
 export const LEAGUE_VIEWS = ['table', 'week', 'players', 'season'] as const
 export type LeagueView = (typeof LEAGUE_VIEWS)[number]
@@ -85,6 +85,11 @@ export const link = {
   matchSimulator: (home?: string, away?: string, mods?: Modifications) => {
     const q = [home && `home=${home}`, away && `away=${away}`, scenario(mods)].filter(Boolean).join('&')
     return `/match-simulator${q && `?${q}`}`
+  },
+  /** Kurulan kadro ve simülasyon ayarları; boş değerler adrese yazılmaz. */
+  builder: (state: Record<string, string> = {}) => {
+    const q = Object.entries(state).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v).replaceAll('%2C', ',')}`).join('&')
+    return `/builder${q && `?${q}`}`
   },
   compare: (a?: string, b?: string) => {
     const q = [a && `a=${a}`, b && `b=${b}`].filter(Boolean).join('&')

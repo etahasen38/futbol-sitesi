@@ -51,7 +51,7 @@ export function predict(match: Match, changes: SquadChanges = {}): Forecast | nu
   return goals && forecast(goals.home, goals.away)
 }
 
-function matchGoals({ ratings, fixture, averages }: Match, changes: SquadChanges): Forecast['goals'] | null {
+export function matchGoals({ ratings, fixture, averages }: Match, changes: SquadChanges): Forecast['goals'] | null {
   const { home_elo, away_elo } = fixture
   const teams = ratings ?? (home_elo && away_elo ? { home: byElo(home_elo), away: byElo(away_elo) } : null)
   if (!teams) return null
@@ -69,9 +69,11 @@ export function simulate(match: Match, squads: { home: Scorer[] | null; away: Sc
   return goals && simulateMatch({ goals, home: weights(squads.home), away: weights(squads.away), seed: match.fixture.id })
 }
 
+type CustomTeam = Pick<Team, 'id' | 'name' | 'elo' | keyof Rated>
+
 /** Takvimde olmayan maç: aynı ligde lig maçının, farklı liglerde UEFA maçının hesabı uygulanır. */
-export function customMatch(home: Team, away: Team, competition: string, averages: GoalAverages, sameLeague: boolean, date: string): Match {
-  const rated = (t: Team) => (sameLeague ? t : byElo(t.elo))
+export function customMatch(home: CustomTeam, away: CustomTeam, competition: string, averages: GoalAverages, sameLeague: boolean, date: string): Match {
+  const rated = (t: CustomTeam) => (sameLeague ? t : byElo(t.elo))
   return {
     fixture: { id: `${home.id}-${away.id}`, date, home_team_id: home.id, away_team_id: away.id, status: 'SCHEDULED',
       home_goals: null, away_goals: null, home_elo: null, away_elo: null, elo_change: null },

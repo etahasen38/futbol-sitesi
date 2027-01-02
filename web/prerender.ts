@@ -20,7 +20,7 @@ export function pages(read: <T>(name: string) => T): PageMeta[] {
   const codes = Object.keys(LEAGUES)
   const fixed = [
     ...codes.flatMap((c) => [link.league(c), link.simulator(c), link.list('players', c), link.list('teams', c)]),
-    ...CUP_IDS.map((c) => link.uefa(c)), link.list('players'), link.list('teams'), link.nationalTeams(), link.compare(), link.matchSimulator(),
+    ...CUP_IDS.map((c) => link.uefa(c)), link.list('players'), link.list('teams'), link.nationalTeams(), link.compare(), link.matchSimulator(), link.builder(),
   ]
   const matches = [...codes.map((c) => toLeague(read<LeagueFile>(`leagues/${c}`))), cups].flatMap(allMatches)
   return [

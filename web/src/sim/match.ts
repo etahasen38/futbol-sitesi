@@ -120,15 +120,21 @@ export function playerWeights(players: Scorer[], out: ReadonlySet<string> = new 
       }
     }
   }
-  return players.filter((p) => !out.has(p.id)).map(({ id, primary_position: position, season_stats: s }) => {
-    const games = s.minutes / 90
-    return {
-      id,
-      goals: (share.get(id)! * (s.goals + GOAL_PRIOR * GOAL_RATE[position])) / (games + GOAL_PRIOR),
-      assists: (share.get(id)! * (s.assists + ASSIST_PRIOR * ASSIST_RATE[position])) / (games + ASSIST_PRIOR),
-    }
-  })
+  return players.filter((p) => !out.has(p.id)).map((p) => weigh(p, share.get(p.id)!))
 }
+
+/** `share`: oyuncunun maçın ne kadarında sahada olacağı */
+function weigh({ id, primary_position: position, season_stats: s }: Scorer, share: number): PlayerWeight {
+  const games = s.minutes / 90
+  return {
+    id,
+    goals: (share * (s.goals + GOAL_PRIOR * GOAL_RATE[position])) / (games + GOAL_PRIOR),
+    assists: (share * (s.assists + ASSIST_PRIOR * ASSIST_RATE[position])) / (games + ASSIST_PRIOR),
+  }
+}
+
+/** İlk 11'i belli takım (Kadro Kur): herkes maçın tamamında oynar. */
+export const lineupWeights = (players: Scorer[]): PlayerWeight[] => players.map((p) => weigh(p, 1))
 
 export interface PlayerChance {
   id: string
