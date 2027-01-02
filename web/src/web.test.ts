@@ -8,7 +8,7 @@ import { setMessages } from './i18n'
 import { LEAGUES } from './leagues'
 import { LEAGUE_OUTCOMES } from './outcomes'
 import { roundMatches } from './matchPredictor'
-import { fromHash, LEAGUE_VIEWS, link, parsePath, readLeagueView, readScenario } from './router'
+import { fromHash, LEAGUE_VIEWS, link, parsePath, readLeagueView, readReplay, readScenario } from './router'
 import { knownScenario, mostAffected, scenarioTitle } from './scenario'
 import { search } from './search'
 import { playerRanks, recentForm } from './stats'
@@ -50,6 +50,11 @@ describe('adresler', () => {
     const mods = { removedPlayerIds: [p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'galatasaray' }] }
     expect(readScenario(parsePath(link.simulator('TUR-1', mods)).query)).toEqual(mods)
     expect(readScenario(parsePath(link.uefa('UEL', 'whatif', mods)).query)).toEqual(mods)
+    const filled = { ...mods, fill: 'average' as const }
+    const { query } = parsePath(link.simulator('TUR-1', filled, undefined, 'season'))
+    expect([readScenario(query), readReplay(query)]).toEqual([filled, 'season'])
+    expect(knownScenario(filled, index)).toEqual({ mods: filled, dropped: 0 })
+    expect(readReplay(parsePath(link.simulator('TUR-1', mods)).query)).toBeNull()
     expect(knownScenario({ removedPlayerIds: ['yok', p!.id], transferredPlayers: [{ playerId: q!.id, toTeamId: 'yok' }] }, index))
       .toEqual({ mods: { removedPlayerIds: [p!.id], transferredPlayers: [] }, dropped: 2 })
   })

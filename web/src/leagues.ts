@@ -4,23 +4,28 @@ import type { Line, Position } from './types'
 export interface LeagueRules {
   name: string
   relegationSlots: number
+  /**
+   * 2026/27 sonunda yalnızca lig sırasıyla Avrupa kupalarına (elemeler dahil) giden ilk kaç takım. Kupa galibinin hakkı,
+   * UEFA'nın ek performans kontenjanı ve play-off'la dağıtılan yer (Hollanda 4-7) sayılmaz. Her sezon güncellenir.
+   */
+  europeanPlaces: number
   tiebreak: 'goal_difference' | 'head_to_head' | 'wins'
   /** Lig bu haftadan sonra üst ve alt yarı olarak ayrılır (İskoçya) */
   splitAfter?: number
 }
 
-// pipeline/config.py içindeki LEAGUES ile aynı kurallar. Yeni lig eklerken ikisini de güncelle.
+// pipeline/config.py içindeki LEAGUES ile aynı kurallar. Yeni lig eklerken ikisini de güncelle. europeanPlaces yalnızca burada kullanılır.
 export const LEAGUES: Record<string, LeagueRules> = {
-  'TUR-1': { name: 'Süper Lig', relegationSlots: 3, tiebreak: 'head_to_head' },
-  'ENG-1': { name: 'Premier League', relegationSlots: 3, tiebreak: 'goal_difference' },
-  'ESP-1': { name: 'La Liga', relegationSlots: 3, tiebreak: 'head_to_head' },
-  'GER-1': { name: 'Bundesliga', relegationSlots: 2, tiebreak: 'goal_difference' },
-  'ITA-1': { name: 'Serie A', relegationSlots: 3, tiebreak: 'head_to_head' },
-  'FRA-1': { name: 'Ligue 1', relegationSlots: 2, tiebreak: 'goal_difference' },
-  'NED-1': { name: 'Eredivisie', relegationSlots: 2, tiebreak: 'goal_difference' },
-  'POR-1': { name: 'Liga Portugal', relegationSlots: 2, tiebreak: 'head_to_head' },
-  'BEL-1': { name: 'Belgian Pro League', relegationSlots: 2, tiebreak: 'wins' },
-  'SCO-1': { name: 'Scottish Premiership', relegationSlots: 1, tiebreak: 'goal_difference', splitAfter: 33 },
+  'TUR-1': { name: 'Süper Lig', relegationSlots: 3, europeanPlaces: 4, tiebreak: 'head_to_head' },
+  'ENG-1': { name: 'Premier League', relegationSlots: 3, europeanPlaces: 5, tiebreak: 'goal_difference' },
+  'ESP-1': { name: 'La Liga', relegationSlots: 3, europeanPlaces: 6, tiebreak: 'head_to_head' },
+  'GER-1': { name: 'Bundesliga', relegationSlots: 2, europeanPlaces: 6, tiebreak: 'goal_difference' },
+  'ITA-1': { name: 'Serie A', relegationSlots: 3, europeanPlaces: 6, tiebreak: 'head_to_head' },
+  'FRA-1': { name: 'Ligue 1', relegationSlots: 2, europeanPlaces: 6, tiebreak: 'goal_difference' },
+  'NED-1': { name: 'Eredivisie', relegationSlots: 2, europeanPlaces: 3, tiebreak: 'goal_difference' },
+  'POR-1': { name: 'Liga Portugal', relegationSlots: 2, europeanPlaces: 5, tiebreak: 'head_to_head' },
+  'BEL-1': { name: 'Belgian Pro League', relegationSlots: 2, europeanPlaces: 4, tiebreak: 'wins' },
+  'SCO-1': { name: 'Scottish Premiership', relegationSlots: 1, europeanPlaces: 3, tiebreak: 'goal_difference', splitAfter: 33 },
 }
 export const DEFAULT_LEAGUE = 'TUR-1'
 

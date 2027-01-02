@@ -17,11 +17,13 @@ const MAX_GOALS = 15
 export interface Modifications {
   removedPlayerIds: string[]
   transferredPlayers: { playerId: string; toTeamId: string }[]
+  /** 'average': ayrılan her oyuncunun yerine ortalama bir oyuncu eklenir. Yoksa takım kalan kadrosuyla oynar. */
+  fill?: 'average'
 }
 
 /** Mevki derinliği bilinen takım. Yoksa oyuncuların etkileri düz toplanır. */
 export type Squad = { id: string; depth_chart?: DepthChart }
-export type SimTeam = Pick<Team, 'id' | 'elo' | 'attack_rating' | 'defense_rating' | 'points' | keyof Outcome> & Squad
+export type SimTeam = Pick<Team, 'id' | 'elo' | 'attack_rating' | 'defense_rating' | 'points' | 'position' | keyof Outcome> & Squad
 
 export interface SimInput {
   /** Yalnızca simüle edilen ligin takımları */
@@ -40,6 +42,15 @@ export interface Outcome {
   title_prob: number
   top4_prob: number
   relegation_prob: number
+}
+
+/** Simülasyonun ligde verdiği bütün sayılar; ilk dördü puan durumu dosyasında da vardır */
+export interface SeasonOutcome extends Outcome {
+  /** Ligden Avrupa kupalarına giden sıralarda bitirme ihtimali (`europeanPlaces`) */
+  europe_prob: number
+  /** Ortalama sıra */
+  position: number
+  goal_difference: number
 }
 
 export interface TeamResult {
@@ -120,7 +131,7 @@ export function squadChanges(players: SimPlayer[], mods: Modifications, squads: 
     at(toTeamId).incoming.push(p)
   }
   const charts = new Map(squads.map((s) => [s.id, s.depth_chart]))
-  return new Map([...moves].map(([team, { out, incoming }]) => [team, changeSquad(charts.get(team), out, incoming)]))
+  return new Map([...moves].map(([team, { out, incoming }]) => [team, changeSquad(charts.get(team), out, incoming, mods.fill === 'average')]))
 }
 
 /** Küçük ve hızlı, tohumlu rastgele sayı üreteci (mulberry32). */
@@ -162,7 +173,8 @@ export function simulateSeason(
   rules: LeagueRules,
   iterations: number,
   seed: number,
-): Map<string, Outcome> {
+  averages = goalAverages(allFixtures),
+): Map<string, SeasonOutcome> {
   const n = teams.length
   const index = new Map(teams.map((t, i) => [t.id, i]))
   const headToHead = rules.tiebreak === 'head_to_head'
@@ -184,7 +196,6 @@ export function simulateSeason(
   const pairPts = new Int32Array(n * n)
   const pairGd = new Int32Array(n * n)
 
-  const averages = goalAverages(fixtures)
   const cdfs = (h: number, a: number) => {
     const goals = expectedGoals(teams[h]!, teams[a]!, averages, changes.get(teams[h]!.id), changes.get(teams[a]!.id))
     return { h, a, homeCdf: poissonCdf(goals.lambda_home), awayCdf: poissonCdf(goals.lambda_away) }
@@ -248,6 +259,9 @@ export function simulateSeason(
     lot[y]! - lot[x]!
 
   const sumPoints = new Float64Array(n)
+  const sumGd = new Float64Array(n)
+  const sumRank = new Float64Array(n)
+  const europe = new Int32Array(n)
   const titles = new Int32Array(n)
   const top4 = new Int32Array(n)
   const relegated = new Int32Array(n)
@@ -316,6 +330,9 @@ export function simulateSeason(
     for (let rank = 0; rank < n; rank++) {
       const t = order[rank]!
       sumPoints[t]! += points[t]!
+      sumGd[t]! += gd[t]!
+      sumRank[t]! += rank + 1
+      if (rank < rules.europeanPlaces) europe[t]!++
       if (rank === 0) titles[t]!++
       if (rank < 4) top4[t]!++
       if (rank >= n - rules.relegationSlots) relegated[t]!++
@@ -327,6 +344,9 @@ export function simulateSeason(
     title_prob: titles[i]! / iterations,
     top4_prob: top4[i]! / iterations,
     relegation_prob: relegated[i]! / iterations,
+    europe_prob: europe[i]! / iterations,
+    position: sumRank[i]! / iterations,
+    goal_difference: sumGd[i]! / iterations,
   }]))
 }
 
@@ -386,4 +406,94 @@ export function runWhatIf(input: SimInput): SimResult {
       }
     }),
   }
+}
+
+/** Sezonu ilk haftadan oynatan simülasyonun girdisi */
+export interface ReplayInput extends SimInput {
+  replay: true
+  /** Gerçek takımın yerine aynı kimlikle oynayacak takımlar. `teams` gerçek takımlar kalır, karşılaştırma onlarla yapılır. */
+  teamOverrides?: SimTeam[]
+}
+
+/** Ortalama puana göre dizilmiş tablodaki yer ve ortalama puan */
+export interface ReplayPlace {
+  rank: number
+  points: number
+}
+
+export interface ReplayRow {
+  teamId: string
+  /** Bugüne kadar oynanmış maçlar; `pointsDelta` ve `rankDelta` simülasyon eksi gerçek, artı daha iyi */
+  toDate: ReplayPlace & {
+    played: number
+    actualRank: number
+    actualPoints: number
+    pointsDelta: number
+    rankDelta: number
+    /** Kadro değişikliği olmadan */
+    before: ReplayPlace
+  }
+  /** Bütün sezon */
+  season: { rank: number; outcome: SeasonOutcome; before: SeasonOutcome }
+}
+
+/**
+ * Oynanmış sonuçları siler, sezonu takımların bugünkü gücüyle ilk haftadan oynatır.
+ *
+ * Gol ortalaması gerçek maçlardan gelir, silinen puanlar geçerli kalır. Değişiklikli ve değişikliksiz sezon aynı
+ * rastgele sayıları kullanır. Bölünen ligde (İskoçya) yarılar her simülasyonda yeniden belirlenir; bugüne kadarki
+ * tablo ise gerçekten oynanmış eşleşmelerdir ve bölünmesiz sıralanır.
+ */
+export function runReplay(input: ReplayInput): ReplayRow[] {
+  const { league, modifications, teams, fixtures, teamOverrides = [], iterations = DEFAULT_ITERATIONS, seed = 2026 } = input
+  const rules = LEAGUES[league]
+  if (!rules) throw new Error(`Bilinmeyen lig: ${league}`)
+
+  const averages = goalAverages(fixtures)
+  const played = new Map(teams.map((t) => [t.id, 0]))
+  const earned = new Map(teams.map((t) => [t.id, 0]))
+  const done = fixtures.filter((f) => f.status === 'FINISHED')
+  for (const f of done) {
+    const gap = f.home_goals! - f.away_goals!
+    for (const [id, diff] of [[f.home_team_id, gap], [f.away_team_id, -gap]] as const) {
+      played.set(id, played.get(id)! + 1)
+      earned.set(id, earned.get(id)! + (diff > 0 ? 3 : diff === 0 ? 1 : 0))
+    }
+  }
+  const reset = (f: Fixture): Fixture => ({ ...f, status: 'SCHEDULED', home_goals: null, away_goals: null })
+  const start = (list: SimTeam[]) => list.map((t) => ({ ...t, points: penalty.get(t.id)! }))
+  const penalty = new Map(teams.map((t) => [t.id, t.points - earned.get(t.id)!]))
+
+  const regular = rules.splitAfter ? (teams.length * rules.splitAfter) / 2 : fixtures.length
+  const whole = [...fixtures].sort((a, b) => a.date.localeCompare(b.date)).slice(0, regular).map(reset)
+  const soFar = done.map(reset)
+
+  const overrides = new Map(teamOverrides.map((t) => [t.id, t]))
+  const changes = new Map([...squadChanges(input.players, modifications, teams)].map(([id, s]) => [id, s.change]))
+  const original = start(teams)
+  const altered = start(teams.map((t) => overrides.get(t.id) ?? t))
+  const changed = teams.some((t) => changes.has(t.id) || overrides.has(t.id))
+
+  const run = (list: Fixture[], leagueRules: LeagueRules) => {
+    const before = simulateSeason(original, list, new Map(), leagueRules, iterations, seed, averages)
+    return { before, after: changed ? simulateSeason(altered, list, changes, leagueRules, iterations, seed, averages) : before }
+  }
+  const toDate = run(soFar, { ...rules, splitAfter: undefined })
+  const season = run(whole, rules)
+  const ranks = (result: Map<string, SeasonOutcome>) =>
+    new Map([...result].sort(([, a], [, b]) => b.expected_points - a.expected_points || b.goal_difference - a.goal_difference).map(([id], i) => [id, i + 1]))
+  const rank = { now: ranks(toDate.after), nowBefore: ranks(toDate.before), end: ranks(season.after) }
+
+  return teams.map(({ id, points: actualPoints, position: actualRank }) => {
+    const points = toDate.after.get(id)!.expected_points
+    return {
+      teamId: id,
+      toDate: {
+        rank: rank.now.get(id)!, points, played: played.get(id)!, actualRank, actualPoints,
+        pointsDelta: points - actualPoints, rankDelta: actualRank - rank.now.get(id)!,
+        before: { rank: rank.nowBefore.get(id)!, points: toDate.before.get(id)!.expected_points },
+      },
+      season: { rank: rank.end.get(id)!, outcome: season.after.get(id)!, before: season.before.get(id)! },
+    }
+  })
 }

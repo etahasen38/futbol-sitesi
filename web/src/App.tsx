@@ -16,7 +16,7 @@ import { SimulatorPage } from './pages/SimulatorPage'
 import { TeamPage } from './pages/TeamPage'
 import { UefaPage } from './pages/UefaPage'
 import { matchCompetition } from './matchPredictor'
-import { go, link, readScenario, useRoute, type Page, type Route } from './router'
+import { go, link, readReplay, readScenario, useRoute, type Page, type Route } from './router'
 import { applyMeta, entryMeta, routeMeta } from './seo'
 import { CUP_IDS, type CupId, type LeagueInfo } from './types'
 
@@ -48,7 +48,7 @@ function CompetitionPicker({ leagues, route }: { leagues: LeagueInfo[]; route: R
   const mods = readScenario(query)
   const whatIf = page === 'simulator' || query.get('view') === 'whatif'
   const groups = [
-    { name: msg.nav.leagues, items: leagues.map((l) => ({ id: l.id, name: l.name, href: whatIf ? link.simulator(l.id, mods) : link.league(l.id) })) },
+    { name: msg.nav.leagues, items: leagues.map((l) => ({ id: l.id, name: l.name, href: whatIf ? link.simulator(l.id, mods, undefined, readReplay(query)) : link.league(l.id) })) },
     { name: msg.nav.cups, items: CUP_IDS.map((c) => ({ id: c as string, name: `${msg.cups[c]} (${c})`, href: whatIf ? link.uefa(c, 'whatif', mods) : link.uefa(c) })) },
   ]
   return (
@@ -128,7 +128,7 @@ export default function App() {
   const section: Page = match ? (match.cup ? 'uefa' : 'league') : page
   if (section === 'uefa') cup.current = (match?.code ?? id) as CupId
   league.current = (match && !match.cup ? match.code : BY_LEAGUE.includes(page) ? id : data?.index.byId.get(id)?.league) ?? league.current
-  if (page === 'simulator') scenario.current = { league: id, href: link.simulator(id, readScenario(route.query)) }
+  if (page === 'simulator') scenario.current = { league: id, href: link.simulator(id, readScenario(route.query), undefined, readReplay(route.query)) }
   const simulator = scenario.current.league === league.current ? scenario.current.href : link.simulator(league.current)
 
   useEffect(() => {

@@ -569,6 +569,9 @@ What-If simülatörü kadro değişikliğini bunun üstüne ekler. `Δh` takım�
 - **Tek oyuncu çıkınca** değişim, eksi `attack_impact_elo` ve `defense_impact_elo`'dur.
 - **Aynı mevkiden birkaç oyuncu çıkınca** her asıl oyuncunun yerini sıradaki yedek alır; bir yedek yalnızca bir boşluğu doldurur, yedek kalmayınca `emergency_elo` kullanılır. Bu yüzden etkilerin toplamından fazlası kaybedilir.
 - **Gelen oyuncunun** katkısı, yeni takımında yerini aldığı oyuncuya göre hesaplanır: `impact_weight` × `level` × (`effective_elo` farkı). İlk 11'e giremiyorsa yalnızca yedeği iyileştirdiği kadar (bunun %20'si) sayılır.
+- **Telafi modu** (`fill=average`): ayrılanın mevkisine, takımın kalan ilk 11'inin ortalama `effective_elo`'sunda (en az `average_elo`) sentetik bir oyuncu eklenir ve ayrılanın dakikalarını oynar. Değişim = −`impact_weight` × `level` × (ayrılan − ortalama), aynı yumuşak sınırla. Kadrodaki yedek ortalamadan iyiyse yedek oynar ve sonuç telafisizle aynıdır. Kulübeden ayrılanın yerine gelen ondan iyi sayılmaz.
+
+**Sezon başından simülasyon** (`runReplay`, `web/src/sim/engine.ts`): oynanmış sonuçlar silinir, bütün fikstür aynı beklenen gol formülüyle yeniden oynatılır. Takımların bugünkü `attack_rating` ve `defense_rating`'i ile gerçek maçların gol ortalaması kullanılır, silinen puanlar geçerli kalır. "Bugüne kadar" yalnızca `FINISHED` maçları oynatır ve puan durumuyla karşılaştırır; fark = simülasyon − gerçek. Sıra, ortalama puana göre dizilmiş tablodaki yerdir. Avrupa ihtimali `leagues.ts`'deki `europeanPlaces` sırasına göredir.
 
 **positional_strength**: 10 mevkinin ve 4 hattın 0-100 skoru.
 

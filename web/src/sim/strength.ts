@@ -30,6 +30,18 @@ export interface SquadChange {
   change: Change
   /** Derinlik tablosu bilinmeyen takımda null */
   strength: { before: PositionalStrength; after: PositionalStrength } | null
+  /** Telafi modunda ayrılanların yerine eklenen ortalama oyuncular */
+  fills: Fill[]
+}
+
+/** Ayrılan oyuncunun mevkisine eklenen sentetik oyuncu */
+export interface Fill {
+  /** Yerini aldığı oyuncu */
+  playerId: string
+  position: Position
+  elo: number
+  /** true: kadrodaki yedek daha iyi, ilk 11'e o girer */
+  benched: boolean
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
@@ -72,9 +84,12 @@ function plainChange(out: SimPlayer[], incoming: SimPlayer[]): Change {
  *
  * Tek oyuncu çıkınca kayıp, yayımlanan impact_elo'nun kendisidir. Birkaç oyuncu birden çıkınca her boşluğu ayrı bir
  * yedek doldurur, yedek bitince emergency_elo kullanılır; bu yüzden yedeği zayıf mevkide kayıp hızla büyür.
+ *
+ * `fill`: her ayrılanın mevkisine, takımın kalan ilk 11'inin ortalamasında bir oyuncu eklenir ve ayrılanın dakikalarını
+ * oynar. Kayıp, iki oyuncu arasındaki farktır. Kadrodaki yedek ondan iyiyse yedek oynar, sonuç `fill` olmadan neyse odur.
  */
-export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], incoming: SimPlayer[]): SquadChange {
-  if (!chart) return { change: plainChange(out, incoming), strength: null }
+export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], incoming: SimPlayer[], fill = false): SquadChange {
+  if (!chart) return { change: plainChange(out, incoming), strength: null, fills: [] }
   const gone = new Set(out.map((p) => p.id))
   const used = new Set<string>() // boşluk dolduran yedekler
   const after = structuredClone(chart)
@@ -84,6 +99,9 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
     change.defense += elo * (1 - ATTACK_SPLIT[p])
   }
   const next = (p: Position) => after.positions[p].reserves.find((r) => !gone.has(r.id) && !used.has(r.id))
+  const fills: Fill[] = []
+  const eleven = POSITIONS.flatMap((p) => (chart.positions[p].slots ? chart.positions[p].starters : [])).filter((s) => !gone.has(s.id))
+  const average = Math.max(chart.average_elo, eleven.length ? mean(eleven.map((s) => s.elo)) : 0)
   const isStarter = (p: SimPlayer) => chart.positions[p.primary_position].starters.some((s) => s.id === p.id)
 
   // En etkili oyuncunun yerini en iyi yedek alır.
@@ -94,6 +112,23 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
     const usual = elo(chart.positions[position].reserves.find((r) => r.id !== p.id))
     const entry = next(position)
     const now = elo(entry)
+    if (fill) {
+      // Yedeğin yerine gelen, gidenden iyi sayılmaz: kulübeden ayrılan oyuncu takımı güçlendirmesin.
+      const level = isStarter(p) ? average : Math.min(average, p.effective_elo)
+      const synthetic = { id: `average-${p.id}`, elo: level }
+      const starts = isStarter(p) && level > now
+      fills.push({ playerId: p.id, position, elo: level, benched: isStarter(p) && !starts })
+      if (starts || !isStarter(p)) {
+        add(position, -softLimit(p.impact_weight * chart.level * (p.effective_elo - level)))
+        const { starters, reserves } = after.positions[position]
+        if (starts) starters.splice(starters.findIndex((s) => s.id === p.id), 1, synthetic)
+        else reserves.push(synthetic)
+        reserves.sort(byElo)
+        continue
+      }
+      after.positions[position].reserves.push(synthetic)
+      after.positions[position].reserves.sort(byElo)
+    }
     const loss = (replacement: number) => softLimit(p.impact_weight * chart.level
       * (TEAM_PART * (p.effective_elo - chart.average_elo) + (1 - TEAM_PART) * Math.max(0, p.effective_elo - replacement)))
     change.attack -= p.attack_impact_elo
@@ -149,5 +184,5 @@ export function changeSquad(chart: DepthChart | undefined, out: SimPlayer[], inc
     const c = after.positions[position]
     c.reserves = c.reserves.filter((r) => !gone.has(r.id) && !used.has(r.id))
   }
-  return { change, strength: { before: positionalStrength(chart), after: positionalStrength(after) } }
+  return { change, strength: { before: positionalStrength(chart), after: positionalStrength(after) }, fills }
 }

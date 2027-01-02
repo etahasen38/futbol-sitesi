@@ -12,6 +12,7 @@ export const NO_CHANGES: Modifications = { removedPlayerIds: [], transferredPlay
 export function knownScenario(mods: Modifications, index: Index) {
   const isPlayer = (id: string) => index.byId.get(id)?.type === 'player'
   const clean: Modifications = {
+    ...mods,
     removedPlayerIds: mods.removedPlayerIds.filter(isPlayer),
     transferredPlayers: mods.transferredPlayers.filter((t) =>
       isPlayer(t.playerId) && index.byId.get(t.toTeamId)?.type === 'team' && index.byId.get(t.playerId)!.team !== t.toTeamId),
@@ -35,6 +36,8 @@ export interface TeamSummary {
   text: string
   /** Mevki ve hat skorları; anında hesaplanır, simülasyonu beklemez */
   strength: SquadChange['strength']
+  /** Ayrılanların yerine eklenen ortalama oyuncular */
+  fills: SquadChange['fills']
 }
 
 export function summarize(mods: Modifications, players: Player[], index: Index, squads: Squad[]): TeamSummary[] {
@@ -48,8 +51,9 @@ export function summarize(mods: Modifications, players: Player[], index: Index, 
     add(toTeamId, `+${p.name}`)
   }
   const changes = squadChanges(players, mods, squads)
+  for (const [team, { fills }] of changes) for (const f of fills) add(team, `+${msg.whatIf.average(f.position)}`)
   return [...moves].map(([teamId, list]) => ({
-    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), strength: changes.get(teamId)!.strength,
+    teamId, name: index.byId.get(teamId)!.name, text: list.join(', '), strength: changes.get(teamId)!.strength, fills: changes.get(teamId)!.fills,
   }))
 }
 

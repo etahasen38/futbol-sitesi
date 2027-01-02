@@ -12,6 +12,9 @@ const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national
 /** Lig sayfasının görünümleri; ilki adreste yazılmaz */
 export const LEAGUE_VIEWS = ['table', 'week', 'players', 'season'] as const
 export type LeagueView = (typeof LEAGUE_VIEWS)[number]
+/** Sezon başından simülasyonun sekmeleri: bugüne kadar oynanan maçlar, bütün sezon */
+export const REPLAY_VIEWS = ['today', 'season'] as const
+export type ReplayView = (typeof REPLAY_VIEWS)[number]
 
 export type Page = (typeof PAGES)[number] | 'missing'
 
@@ -54,6 +57,7 @@ export function parsePath(url: string): Route {
 const scenario = (mods?: Modifications) => [
   mods?.removedPlayerIds.length && `out=${mods.removedPlayerIds.join(',')}`,
   mods?.transferredPlayers.length && `in=${mods.transferredPlayers.map((t) => `${t.playerId}:${t.toTeamId}`).join(',')}`,
+  mods?.fill && `fill=${mods.fill}`,
 ].filter(Boolean).join('&')
 
 export const link = {
@@ -87,8 +91,8 @@ export const link = {
     return `/compare${q && `?${q}`}`
   },
   /** Senaryo adreste durur; bağlantı paylaşılınca aynı senaryo açılır. */
-  simulator: (league: string, mods?: Modifications, team?: string) => {
-    const q = [team && `team=${team}`, scenario(mods)].filter(Boolean).join('&')
+  simulator: (league: string, mods?: Modifications, team?: string, replay?: ReplayView | null) => {
+    const q = [team && `team=${team}`, replay && `replay=${replay}`, scenario(mods)].filter(Boolean).join('&')
     return `/simulator/${league}${q && `?${q}`}`
   },
 }
@@ -101,8 +105,12 @@ export function readScenario(query: URLSearchParams): Modifications {
     removedPlayerIds,
     transferredPlayers: [...moves].flatMap(([playerId, toTeamId]) =>
       toTeamId && !removedPlayerIds.includes(playerId) ? [{ playerId, toTeamId }] : []),
+    ...(query.get('fill') === 'average' && { fill: 'average' as const }),
   }
 }
+
+/** null: simülatör kalan maçları oynatır */
+export const readReplay = (query: URLSearchParams): ReplayView | null => REPLAY_VIEWS.find((v) => v === query.get('replay')) ?? null
 
 /** Lig sayfasının görünümü ve seçili haftası; geçersiz ya da eksik hafta `current` olur. */
 export function readLeagueView(query: URLSearchParams, current: number, last: number): { view: LeagueView; week: number } {

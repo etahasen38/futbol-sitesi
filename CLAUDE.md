@@ -56,7 +56,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 | `/players/{lig?}`, `/teams/{lig?}` | Keşfet: filtreler adreste durur (`q, pos, age, value, nat, sort, dir`; takımlarda ayrıca `cup, pmin, pmax`); iki listede de Top 10 PNG kartı |
 | `/team/{id}` | Takım profili; `?view=fixtures` oynanan ve gelecek maçlar. On lig dışından kupaya katılan takımda yalnızca kupa durumu ve maçlar |
 | `/match/{id}` | Gelecek maçta 10.000 maçlık simülasyon, hat eşleşmeleri, gol ve asist adayları, kıyaslama, mini What-If (`?out=`) ve PNG kartı; oynanmış maçta özet, oyuncuların Güç ve değer değişimi |
-| `/player/{id}`, `/compare`, `/simulator/{lig}` | Profiller, kıyaslama, lig simülatörü |
+| `/player/{id}`, `/compare` | Profiller, kıyaslama |
+| `/simulator/{lig}` | Lig simülatörü; `?replay=today` ya da `season` sezonu ilk haftadan oynatır, `fill=average` ayrılanın yerine ortalama oyuncu ekler (UEFA simülatöründe de) |
 | `/match-simulator` | Maç Simülatörü: `?home=&away=&out=` ile on ligden istenen iki takım |
 
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
@@ -101,6 +102,8 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 - `simulate_league` her maçın rastgele sayılarını maçın kimliğinden türetir. Bu bozulursa haftalık şampiyonluk farkları simülasyon gürültüsüyle dolar.
 
 **Mevki gücü ve What-If.** Skor ölçeği sabittir (50 = 1560 Elo, 8 Elo = 1 puan). `strength.py` ile `sim/strength.ts`, `uefa.py` ile `sim/tournament.ts` aynı hesabı yapar; biri değişirse öteki de değişir (vitest karşılaştırır). Tek oyuncunun çıkışı her zaman yayımlanan `impact_elo` kadardır.
+
+**Sezon başından simülasyon.** `runReplay` gerçek sonuçları siler ama gol ortalamasını onlardan alır. Takımlar bugünkü güçleriyle oynar; bu güç gerçek sonuçları zaten içerdiği için sayfada "bugünkü gücüyle" yazılı kalır. Fark her yerde simülasyon eksi gerçektir. `europeanPlaces` (`leagues.ts`) yalnızca lig sırasıyla Avrupa'ya giden yerlerdir, kupa galibi ve play-off sayılmaz; her sezon UEFA kontenjanına göre güncellenir. Telafi modunda kayıp, telafisiz moddakinden büyük olamaz (`engine.test.ts`).
 
 **Mevki performansı.** Oyuncu Elo'su = takım sonuçlarının payı + süre + mevki içi z-skoru × `PERFORMANCE_ELO`. Sinyaller ve ağırlıkları `config.SCORE_WEIGHTS`'tedir; `adjusted_plus_minus` (oyuncu sahadayken gol farkının rakip Elo'suna göre beklentiden farkı) her mevkide vardır. Maç, oyuncunun o günkü asıl mevkisiyle ölçülür. Ek istatistikler maç kadrosuyla aynı `/summary` yanıtından okunur, `pipeline/cache/stats/` içindedir; silinirse yaklaşık 6.700 maç yeniden indirilir (8 dakika). Boş hücre "kaynakta yok" demektir, sıfır sayılmaz. `interventions` (top kapma, pas arası, uzaklaştırma) ayrı bir ESPN adresinden (`ESPN_LEADERS_URL`) takım-maç başına bir istekle gelir, `pipeline/cache/interventions/` içindedir, 2026/27'de başlar ve ölçeği `INTERVENTION_FIT_DAYS` ile sabittir. Silinirse yaklaşık 10.500 istek gerekir. Adres kapanırsa model onsuz çalışır. Pas ve çalım modele girmez; takım toplamını oyunculara bölüştürme. Savunmacının ve kalecinin skoru büyük ölçüde takımıyla paylaşılan yenen gole dayanır, bu yüzden hücumcununkinden daha az güvenilirdir.
 

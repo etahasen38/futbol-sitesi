@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { drawScenarioCard } from '../card/cards'
 import { loadLeague, message, type Index } from '../data'
-import { fileSlug } from '../format'
+import { decimal, fileSlug, integer, percent } from '../format'
 import { msg } from '../i18n'
 import type { OutcomeColumn, OutcomeKey, OutcomeRow } from '../outcomes'
 import { NO_CHANGES, scenarioTitle, type TeamSummary } from '../scenario'
-import { DEFAULT_ITERATIONS, type Modifications } from '../sim/engine'
+import { DEFAULT_ITERATIONS, type Modifications, type ReplayRow } from '../sim/engine'
+import type { ReplayView } from '../router'
 import type { SimState } from '../sim/useSimulation'
 import type { Player } from '../types'
+import { LEAGUES } from '../leagues'
 import { DownloadButton } from './DownloadButton'
 import { ResultsTable } from './ResultsTable'
+import { ReplayTiles, SeasonEndTable, ToDateTable } from './SeasonReplay'
 import { SquadPanel, type ScenarioTeam, type TransferState } from './SquadPanel'
 import { LineCards, StrengthChanges, StrengthMap } from './Strength'
-import { DeltaBadge, Panel, Toggle } from './ui'
+import { DeltaBadge, Panel, SubTabs, Toggle } from './ui'
 
 /** Simülasyon sayısı; ekranda yalnızca hassasiyet olarak anılır. */
 export const PRECISION = { fast: DEFAULT_ITERATIONS, high: 10_000 }
@@ -37,19 +40,32 @@ interface Props<K extends OutcomeKey> {
   sim: SimState<OutcomeRow<K>[]>
   precision: Precision
   onPrecision: (precision: Precision) => void
+  /** Yalnızca ligde: sezonu ilk haftadan oynatma seçeneği */
+  replay?: {
+    league: string
+    /** null: kalan maçlar simüle edilir */
+    view: ReplayView | null
+    href: (view: ReplayView) => string
+    onView: (view: ReplayView | null) => void
+    sim: SimState<ReplayRow[]>
+    playedMatches: number
+  }
 }
 
 /** Lig ve UEFA simülatörünün ortak ekranı: solda kadro, sağda sonuçlar. */
 export function WhatIf<K extends OutcomeKey>({
-  index, competition, teams, own, involved, teamId, onTeam, mods, dropped, onChange, summary, outcomes, sim, precision, onPrecision,
+  index, competition, teams, own, involved, teamId, onTeam, mods, dropped, onChange, summary, outcomes, sim, precision, onPrecision, replay,
 }: Props<K>) {
-  const { rows, running, error } = sim
+  const view = replay?.view ?? null
+  const { rows } = sim
+  const { running, error } = view ? replay!.sim : sim
   const names = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams])
   const nameOf = (id: string) => names.get(id) ?? id
   const team = teams.find((t) => t.id === teamId)!
   const affected = summary.some((s) => names.has(s.teamId))
   const change = summary.find((s) => s.teamId === teamId)?.strength
   const result = rows?.find((r) => r.teamId === teamId)
+  const replayRow = replay?.sim.rows?.find((r) => r.teamId === teamId)
   // Dar ekranda sonuçlar kadronun altında kalır; değişikliğin etkisi altta sabit bir özetle görünür.
   const results = useRef<HTMLElement>(null)
   const [below, setBelow] = useState(false)
@@ -87,13 +103,15 @@ export function WhatIf<K extends OutcomeKey>({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <SquadPanel index={index} teams={teams} own={own} involved={involved} teamId={teamId} mods={mods} onTeam={onTeam}
+        fills={summary.find((s) => s.teamId === teamId)?.fills ?? []} onFill={(fill) => onChange({ ...mods, fill })}
         onRemove={(id) => onChange({ ...mods, removedPlayerIds: [...mods.removedPlayerIds, id] })}
         onTransfer={(playerId, toTeamId) => void add(playerId, toTeamId)} transfer={transfer}
         onUndo={(id) => onChange({
+          ...mods,
           removedPlayerIds: mods.removedPlayerIds.filter((x) => x !== id),
           transferredPlayers: mods.transferredPlayers.filter((x) => x.playerId !== id),
         })}
-        onReset={() => onChange(NO_CHANGES)} />
+        onReset={() => onChange({ ...NO_CHANGES, fill: mods.fill })} />
 
       <section ref={results} aria-label={msg.whatIf.results} aria-busy={running} className="min-w-0 scroll-mt-20 space-y-5">
         {dropped > 0 && <p role="status" className="text-sm text-soft">{msg.whatIf.dropped(dropped)}</p>}
@@ -101,12 +119,20 @@ export function WhatIf<K extends OutcomeKey>({
           <h2 className="text-lg font-semibold">{affected ? scenarioTitle(mods, index) : msg.whatIf.start}</h2>
           <div className="flex flex-wrap items-center gap-3">
             <Toggle label={msg.whatIf.precision} options={{ fast: msg.whatIf.fast, high: msg.whatIf.high }} value={precision} onChange={onPrecision} />
-            <DownloadButton disabled={!affected || running || !rows} fileName={fileSlug(msg.whatIf.fileName, competition, scenarioTitle(mods, index))}
+            {!view && <DownloadButton disabled={!affected || running || !rows} fileName={fileSlug(msg.whatIf.fileName, competition, scenarioTitle(mods, index))}
               draw={(format) => drawScenarioCard({ format,
                 title: scenarioTitle(mods, index), competition, summary, rows: rows!, outcomes, nameOf, updated: index.lastUpdated,
-              })} />
+              })} />}
           </div>
         </div>
+
+        {replay && (
+          <div>
+            <Toggle fill label={msg.replay.mode} options={{ remaining: msg.replay.remaining, start: msg.replay.start }} value={view ? 'start' : 'remaining'}
+              onChange={(key) => replay.onView(key === 'start' ? view ?? 'today' : null)} />
+            <p aria-live="polite" className="mt-2 text-xs leading-relaxed text-soft">{view ? msg.replay.startText(integer(PRECISION[precision])) : msg.replay.remainingText}</p>
+          </div>
+        )}
 
         {summary.length > 0 && (
           <ul aria-label={msg.whatIf.summary} className="grid gap-3 sm:grid-cols-2">
@@ -122,7 +148,24 @@ export function WhatIf<K extends OutcomeKey>({
         )}
 
         {error && <p role="alert" className="text-sm text-down">{msg.whatIf.failed(error)}</p>}
-        <div className={running && rows ? 'opacity-60' : ''}>
+        {replay && view && <>
+          <SubTabs label={msg.replay.views} tabs={(['today', 'season'] as const).map((v) => ({ name: msg.replay[v], href: replay.href(v), active: v === view }))} />
+          <p className="text-sm text-soft">{view === 'today' ? msg.replay.todayText(replay.playedMatches) : msg.replay.seasonText}</p>
+          {view === 'today' && replay.playedMatches === 0
+            ? <p className="rounded-xl border border-line bg-panel px-3 py-12 text-center text-sm text-soft">{msg.replay.notPlayed}</p>
+            : replayRow
+              ? <div className={`space-y-5 ${running ? 'opacity-60' : ''}`}>
+                <div><h3 className="mb-2 text-sm text-soft">{team.name}</h3><ReplayTiles row={replayRow} view={view} changed={affected} /></div>
+                {view === 'today'
+                  ? <ToDateTable rows={replay.sim.rows!} nameOf={nameOf} selected={teamId} onSelect={onTeam} />
+                  : <SeasonEndTable rows={replay.sim.rows!} league={replay.league} changed={affected} nameOf={nameOf} selected={teamId} onSelect={onTeam} />}
+              </div>
+              : !error && <p className="rounded-xl border border-line bg-panel px-3 py-12 text-center text-sm text-soft">{msg.whatIf.running}</p>}
+          <p className="text-xs text-soft" aria-live="polite">{running ? msg.whatIf.running
+            : view === 'today' ? msg.replay.todayNote : `${msg.replay.seasonNote(LEAGUES[replay.league]!.europeanPlaces)}${affected ? ` ${msg.replay.badges}` : ''}`}</p>
+        </>}
+
+        {!view && <div className={running && rows ? 'opacity-60' : ''}>
           <h3 className="mb-2 text-sm text-soft">{team.name}</h3>
           <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {outcomes.map((o) => (
@@ -136,7 +179,7 @@ export function WhatIf<K extends OutcomeKey>({
               </div>
             ))}
           </dl>
-        </div>
+        </div>}
 
         {team.strength && (
           <Panel title={msg.metric.map} action={
@@ -151,7 +194,7 @@ export function WhatIf<K extends OutcomeKey>({
           </Panel>
         )}
 
-        <div>
+        {!view && <div>
           <h2 className="mb-3 text-lg font-semibold">{msg.whatIf.allTeams}</h2>
           {rows
             ? <div className={running ? 'opacity-60' : ''}>
@@ -161,7 +204,7 @@ export function WhatIf<K extends OutcomeKey>({
           <p className="mt-3 text-xs text-soft" aria-live="polite">
             {running ? msg.whatIf.running : msg.whatIf.note}
           </p>
-        </div>
+        </div>}
       </section>
 
       {affected && below && (
@@ -170,7 +213,14 @@ export function WhatIf<K extends OutcomeKey>({
           <span className="min-w-0">
             <span className="block truncate font-semibold">{team.name}</span>
             <span className={`mt-0.5 flex flex-wrap gap-x-3 text-xs text-soft ${running ? 'opacity-60' : ''}`}>
-              {result
+              {view
+                ? replayRow && (view === 'today'
+                  ? <span>{msg.replay.today} {msg.replay.points(decimal(replayRow.toDate.points))} <DeltaBadge value={replayRow.toDate.pointsDelta} /></span>
+                  : <>
+                    <span>{msg.outcomeShort.expected_points} {decimal(replayRow.season.outcome.expected_points)} <DeltaBadge value={replayRow.season.outcome.expected_points - replayRow.season.before.expected_points} /></span>
+                    <span>{msg.outcomeShort.title_prob} {percent(replayRow.season.outcome.title_prob)} <DeltaBadge value={(replayRow.season.outcome.title_prob - replayRow.season.before.title_prob) * 100} /></span>
+                  </>)
+                : result
                 ? outcomes.filter((o, i) => i === 0 || o.key === 'title_prob').map((o) => (
                   <span key={o.key}>{msg.outcomeShort[o.key]} {o.format(result.scenario[o.key])} <DeltaBadge value={result.delta[o.key] * o.scale} good={o.good} /></span>
                 ))

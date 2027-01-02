@@ -96,14 +96,14 @@ export function Stat({ label, children, sub }: { label: string; children: ReactN
   )
 }
 
-export function Toggle<K extends string>({ label, options, value, onChange }: {
-  label: string; options: Record<K, string>; value: K; onChange: (key: K) => void
+export function Toggle<K extends string>({ label, options, value, onChange, fill }: {
+  label: string; options: Record<K, string>; value: K; onChange: (key: K) => void; /** Genişliği eşit böler, uzun yazı alt satıra iner */ fill?: boolean
 }) {
   return (
     <div role="group" aria-label={label} className="flex rounded-md border border-line bg-ground p-0.5">
       {(Object.entries(options) as [K, string][]).map(([key, text]) => (
         <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
-          className={`cursor-pointer rounded px-3 py-1 text-sm max-md:min-h-11 ${key === value ? 'bg-raised font-semibold' : 'text-soft hover:text-ink'}`}>
+          className={`cursor-pointer rounded px-3 py-1 text-sm max-md:min-h-11 ${fill ? 'min-w-0 flex-1 px-2!' : ''} ${key === value ? 'bg-raised font-semibold' : 'text-soft hover:text-ink'}`}>
           {text}
         </button>
       ))}

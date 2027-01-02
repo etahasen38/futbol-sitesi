@@ -27,6 +27,31 @@ function player(id: string, position: Position, elo: number, replacement: number
     impact_elo: impact, attack_impact_elo: impact * attack, defense_impact_elo: impact * (1 - attack), ...extra }
 }
 
+describe('changeSquad, ayrılanın yerine ortalama oyuncu', () => {
+  const star = player('ST0', 'ST', 1900, 1550)
+  const team = chart({ ST: [['yedek', 1550]] }) // kalan ilk 11'in ortalaması 1800
+  it('kayıp, ayrılanla ortalama oyuncunun farkıdır ve yedekle devam etmekten azdır', () => {
+    const r = changeSquad(team, [star], [], true)
+    expect(r.fills).toEqual([{ playerId: 'ST0', position: 'ST', elo: 1800, benched: false }])
+    expect(total(r.change)).toBeCloseTo(-45 * Math.tanh((0.2 * 100) / 45))
+    expect(total(r.change)).toBeGreaterThan(total(changeSquad(team, [star], []).change))
+    expect(r.strength!.after.positions.ST.starters).toBe(80)
+  })
+  it('ortalama düzeydeki oyuncu çıkınca takım değişmez', () => {
+    expect(total(changeSquad(team, [player('ST0', 'ST', 1800, 1550)], [], true).change)).toBeCloseTo(0)
+  })
+  it('kadrodaki yedek ortalamadan iyiyse o oynar, sonuç telafisizle aynıdır', () => {
+    const deep = chart({ ST: [['yedek', 1850]] })
+    const p = player('ST0', 'ST', 1900, 1850)
+    const r = changeSquad(deep, [p], [], true)
+    expect(r.fills[0]!.benched).toBe(true)
+    expect(total(r.change)).toBeCloseTo(total(changeSquad(deep, [p], []).change))
+  })
+  it('kulübeden ayrılan zayıf yedek takımı güçlendirmez', () => {
+    expect(total(changeSquad(team, [player('yedek', 'ST', 1550, 1500)], [], true).change)).toBeCloseTo(0)
+  })
+})
+
 describe('changeSquad', () => {
   it('santrfor çıkınca yalnızca ST ve ATT düşer; yedek zayıfsa düşüş serttir', () => {
     const drop = (reserve: number) => {

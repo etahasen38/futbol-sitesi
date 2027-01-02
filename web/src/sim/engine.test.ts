@@ -3,7 +3,7 @@ import { LEAGUES } from '../leagues'
 import { readLeague } from '../testData'
 import type { Fixture, Player } from '../types'
 import {
-  expectedGoals, goalAverages, runWhatIf, simulateSeason, squadChanges, type Modifications, type SimPlayer,
+  expectedGoals, goalAverages, runReplay, runWhatIf, simulateSeason, squadChanges, type Modifications, type ReplayRow, type SimPlayer,
 } from './engine'
 
 const none: Modifications = { removedPlayerIds: [], transferredPlayers: [] }
@@ -113,14 +113,14 @@ describe.each(Object.keys(LEAGUES))('runWhatIf %s', (code) => {
 const match = (h: string, a: string, hg: number | null, ag: number | null, date = ''): Fixture => ({
   id: h + a + date, date, home_team_id: h, away_team_id: a, status: hg === null ? 'SCHEDULED' : 'FINISHED', home_goals: hg, away_goals: ag, home_elo: null, away_elo: null, elo_change: null })
 const side = (id: string, points: number) => ({
-  id, points, elo: 1500, attack_rating: 1, defense_rating: 1, expected_points: 0, title_prob: 0, top4_prob: 0, relegation_prob: 0 })
+  id, points, position: 1, elo: 1500, attack_rating: 1, defense_rating: 1, expected_points: 0, title_prob: 0, top4_prob: 0, relegation_prob: 0 })
 
 it('puan eşitliğini her ligin kendi kuralı bozar', () => {
   // a ve b 7 puanda. İkili averaj a'nın, genel averaj b'nin lehine.
   const done = [match('a', 'b', 1, 0), match('b', 'a', 0, 0), match('a', 'c', 0, 1), match('c', 'a', 0, 1),
     match('b', 'c', 9, 0), match('c', 'b', 0, 1)]
   const champion = (tiebreak: 'head_to_head' | 'goal_difference' | 'wins', fixtures = done, teams = [side('a', 7), side('b', 7), side('c', 3)]) =>
-    [...simulateSeason(teams, fixtures, new Map(), { name: '', relegationSlots: 1, tiebreak }, 20, 1)].find(([, o]) => o.title_prob === 1)?.[0]
+    [...simulateSeason(teams, fixtures, new Map(), { name: '', relegationSlots: 1, europeanPlaces: 1, tiebreak }, 20, 1)].find(([, o]) => o.title_prob === 1)?.[0]
   expect(champion('head_to_head')).toBe('a')
   expect(champion('goal_difference')).toBe('b')
   // b bir maçı 5-0 kazandı, a üç beraberlik aldı ama iki maç kazandı: Belçika'da galibiyet sayısı önce gelir.
@@ -134,7 +134,80 @@ it('bölünen ligde alt yarı, puanı daha yüksek olsa da üst yarıyı geçeme
     match('a', 'd', 1, 0, '3'), match('b', 'c', 1, 0, '3')]
   const after = [match('a', 'b', 0, 0, '4'), match('c', 'd', 1, 0, '4')]
   const teams = [side('a', 10), side('b', 7), side('c', 20), side('d', 1)]
-  const out = simulateSeason(teams, [...before, ...after], new Map(), { name: '', relegationSlots: 1, tiebreak: 'goal_difference', splitAfter: 3 }, 10, 1)
+  const out = simulateSeason(teams, [...before, ...after], new Map(), { name: '', relegationSlots: 1, europeanPlaces: 1, tiebreak: 'goal_difference', splitAfter: 3 }, 10, 1)
   expect(out.get('a')!.title_prob).toBe(1)
   expect(out.get('d')!.relegation_prob).toBe(1)
+})
+
+describe.each(Object.keys(LEAGUES))('runReplay %s', (code) => {
+  const { teams, players, fixtures } = readLeague(code)
+  const run = (modifications = none, teamOverrides?: typeof teams) => runReplay({ replay: true, teams, players, fixtures, league: code, modifications, teamOverrides, iterations: 2000 })
+  const base = run()
+  const sum = (value: (r: ReplayRow) => number, rows = base) => rows.reduce((s, r) => s + value(r), 0)
+  const done = fixtures.filter((f) => f.status === 'FINISHED')
+
+  it('bugüne kadar: gerçek tabloyla karşılaştırır, yalnızca oynanmış maçları sayar', () => {
+    for (const r of base) {
+      const t = teams.find((x) => x.id === r.teamId)!
+      expect(r.toDate).toMatchObject({ played: t.played, actualPoints: t.points, actualRank: t.position })
+      expect(r.toDate.points).toBeLessThanOrEqual(3 * t.played)
+      expect(r.toDate.pointsDelta).toBeCloseTo(r.toDate.points - t.points)
+      expect(r.toDate.rankDelta).toBe(t.position - r.toDate.rank)
+    }
+    expect(base.map((r) => r.toDate.rank).sort((a, b) => a - b)).toEqual(teams.map((_, i) => i + 1))
+    const total = sum((r) => r.toDate.points)
+    expect(total).toBeGreaterThan(2 * done.length)
+    expect(total).toBeLessThan(3 * done.length)
+  })
+
+  it('sezon sonu: gerçek sonuçlardan etkilenmez, olasılık toplamları sıraların sayısıdır', () => {
+    const { europeanPlaces, relegationSlots } = LEAGUES[code]!
+    expect(sum((r) => r.season.outcome.title_prob)).toBeCloseTo(1)
+    expect(sum((r) => r.season.outcome.europe_prob)).toBeCloseTo(europeanPlaces)
+    expect(sum((r) => r.season.outcome.relegation_prob)).toBeCloseTo(relegationSlots)
+    // Aynı gol ortalamasıyla, skorlar takımlar arasında yer değiştirse de sezon sonu aynı çıkar.
+    const points = new Map(teams.map((t) => [t.id, 0]))
+    const swapped = fixtures.map((f) => {
+      if (f.status !== 'FINISHED') return f
+      const other = done[done.length - 1 - done.indexOf(f)]!
+      const gap = other.home_goals! - other.away_goals!
+      points.set(f.home_team_id, points.get(f.home_team_id)! + (gap > 0 ? 3 : gap === 0 ? 1 : 0))
+      points.set(f.away_team_id, points.get(f.away_team_id)! + (gap < 0 ? 3 : gap === 0 ? 1 : 0))
+      return { ...f, home_goals: other.home_goals, away_goals: other.away_goals }
+    })
+    const again = runReplay({ replay: true, teams: teams.map((t) => ({ ...t, points: points.get(t.id)! })), players, fixtures: swapped, league: code, modifications: none, iterations: 2000 })
+    expect(again.map((r) => r.season.outcome)).toEqual(base.map((r) => r.season.outcome))
+  })
+
+  it('en etkili oyuncu çıkınca iki görünümde de puan düşer; takım yerine başka takım konabilir', () => {
+    const star = players.reduce((a, b) => (b.impact_elo > a.impact_elo ? b : a))
+    const row = run({ ...none, removedPlayerIds: [star.id] }).find((r) => r.teamId === star.team_id)!
+    expect(row.toDate.points).toBeLessThan(row.toDate.before.points)
+    expect(row.season.outcome.expected_points).toBeLessThan(row.season.before.expected_points)
+    const best = teams.reduce((a, b) => (b.elo > a.elo ? b : a))
+    const worst = teams.reduce((a, b) => (b.elo < a.elo ? b : a))
+    const swap = run(none, [{ ...best, id: worst.id }]).find((r) => r.teamId === worst.id)!
+    expect(swap.season.outcome.expected_points).toBeGreaterThan(swap.season.before.expected_points + 10)
+    expect(swap.season.before).toEqual(base.find((r) => r.teamId === worst.id)!.season.outcome)
+  })
+
+  it('ortalama oyuncuyla telafi hiçbir asıl oyuncuda kaybı büyütmez', () => {
+    for (const t of teams) for (const p of players.filter((x) => x.team_id === t.id)) {
+      if (!t.depth_chart.positions[p.primary_position].starters.some((s) => s.id === p.id)) continue
+      const total = (fill?: 'average') => {
+        const c = squadChanges(players, { ...none, removedPlayerIds: [p.id], fill }, teams).get(t.id)!
+        return c.change.attack + c.change.defense
+      }
+      expect(total('average'), p.name).toBeGreaterThanOrEqual(total() - 0.15) // yayımlanan etki yuvarlanmıştır
+    }
+  })
+})
+
+it('silinen puan sezon başından simülasyonda da geçerlidir', () => {
+  const teams = [side('a', 0), side('b', 0)] // a'nın 3 puanı silinmiş
+  const fixtures = [match('a', 'b', 1, 0, '1'), match('b', 'a', null, null, '2')]
+  const rows = runReplay({ replay: true, teams, players: [], fixtures, league: 'TUR-1', modifications: none, iterations: 500 })
+  const clean = runReplay({ replay: true, teams: [side('a', 3), side('b', 0)], players: [], fixtures, league: 'TUR-1', modifications: none, iterations: 500 })
+  expect(rows[0]!.toDate.points).toBeCloseTo(clean[0]!.toDate.points - 3)
+  expect(rows[0]!.season.outcome.expected_points).toBeCloseTo(clean[0]!.season.outcome.expected_points - 3)
 })

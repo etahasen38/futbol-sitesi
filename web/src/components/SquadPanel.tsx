@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { Index } from '../data'
-import { collator, decimal } from '../format'
+import { collator, decimal, power } from '../format'
 import { msg } from '../i18n'
 import type { Modifications } from '../sim/engine'
+import type { Fill } from '../sim/strength'
 import type { IndexEntry, Player, PositionalStrength } from '../types'
 import { SearchBox } from './SearchBox'
-import { button, field } from './ui'
+import { button, field, Toggle } from './ui'
 
 export interface ScenarioTeam {
   id: string
@@ -42,6 +43,9 @@ interface Props {
   involved: Player[]
   teamId: string
   mods: Modifications
+  /** Seçili takıma ayrılanların yerine eklenen ortalama oyuncular */
+  fills: Fill[]
+  onFill: (fill: Modifications['fill']) => void
   onTeam: (teamId: string) => void
   onRemove: (playerId: string) => void
   onTransfer: (playerId: string, toTeamId: string) => void
@@ -50,7 +54,7 @@ interface Props {
   onReset: () => void
 }
 
-export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, onRemove, onTransfer, transfer, onUndo, onReset }: Props) {
+export function SquadPanel({ index, teams, own, involved, teamId, mods, fills, onFill, onTeam, onRemove, onTransfer, transfer, onUndo, onReset }: Props) {
   const sorted = useMemo(() => [...teams].sort((a, b) => collator.compare(a.name, b.name)), [teams])
   const inside = sorted.filter((t) => t.league)
   const outside = sorted.filter((t) => !t.league)
@@ -96,6 +100,13 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
         </button>
       </div>
 
+      <div>
+        <p className="mb-1 text-xs text-soft">{msg.whatIf.fill}</p>
+        <Toggle label={msg.whatIf.fill} options={{ direct: msg.whatIf.direct, average: msg.whatIf.averageMode }} value={mods.fill ?? 'direct'} fill
+          onChange={(key) => onFill(key === 'average' ? key : undefined)} />
+        <p aria-live="polite" className="mt-2 text-xs leading-relaxed text-soft">{mods.fill ? msg.whatIf.averageText : msg.whatIf.directText}</p>
+      </div>
+
       {!team.league ? <OutsideNotice /> : <>
       <div>
         <p className="mb-1 text-xs text-soft">{msg.whatIf.transferTo(team.name)}</p>
@@ -111,6 +122,16 @@ export function SquadPanel({ index, teams, own, involved, teamId, mods, onTeam, 
         </div>
         <ul ref={list} className="relative max-h-80 lg:max-h-[38rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
           {!own && <li className="px-3 py-10 text-center text-sm text-soft">{msg.whatIf.squadLoading}</li>}
+          {fills.map((f) => (
+            <li key={f.playerId} className="flex min-h-12 items-center gap-3 bg-accent/10 px-3 py-2 text-sm">
+              <span aria-hidden="true" className="flex h-5 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-accent text-xs font-semibold text-accent">+</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium first-letter:uppercase">{msg.whatIf.average(f.position)}</span>
+                <span className="block text-xs text-accent">{f.benched ? msg.whatIf.averageBench(name(f.playerId)) : msg.whatIf.averageFor(name(f.playerId))}</span>
+              </span>
+              <span className="text-xs whitespace-nowrap text-soft tabular-nums">{msg.metric.powerShort} {power(f.elo)}</span>
+            </li>
+          ))}
           {squad.map((p) => {
             const incoming = p.team_id !== teamId
             const out = !incoming && (removed.has(p.id) || movedTo.has(p.id))
