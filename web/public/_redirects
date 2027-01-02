@@ -1,4 +1,0 @@
-# Dosyası olmayan her adreste uygulama açılır; sayfayı src/router.ts seçer.
-# Cloudflare Pages bu satır için "Infinite loop detected" uyarısı yazıp kuralı atlar; zararsızdır, kökte 404.html
-# olmadığı için aynı işi kendisi yapar. Bu yüzden köke 404.html eklenmez.
-/* /index.html 200

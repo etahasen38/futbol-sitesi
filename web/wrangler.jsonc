@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers'ın yayın ayarı: dist klasörü olduğu gibi sunulur, sunucu kodu yoktur.
+  "name": "futbol-sitesi",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist",
+    // Kendi dosyası olmayan adreste index.html açılır, sayfayı src/router.ts seçer.
+    // Aynı işi _redirects'te "/* /index.html 200" ile yapma: Workers bunu sonsuz döngü sayıp yayını reddediyor.
+    "not_found_handling": "single-page-application"
+  }
+}

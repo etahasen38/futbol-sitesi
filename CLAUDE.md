@@ -40,7 +40,8 @@ web/                 Vite 8, React 19, TypeScript 7, Tailwind 4 (tema: src/index
   src/seo.ts         sayfaların başlığı, açıklaması ve Open Graph etiketleri
   prerender.ts       derlemede her sayfanın kendi HTML'i (önizleme botları JavaScript çalıştırmaz)
   site.json, site.ts sitenin adresi; boşsa Cloudflare'in *.pages.dev adresi
-  public/_redirects, sitemap.xml, robots.txt  son ikisini pipeline yazar
+  wrangler.jsonc     Cloudflare Workers yayın ayarı; dosyası olmayan adreste index.html açılır
+  public/sitemap.xml, robots.txt  pipeline yazar
 docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 .github/workflows/   daily_update.yml, deploy.yml
 ```
@@ -63,7 +64,7 @@ docs/DATA_CONTRACT.md  JSON şemaları ve model formülleri
 | `/builder` | Kadro Kur: `?f=4-3-3&xi=` (11 kimlik, virgülle) `&name=`; tek maç `vs=&side=away`, lig `view=league&as=` (yerine geçilen takım); PNG kartı |
 
 - **Veri:** `daily_update.yml` her gün 01:00 UTC'de (04:00 TR) ve elle çalışır; pipeline'ı çalıştırıp `web/public/data` ile `pipeline/cache`'i `main`'e commit eder. GitHub'da çalıştığı bot commit'lerinden görüldü.
-- **Yayın:** Site Cloudflare Pages'te, alan adının kökünde (`base: '/'`). Ayarlar: dal `main`, kök dizin `web`, komut `npm run build`, çıktı `dist`.
+- **Yayın:** Site Cloudflare Workers'ta (Pages değil; GitHub'daki denetimin adı "Workers Builds: futbol-sitesi"), alan adının kökünde (`base: '/'`). Dal `main`, kök dizin `web`, komut `npm run build`; çıktı ve yönlendirme `web/wrangler.jsonc`'dedir. `_redirects`'e `/* /index.html 200` yazılmaz: Workers bunu sonsuz döngü sayar, 2 Ocak 2027'de bu satır geldiğinden beri yayınlar başarısız oldu. Push'tan sonra yayının sonucu commit'in denetimlerinden (check runs) görülür.
 
 ### Doğrulanmadı
 

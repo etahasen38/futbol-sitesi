@@ -6,7 +6,7 @@ import { CUP_IDS, type CupId } from './types'
 
 /**
  * Her sayfanın kendi adresi vardır (/player/espn-1). Doğrudan açılan adreste barındırma index.html'i verir
- * (public/_redirects). Sayfalar arası geçiş History API ile yapılır, sayfa yeniden yüklenmez.
+ * (wrangler.jsonc). Sayfalar arası geçiş History API ile yapılır, sayfa yeniden yüklenmez.
  */
 const PAGES = ['league', 'players', 'teams', 'uefa', 'national-teams', 'national-team', 'player', 'team', 'match', 'compare', 'simulator', 'match-simulator', 'builder'] as const
 /** Lig sayfasının görünümleri; ilki adreste yazılmaz */
