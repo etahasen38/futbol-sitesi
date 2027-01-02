@@ -38,7 +38,7 @@ def matches_path(year: int) -> Path:
 
 
 def years(today: date) -> list[int]:
-    return list(range(today.year - config.NATIONAL_YEARS, today.year + 1))
+    return list(range(config.NATIONAL_FIRST_YEAR, today.year + 1))
 
 
 def parse_events(events: list[dict], competition: str) -> tuple[pd.DataFrame, dict[int, str]]:
@@ -81,8 +81,7 @@ def load_national_matches() -> pd.DataFrame:
     paths = sorted((config.NATIONAL_DIR / "matches").glob("*.csv"))
     if not paths:
         return pd.DataFrame(columns=MATCH_COLUMNS)
-    first = max(int(p.stem) for p in paths) - config.NATIONAL_YEARS
-    return pd.concat([pd.read_csv(p) for p in paths if int(p.stem) >= first]).sort_values(
+    return pd.concat([pd.read_csv(p) for p in paths if int(p.stem) >= config.NATIONAL_FIRST_YEAR]).sort_values(
         ["date", "event_id"]).reset_index(drop=True)
 
 

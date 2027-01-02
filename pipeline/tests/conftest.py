@@ -20,7 +20,7 @@ def sandbox(tmp_path, monkeypatch):
         monkeypatch.setattr(config, name, tmp_path / "cache" / getattr(config, name).name)
     monkeypatch.setattr(config, "OUTPUT_DIR", tmp_path / "out")
     monkeypatch.setattr(config, "CURRENT_SEASON", 2026)
-    monkeypatch.setattr(config, "HISTORY_SEASON_COUNT", 1)
+    monkeypatch.setattr(config, "FIRST_SEASON", 2025)
     monkeypatch.setattr(config, "HISTORY_SEASONS", [2025])
     monkeypatch.setattr(config, "LINEUP_SEASONS", [2025, 2026])
     monkeypatch.setattr(config, "HTTP_BACKOFF", 0)

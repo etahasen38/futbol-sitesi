@@ -11,7 +11,7 @@ yalnızca UEFA maçları değiştirir.
 from __future__ import annotations
 
 import logging
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -91,22 +91,14 @@ def starting_elo(matches: pd.DataFrame, members: dict[str, set[str]], anchor: tu
 
 
 def start_season(ratings: dict[str, float], before: dict[str, set[str]], now: dict[str, set[str]]) -> dict[str, float]:
-    """Kalanlar lig ortalamasına %20 yaklaşır; yükselenler düşenlerin ortalamasını devralır."""
+    """Sezon arası kimsenin Elo'sunu değiştirmez. Yalnızca Elo'su hiç olmayan yeni takıma, düşenlerin ortalaması verilir."""
     out = dict(ratings)
     for league, teams in now.items():
         old = before.get(league, set())
         if not old:
             continue
-        mean = float(np.mean([ratings[t] for t in old]))
-        gone = [ratings[t] for t in old - teams]
-        for t in teams:
-            out[t] = (ratings[t] + (mean - ratings[t]) * config.SEASON_REGRESSION if t in old
-                      else float(np.mean(gone)) if gone else mean)
-        # Düşenler ortalamanın altında olduğu için kalanların yaklaşması lig ortalamasını oynatır; geri alınır.
-        if len(old) == len(teams):
-            shift = mean - float(np.mean([out[t] for t in teams]))
-            for t in teams:
-                out[t] += shift
+        gone = [ratings[t] for t in old - teams] or [ratings[t] for t in old]
+        out |= {t: float(np.mean(gone)) for t in teams if t not in ratings}
     return out
 
 
@@ -123,8 +115,9 @@ class EloRun:
         i = bisect_right(dates, moment)
         return values[i - 1] if i else None
 
-    def league_means(self, season: int) -> dict[str, float]:
-        return {lg: float(np.mean([self.final[t] for t in teams])) for lg, teams in self.members[season].items()}
+    def league_mean(self, season: int, league: str, day: str) -> float:
+        """Ligin o sezonki takımlarının, `day` gününden önceki Elo ortalaması."""
+        return float(np.mean([self.log[t][1][max(bisect_left(self.log[t][0], day) - 1, 0)] for t in self.members[season][league]]))
 
 
 def run_pool(matches: pd.DataFrame) -> EloRun:

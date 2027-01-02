@@ -92,11 +92,23 @@ def test_starting_elo_learns_league_gap_from_uefa_matches():
     assert np.mean([elo[t] for t in TEAMS]) == pytest.approx(config.ANCHOR_ELO)
 
 
-def test_season_regression_and_promotion():
-    out = ee.start_season({"a": 1600, "b": 1400, "c": 1200}, {"L": {"a", "b", "c"}}, {"L": {"a", "b", "d"}})
-    assert out["a"] - out["b"] == pytest.approx(160)   # 200 farkın %20'si silindi
-    assert out["d"] == min(out[t] for t in "abd")      # yükselen, düşenin yerini alır
-    assert np.mean([out[t] for t in "abd"]) == pytest.approx(1400)
+def test_new_season_changes_nobody_and_places_promoted_teams():
+    before, now = {"L": {"a", "b", "c"}}, {"L": {"a", "b", "d"}}
+    out = ee.start_season({"a": 1600.0, "b": 1400.0, "c": 1200.0}, before, now)
+    assert out == {"a": 1600.0, "b": 1400.0, "c": 1200.0, "d": 1200.0}   # hiç Elo'su olmayan, düşenin yerini alır
+    assert ee.start_season(out, now, {"L": {"a", "b", "c"}}) == out        # geri dönen takım kendi Elo'suyla gelir
+
+
+def test_team_elo_changes_only_in_matches():
+    """Yaz arası, devre arası ve milli ara: takımın Elo'su yalnızca kendi maçında değişir."""
+    rows = [*season(1, 2025, (2, 0)), *season(31, 2026, (0, 1)), match(60, "TUR-1", "2026-12-20", "goztepe", "konyaspor", 2, 0)]
+    run = ee.run_pool(table(rows))
+    for team in TEAMS:
+        played = set(run.games.loc[(run.games["home_team_id"] == team) | (run.games["away_team_id"] == team), "date"].str[:10])
+        days = [d.strftime("%Y-%m-%d") for d in pd.date_range("2025-09-01", "2027-06-30")]
+        elo = [run.at(team, d + "T23:59:59Z") for d in days]
+        moved = {d for d, a, b in zip(days[1:], elo, elo[1:]) if a is not None and a != b}
+        assert moved and moved <= played
 
 
 def test_awarded_matches_are_skipped():
@@ -703,3 +715,83 @@ def test_contract_positions_match_config():
     player = schemas["league"]["properties"]["players"]["items"]["properties"]
     assert player["primary_position"]["enum"] == list(config.POSITIONS)
     assert schemas["players"]["items"]["properties"]["age"]["type"] == ["integer", "null"]
+
+
+# --- Maç yoksa değişim yok, kaçırılan maçta değer kaybı ---
+
+def long_season(year=2026, weeks=40, first_id=100):
+    """Göztepe ve diğerleri arasında haftada bir maç; her takım her hafta oynar."""
+    pairs = [(TEAMS[0], TEAMS[1]), (TEAMS[2], TEAMS[3])]
+    days = pd.date_range(f"{year - 1}-12-01", periods=weeks, freq="7D")
+    return [match(first_id + 2 * w + i, "TUR-1", d.strftime("%Y-%m-%d"), *(p if w % 2 else p[::-1]), 1, 1, season=year - 1 if d < pd.Timestamp(f"{year}-07-01") else year)
+            for w, d in enumerate(days) for i, p in enumerate(pairs)]
+
+
+def absent_model(out_from=20, out_to=32, international=None):
+    """109, `out_from`-`out_to` haftalarında takımı oynarken sahada yoktur."""
+    run = ee.run_pool(table(long_season()))
+    rows = lineup_rows(run)
+    week = (rows["event_id"] - 100) // 2
+    rows = rows[~((rows["player_id"] == 109) & week.between(out_from, out_to - 1))]
+    return make_model_from(run, rows)
+
+
+def make_model_from(run, lineups, today=TODAY):
+    ids = sorted(set(lineups["player_id"]))
+    squads = pd.DataFrame([(TEAMS[p // 100 - 1], p) for p in ids], columns=["team_id", "player_id"])
+    registry = pd.DataFrame({"player_id": ids, "name": [f"P{i}" for i in ids], "birth_date": "2001-01-01", "group": "MID"})
+    return pe.PlayerModel(run, lineups, squads, registry, today)
+
+
+def test_value_falls_after_the_third_missed_match_and_recovers():
+    model = absent_model()
+    i = list(model.pid).index(109)
+    missed = model.missed[model.missed["index"] == i]
+    assert missed["count"].tolist() == list(range(1, 13))               # oynayınca sıfırlanır
+    steps = np.array([model.values(d)[0][i] / model.values(d - 1)[0][i] for d in missed["day"]])
+    assert steps[:3] == pytest.approx(1) and steps[3:] == pytest.approx(1 - config.VALUE_MISSED_LOSS)
+    low, before = model.values(missed["day"].max())[0][i], model.values(missed["day"].min() - 1)[0][i]
+    back = model.values(model.today)[0][i]
+    assert low < back <= before * 1.02                                   # oynadıkça geri gelir
+    elo = [model.snapshot(d)["player_elo"][i] for d in range(missed["day"].min() - 1, missed["day"].max() + 1)]
+    assert np.ptp(elo) == 0                                              # kaçırılan maç Elo'yu değiştirmez
+
+
+def test_loss_of_an_absent_player_is_capped():
+    model = absent_model(12, 40)
+    i = list(model.pid).index(109)
+    day = model.missed.loc[model.missed["index"] == i, "day"]
+    assert model.missed.loc[model.missed["index"] == i, "count"].max() == 28
+    ratio = model.values(model.today)[0][i] / model.values(day.min() - 1)[0][i]
+    assert ratio == pytest.approx(max(1 - config.VALUE_MISSED_LOSS_CAP, (1 - config.VALUE_MISSED_LOSS) ** 25))
+
+
+def test_cap_is_reached(monkeypatch):
+    monkeypatch.setattr(config, "VALUE_MISSED_LOSS", 0.05)
+    model = absent_model(12, 40)
+    i = list(model.pid).index(109)
+    day = model.missed.loc[model.missed["index"] == i, "day"].min()
+    assert model.values(model.today)[0][i] / model.values(day - 1)[0][i] == pytest.approx(1 - config.VALUE_MISSED_LOSS_CAP)
+
+
+def test_no_match_no_change():
+    """Kulübünün maçı olmayan günlerde ne Elo ne değer değişir."""
+    model = absent_model(0, 0)
+    played = set(model.rows["day"])
+    for day in range(model.day0 + config.PLAYER_HISTORY_WARMUP_DAYS + 1, model.today + 1):
+        if day not in played:
+            (a, b, _), (c, d, _) = model.day_state(day - 1), model.day_state(day)
+            assert np.array_equal(a, c) and np.array_equal(b, d)
+
+
+def test_later_matches_do_not_rewrite_the_past(monkeypatch):
+    """Bir günün Elo'su, sonradan oynanan maçlar bilinse de bilinmese de aynıdır."""
+    monkeypatch.setattr(config, "CALIBRATION_SEASONS", 1)   # başlangıç Elo'ları, kesme gününden önce bitmiş sezondan
+    matches = table(long_season())
+    full_run = ee.run_pool(matches)
+    lineups = lineup_rows(full_run, scorers=(109, 209))
+    cut = pd.Timestamp("2026-08-10")
+    late = matches["date"].str[:10] > cut.strftime("%Y-%m-%d")
+    early = matches.assign(status=matches["status"].mask(late, "SCHEDULED"))
+    full, then = make_model_from(full_run, lineups), make_model_from(ee.run_pool(early), lineups, cut)
+    assert then.snapshot(then.today)["player_elo"].to_numpy() == pytest.approx(full.snapshot(then.today)["player_elo"].to_numpy(), abs=1e-9)

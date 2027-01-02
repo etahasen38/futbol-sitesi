@@ -33,9 +33,8 @@ def read_matches(path: Path) -> pd.DataFrame:
 
 def load_matches() -> pd.DataFrame:
     """Cache'teki bütün maçlar, tarih sırasında."""
-    first = config.CURRENT_SEASON - config.HISTORY_SEASON_COUNT
     frames = [read_matches(p) for p in sorted(config.MATCHES_DIR.glob("*/*.csv"))
-              if p.parent.name in config.COMPETITIONS and first <= int(p.stem) <= config.CURRENT_SEASON]
+              if p.parent.name in config.COMPETITIONS and config.FIRST_SEASON <= int(p.stem) <= config.CURRENT_SEASON]
     if not frames:
         raise FileNotFoundError(2, "maç cache'i boş", str(config.MATCHES_DIR))
     return pd.concat(frames).sort_values(["date", "event_id"]).reset_index(drop=True)

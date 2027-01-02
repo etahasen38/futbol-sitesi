@@ -226,7 +226,7 @@ def test_missing_position_is_null_in_national_strength():
 
 
 def test_national_fetch_caches_past_years_and_survives_outage(web, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(config, "NATIONAL_YEARS", 1)
+    monkeypatch.setattr(config, "NATIONAL_FIRST_YEAR", 2025)
     monkeypatch.setattr(config, "NATIONAL_COMPETITIONS", {"uefa.nations": (2.0, "UEFA", False)})
     for year in (2025, 2026):
         web.events["uefa.nations", year] = [national_event(year * 10 + i, "Spain", "Andorra", (2, 0), "Spain", day=f"{year}-06-1{i}")

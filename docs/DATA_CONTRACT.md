@@ -625,9 +625,10 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 - **Atalet:** her maçta değer, hedefle arasındaki farkın %12'sini kapatır. Gol +%0,8, asist +%0,5 ekler; bu pay takım sonucuna bağlı değildir. Bir maçtaki toplam değişim lig maçında en çok +%3,5 / −%2,5, UEFA maçında +%5 / −%3 olur ve hiçbir maçta +2,5 / −2 milyon euroyu geçmez.
 - **Gol/asist koruması:** gol ya da asist yapan oyuncunun değeri o maçta düşmez. Kırmızı kart gören ya da kendi kalesine atan bu korumadan yararlanmaz.
 - **İlk değerleme:** kayıtlardaki ilk 15 maçında değer, hedeflerin son maçlara ağırlık veren ortalamasıdır ve yukarıdaki sınırlar uygulanmaz. Bu dönemde `value_delta` ve `value_delta_7d` `null` olur.
+- **Kaçırılan maç:** oyuncunun kulübü resmi maç oynarken 0 dakika aldığı art arda maçlar sayılır (`consecutive_missed_team_matches`, dosyaya yazılmaz). İlk 3 maçta değer değişmez; 4. maçtan başlayarak her maçta %2 düşer, geri kazanılmamış toplam kayıp en çok %35'tir. Oyuncu süre alınca sayaç sıfırlanır ve değer, oynadıkça olağan sınırlarla hedefine döner. Kulüp değişince sayaç baştan başlar; sezon içinde gelen oyuncunun yeni kulübündeki ilk maçından öncesi sayılmaz. Bu düşüş `market_value_eur`, `value_delta_7d`, `history` ve dönem toplamlarında vardır, `recent_matches` ve maç dosyalarında satırı yoktur.
 - **Milli maç:** fark, gol ve asist payları maçın ağırlığıyla çarpılır, fark payı oynanan dakikayla da orantılıdır; ağırlığı 1,1 ve üstü olan maçta UEFA sınırları geçerlidir.
 
-`player_elo` **yalnızca oyuncunun oynadığı resmi maçta değişir**: lig, UEFA, Dünya Kupası, kıta kupaları, elemeler ve Uluslar Ligi. Transfer, lig değişikliği, sezon başı, kaçırılan maç, hazırlık maçı ve öteki takımların sonuçları onu değiştirmez.
+`player_elo` **yalnızca oyuncunun oynadığı resmi maçta değişir**: lig, UEFA, Dünya Kupası, kıta kupaları, elemeler ve Uluslar Ligi. Transfer, lig değişikliği, sezon başı, kaçırılan maç, hazırlık maçı ve öteki takımların sonuçları onu değiştirmez. Sonradan oynanan maçlar geçmiş bir günün Elo'sunu da değiştirmez. Takım Elo'su da yalnızca takımın kendi maçında değişir; sezon başında lig ortalamasına çekilmez.
 
 - **Üç payı vardır:** takım sonuçları, süre ve mevki performansı. Takım sonuçlarının payı oyuncunun kayıtlardaki ilk maçında kulübünün seviyesinden başlar, sonra oyuncuyla birlikte taşınır. Her kulüp maçında, oynadığı dakikayla orantılı olarak, takımının sonucu ile oyuncunun kendi seviyesine ve rakibin gücüne göre beklenen sonuç arasındaki fark `RESULT_K` ile eklenir.
 - **Tek maç tavanı:** bir maç Elo'yu en çok 30 değiştirir (`MATCH_ELO_LIMIT`); artan fark sonraki maçlara kalır.
@@ -635,13 +636,13 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 
 | Mevki | Ölçülenler (ağırlıklar `SCORE_WEIGHTS`) |
 |---|---|
-| `GK` | isabetli şutta beklenenden fazla kurtarış, sahadayken yenen gol ve gol farkı, gol yememe, kurtarış sayısı |
-| `CB` | sahadayken yenen gol ve gol farkı, faul ve kart, gol, asist |
-| `LB`, `RB` | sahadayken yenen gol ve gol farkı, asist, kilit pas, faul ve kart, gol |
-| `DM`, `CM`, `AM` | sahadayken gol farkı, kilit pas, gol, asist, kazanılan faul; `DM` ve `CM`'de faul ve kart, `AM`'de isabetli şut |
-| `LW`, `RW`, `ST` | gol, asist, isabetli şut, şut, kilit pas, kazanılan faul |
+| `GK` | isabetli şutta beklenenden fazla kurtarış, sahadayken yenen gol, gol yememe, ayarlı gol farkı, kurtarış sayısı, faul ve kart |
+| `CB` | sahadayken yenen gol, ayarlı gol farkı, faul ve kart, gol yememe, gol, asist |
+| `LB`, `RB` | sahadayken yenen gol, ayarlı gol farkı, asist, kilit pas, faul ve kart, gol yememe, gol |
+| `DM`, `CM`, `AM` | ayarlı gol farkı, kilit pas, gol, asist, kazanılan faul; `DM` ve `CM`'de sahadayken yenen gol ile faul ve kart, `AM`'de isabetli şut |
+| `LW`, `RW`, `ST` | gol, asist, isabetli şut, şut, kilit pas, ayarlı gol farkı, kazanılan faul |
 
-  Yenen ve atılan gol rakibin Elo'suna göre beklenenle karşılaştırılır. Kilit pas `TUR-1`, `BEL-1` ve `SCO-1` maçlarında, şut ve kurtarış bazı UEFA eleme ve milli maçlarda yoktur. Top kapma, pas arası, uzaklaştırma, pas yüzdesi ve çalım kaynakta oyuncu başına hiç yoktur.
+  Ayarlı gol farkı (`adjusted_plus_minus`): oyuncu sahadayken takımının attığı ve yediği gollerin farkı ile rakibin Elo'suna göre beklenen fark arasındaki fark. Yenen gol de beklenenle karşılaştırılır. Kilit pas `TUR-1`, `BEL-1` ve `SCO-1` maçlarında, şut ve kurtarış bazı UEFA eleme ve milli maçlarda yoktur. Top kapma, pas arası, uzaklaştırma, pas yüzdesi ve çalım kaynakta oyuncu başına hiç yoktur.
 - **Zaman maçla ölçülür.** Süre ve performans payları takvimle eskimez; yaz arası, devre arası ve milli ara Elo'yu değiştirmez.
 - **Transfer:** oyuncu daha güçlü ya da daha zayıf takıma Elo'suyla aynen gelir. Takımından zayıf görünen oyuncu kazandıkça yükselir, güçlü görünen beklenenin altında kaldıkça düşer. Daha zayıf takıma geçenin değerinde eski ligin ölçeği, getirdiği fark durdukça geçerli kalır.
 - **Hiç oynamamış oyuncu** takımının sezon başındaki seviyesinde bir yedek sayılır.
@@ -1044,7 +1045,7 @@ Sezonun başlamış her haftası için bir kayıt; sonuncusu `current_round`'dur
 
 - **Hafta:** o hafta bu ligin bir takımıyla lig ya da UEFA maçına çıkanlar. `team_id` o haftaki takımdır. Dış ligden yeni gelen (`is_external_uefa`), 270 dakikadan önce girmez.
 - **Sezon:** bu sezonki bütün resmi maçların toplamı, oyuncunun bugünkü takımıyla. Bu sezon lig ve UEFA'da en az 270 dakika oynayanlar girer; `minutes` bu listede yalnızca lig ve UEFA'dır.
-- Dönemdeki bir maçında değişimi `null` olan oyuncunun toplamı da `null`'dır ve o listeye girmez: kayıtlara bu sezon giren oyuncunun `elo_delta`'sı, sezon başında ilk değerleme dönemini (15 maç) bitirmemiş oyuncunun `value_delta`'sı yoktur.
+- Dönemdeki bir maçında değişimi `null` olan oyuncunun toplamı da `null`'dır ve o listeye girmez: kayıtlara bu sezon giren oyuncunun `elo_delta`'sı, sezon başında ilk değerleme dönemini (15 maç) bitirmemiş oyuncunun `value_delta`'sı yoktur. `value_delta`, dönemin sonu ile başının farkıdır; kaçırılan maçlardaki düşüş de içindedir.
 
 ```json schema=weekly
 {

@@ -47,11 +47,30 @@ def test_signals_of_a_position(position, better):
     assert scores(match.assign(**better), fitted)[0] > scores(match, fitted)[0]
 
 
-def test_striker_is_not_judged_by_goals_conceded():
+def effect(position, fitted, rows, **change):
+    """Tek maçta bir istatistiğin değişmesinin mevki skoruna etkisi."""
+    match = rows[rows["position"] == position].head(1).assign(goals=0, assists=0, goals_for=1, goals_against=1)
+    return scores(match.assign(**change), fitted)[0] - scores(match, fitted)[0]
+
+
+def test_positions_are_judged_by_their_own_job():
     rows = games()
     fitted = performance.fit(rows, rows["position"])
-    match = rows[rows["position"] == "ST"].head(1)
-    assert scores(match.assign(goals_against=0), fitted)[0] == pytest.approx(scores(match.assign(goals_against=5), fitted)[0])
+    conceded = {p: effect(p, fitted, rows, goals_against=2) for p in config.POSITIONS}
+    scored = {p: effect(p, fitted, rows, goals=1, goals_for=2) for p in config.POSITIONS}
+    assert all(x < 0 for x in conceded.values())                       # adjusted_plus_minus her mevkide vardır
+    assert max(conceded[p] for p in ("GK", "CB", "LB", "RB", "DM")) < 1.5 * conceded["ST"]
+    assert scored["ST"] > -2 * conceded["ST"] and -conceded["CB"] > 0.5 * scored["CB"]
+
+
+def test_plus_minus_is_measured_against_the_expectation():
+    rows = games()
+    fitted = performance.fit(rows, rows["position"])
+    for position in config.POSITIONS:
+        assert config.SCORE_WEIGHTS[position]["adjusted_plus_minus"] > 0
+        assert effect(position, fitted, rows, goals_for=2) > 0
+    match = rows[rows["position"] == "DM"].head(1)                     # aynı skor, güçlü rakibe karşı daha değerli
+    assert scores(match.assign(expected_scored=0.7), fitted)[0] > scores(match.assign(expected_scored=2.5), fitted)[0]
 
 
 def test_stronger_opponent_excuses_goals_conceded():

@@ -43,17 +43,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.552),
-    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.44),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.441),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.518),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.466),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.849),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.387),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.486),
-    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.552),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.361),
+    League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.345),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.374),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.416),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.384),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.697),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.319),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.41),
+    League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.42),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 1.067, split_after=33),
+           386_480_000, 0.925, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -94,11 +94,12 @@ def season_code(start_year: int) -> str:
     return f"{start_year % 100:02d}{(start_year + 1) % 100:02d}"
 
 
-HISTORY_SEASON_COUNT = 5
-LINEUP_SEASON_COUNT = 2  # maç kadroları: güncel sezon ve bir önceki
+# Başlangıçlar sabittir. "Son 5 sezon" gibi kayan bir pencere, yeni sezon açılınca herkesin Elo'sunu maçsız değiştirirdi.
+FIRST_SEASON = 2021
+FIRST_LINEUP_SEASON = 2025  # maç kadroları bu sezondan başlar; mevki ölçeği de bu sezonun tamamından ölçülür
 CURRENT_SEASON = season_start_year()
-HISTORY_SEASONS = list(range(CURRENT_SEASON - HISTORY_SEASON_COUNT, CURRENT_SEASON))
-LINEUP_SEASONS = list(range(CURRENT_SEASON - LINEUP_SEASON_COUNT + 1, CURRENT_SEASON + 1))
+HISTORY_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON))
+LINEUP_SEASONS = list(range(FIRST_LINEUP_SEASON, CURRENT_SEASON + 1))
 
 FOOTBALL_DATA_URL = "https://football-data.co.uk/mmz4281/{season}/{league}.csv"
 ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}"
@@ -116,7 +117,6 @@ MIN_PLAYERS_PER_TEAM = 15
 K_BASE = 20.0
 DERBY_FACTOR = 1.15
 HOME_ADVANTAGE = 65.0
-SEASON_REGRESSION = 0.20   # sezon başında takım kendi liginin ortalamasına bu oranda yaklaşır
 ANCHOR_LEAGUE, ANCHOR_ELO = "ENG-1", 1700.0  # başlangıçta bu ligin ortalaması; diğerleri buna göre öğrenilir
 # Başlangıç Elo'ları ilk iki sezonun lig + UEFA sonuçlarından tek seferde kestirilir (Bradley-Terry).
 CALIBRATION_SEASONS = 2
@@ -168,7 +168,7 @@ EXTRA_TIME_SHARE = 1 / 3         # uzatmada beklenen gol, 90 dakikanınkinin bu 
 
 # --- Milli takımlar ---
 # Kulüp Elo'sundan ayrı bir ölçektir: ilk yılların sonuçlarından kestirilir, UEFA ülkelerinin ortalaması sabitlenir.
-NATIONAL_YEARS = 5               # bu kadar yıl önceki 1 Ocak'tan bugüne
+NATIONAL_FIRST_YEAR = 2021       # 1 Ocak'tan bugüne; sabittir, yılbaşında milli Elo değişmez
 NATIONAL_CALIBRATION_YEARS = 2
 NATIONAL_ANCHOR = ("UEFA", 1600.0)
 NATIONAL_PRIOR_SD = 300.0        # ülkelerin kendi konfederasyonlarının ortalamasından sapması
@@ -241,7 +241,7 @@ SECONDARY_MIN_MINUTES = 150   # ...ve en az bu kadar dakika
 # Bütün istatistikler üstel ağırlıklıdır: FORM_HALF_LIFE_MATCHES önceki maç yarım sayılır.
 # Zaman takvimle değil maçla ölçülür: kulübün maçı yokken (yaz arası, devre arası, milli ara) hiçbir pay eskimez.
 FORM_HALF_LIFE_MATCHES = 25  # süre payında kulübün, performansta oyuncunun oynadığı maç sayısı
-POSITION_HALF_LIFE_DAYS = 180  # yalnızca hangi mevkinin asıl sayılacağı için
+POSITION_HALF_LIFE_MATCHES = 25  # asıl mevki: oyuncunun bu kadar maç önceki ilk 11 dakikaları yarım sayılır
 TEAM_FORM_MATCHES = 10    # takımın payı son bu kadar maçtaki Elo'sunun ortalamasıdır; tek sonuç oyuncuyu cezalandırmaz
 TEAM_WEIGHT = 0.50        # 1.0 olsaydı güçlü takımın her oyuncusu şişerdi
 ROLE_WEIGHT = 100.0       # takımının her dakikasını oynayan +50, hiç oynamayan -50
@@ -250,19 +250,22 @@ RESERVE_SHARE = 0.20
 PERFORMANCE_ELO = 60.0    # mevkisindeki düzenli oyunculardan bir standart sapma iyi olmanın karşılığı (performance.py)
 STATS_PRIOR_MINUTES = 900 # az oynayanın skoru mevki ortalamasına bu ağırlıkla çekilir
 # Mevki skorunun sinyalleri ve ağırlıkları. Kaynakta oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım yoktur.
-# defending: sahadayken yenen golün rakibe göre beklenenden azlığı; goal_difference: aynısının atılan golle birlikte olanı;
-# shot_stopping: isabetli şutlarda ortalama kaleciden fazla kurtarış; discipline: faul ve kartlar (eksi)
-_FULL_BACK = {"defending": 0.30, "goal_difference": 0.15, "assists": 0.18, "key_passes": 0.17, "goals": 0.05, "discipline": 0.15}
-_WINGER = {"goals": 0.30, "assists": 0.20, "shots_on_target": 0.12, "shots": 0.10, "key_passes": 0.20, "fouled": 0.08}
+# adjusted_plus_minus: oyuncu sahadayken atılan ve yenen gollerin, rakibin Elo'suna göre beklenen gol farkından farkı;
+# defending: bunun yalnızca yenen gol kısmı; shot_stopping: isabetli şutlarda ortalama kaleciden fazla kurtarış;
+# discipline: faul ve kartlar (eksi)
+_FULL_BACK = {"defending": 0.25, "adjusted_plus_minus": 0.20, "clean_sheet": 0.05, "assists": 0.17, "key_passes": 0.17,
+              "goals": 0.04, "discipline": 0.12}
+_WINGER = {"goals": 0.27, "assists": 0.19, "shots_on_target": 0.11, "shots": 0.08, "key_passes": 0.19, "fouled": 0.06,
+           "adjusted_plus_minus": 0.10}
 SCORE_WEIGHTS = {
-    "GK": {"shot_stopping": 0.35, "defending": 0.30, "goal_difference": 0.10, "clean_sheet": 0.15, "saves": 0.10},
-    "CB": {"defending": 0.50, "goal_difference": 0.20, "goals": 0.075, "assists": 0.075, "discipline": 0.15},
+    "GK": {"shot_stopping": 0.32, "defending": 0.25, "clean_sheet": 0.18, "adjusted_plus_minus": 0.10, "saves": 0.10, "discipline": 0.05},
+    "CB": {"defending": 0.38, "adjusted_plus_minus": 0.25, "clean_sheet": 0.10, "goals": 0.06, "assists": 0.06, "discipline": 0.15},
     "LB": _FULL_BACK, "RB": _FULL_BACK,
-    "DM": {"goal_difference": 0.50, "key_passes": 0.15, "goals": 0.10, "assists": 0.10, "fouled": 0.05, "discipline": 0.10},
-    "CM": {"goal_difference": 0.35, "key_passes": 0.20, "goals": 0.20, "assists": 0.15, "fouled": 0.05, "discipline": 0.05},
-    "AM": {"goal_difference": 0.15, "key_passes": 0.20, "goals": 0.30, "assists": 0.20, "shots_on_target": 0.10, "fouled": 0.05},
+    "DM": {"adjusted_plus_minus": 0.38, "defending": 0.15, "key_passes": 0.15, "goals": 0.08, "assists": 0.09, "fouled": 0.05, "discipline": 0.10},
+    "CM": {"adjusted_plus_minus": 0.30, "defending": 0.05, "key_passes": 0.20, "goals": 0.20, "assists": 0.15, "fouled": 0.05, "discipline": 0.05},
+    "AM": {"goals": 0.30, "assists": 0.20, "key_passes": 0.20, "adjusted_plus_minus": 0.15, "shots_on_target": 0.10, "fouled": 0.05},
     "LW": _WINGER, "RW": _WINGER,
-    "ST": {"goals": 0.45, "assists": 0.15, "shots_on_target": 0.15, "shots": 0.10, "key_passes": 0.10, "fouled": 0.05},
+    "ST": {"goals": 0.42, "assists": 0.13, "shots_on_target": 0.14, "shots": 0.09, "key_passes": 0.08, "fouled": 0.04, "adjusted_plus_minus": 0.10},
 }
 FOUL_CARD_SHARE, RED_CARD_WEIGHT = 0.15, 3.0   # sarı kart = 1
 SCORE_MIN_MATCHES = 8                          # yayılım, en az bu kadar 90 dakika oynayanlardan ölçülür
@@ -332,6 +335,11 @@ VALUE_LEAGUE_RELIEF, VALUE_LEAGUE_RELIEF_UEFA = 0.10, 0.10
 VALUE_ABSENCE_RELIEF, VALUE_ABSENCE_SHARE = 0.35, 0.75
 # Mevkisinin ilk %5'ine ve %1'ine giren oyuncuda her 100 Elo için ek üstel artış; 27 yaştan sonra azalır
 VALUE_TAIL = ((0.95, 0.25), (0.99, 0.25))
+# Eşikler, mevki başına değer Elo'su; `--calibrate-market` bugünkü dağılımdan hesaplar
+VALUE_TAIL_ELO = {
+    "GK": (1823, 1900), "CB": (1798, 1885), "LB": (1827, 1908), "RB": (1815, 1910), "DM": (1864, 1954),
+    "CM": (1799, 1943), "AM": (1839, 1976), "LW": (1846, 1932), "RW": (1835, 2003), "ST": (1800, 1947),
+}
 VALUE_TAIL_AGES = (27, 31)                    # ilk yaşa kadar tam, ikincide sıfır
 VALUE_ATTACK_POSITIONS = ("ST", "LW", "RW", "AM")
 VALUE_ATTACK_PREMIUM = 0.20                   # parlaklığı tam olan genç hücumcuya
@@ -356,6 +364,10 @@ VALUE_SCORER_FLOOR = 0.001                      # gol ya da asist yapanın maçt
 VALUE_LEAGUE_LIMITS = (0.025, 0.035)            # lig maçında en çok düşüş ve artış oranı
 VALUE_UEFA_LIMITS = (0.03, 0.05)
 VALUE_MATCH_LIMIT_EUR = (2_000_000, 2_500_000)  # tek maçta en çok düşüş ve artış, oran ne olursa olsun
+# Kulübü resmi maç oynarken art arda 0 dakika alan oyuncunun değeri: ilk VALUE_MISSED_FREE maçta değişmez, sonraki her maçta
+# VALUE_MISSED_LOSS düşer, toplam kayıp VALUE_MISSED_LOSS_CAP'i geçmez. Oynadıkça değer, hedefine doğru olağan adımlarla döner.
+VALUE_MISSED_FREE = 3
+VALUE_MISSED_LOSS, VALUE_MISSED_LOSS_CAP = 0.02, 0.35
 VALUE_INTERNATIONAL_CUP_WEIGHT = 1.1            # ağırlığı en az bu olan milli maçta UEFA sınırları geçerlidir
 
 # Yaş çarpanı: yeniden satış değeri. Noktalar yaş ortalarıdır (27.5 = 27 yaşındaki oyuncu), aradakiler doğrusal bulunur.

@@ -20,7 +20,7 @@ from common import setup_logging
 from contract import ContractError, check_outputs
 from elo_engine import build_teams, month_ends, run_pool, team_history
 from national_engine import build_national, country_names, player_games
-from player_engine import PlayerModel, market_factors
+from player_engine import PlayerModel, market_factors, tail_thresholds
 from simulate import simulate_league
 from strength import team_charts
 from teams import TeamRegistry
@@ -135,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         log.error("%s yok; önce --skip-fetch olmadan çalıştır.", e.filename)
         return 1
     if args.calibrate_market:
+        print("VALUE_TAIL_ELO:", thresholds := tail_thresholds(model))
+        model.set_tail(thresholds)
         for code, factor in market_factors(model).items():
             print(f"{code}: {factor}")
         return 0

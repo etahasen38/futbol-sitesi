@@ -40,7 +40,7 @@ def number(value, digits: int | None = None):
     """JSON sayısı: eksik değer null, digits=None ise tam sayı."""
     if pd.isna(value):
         return None
-    return int(value) if digits is None else round(float(value), digits)
+    return int(value) if digits is None else round(float(value), digits) + 0.0  # -0.0 yazılmaz
 
 
 def pick(row: dict, fields: dict) -> dict:

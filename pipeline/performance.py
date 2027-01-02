@@ -40,7 +40,7 @@ def _signals(rows: pd.DataFrame, save_rate: float) -> pd.DataFrame:
     scored = column("goals_for").fillna(rows["scored"] * part)
     expected = rows["expected_conceded"] * part
     out["defending"] = expected - against
-    out["goal_difference"] = scored - rows["expected_scored"] * part + out["defending"]
+    out["adjusted_plus_minus"] = scored - rows["expected_scored"] * part + out["defending"]
     out["clean_sheet"] = ((against == 0) - np.exp(-expected)).where(rows["minutes"] >= config.CLEAN_SHEET_MIN_MINUTES, 0.0)
     out["saves"] = column("saves")
     out["shot_stopping"] = out["saves"] - save_rate * (out["saves"] + against)

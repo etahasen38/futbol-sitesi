@@ -41,7 +41,7 @@ def as_of(fixtures: pd.DataFrame, day: int) -> pd.DataFrame:
 
 
 def elo_at(run: EloRun, teams: list[str], day: int) -> dict[str, float]:
-    """Takımların `day` günü sonundaki Elo'su. Yeni sezonun ayarı ilk maçıyla girdiği için daha erken bir gün sorulmaz."""
+    """Takımların `day` günü sonundaki Elo'su. İlk maçından önceki günler için o maçtaki başlangıç Elo'su."""
     moment = day_text(day) + "T23:59:59Z"
     return {t: elo if (elo := run.at(t, moment)) is not None else run.log[t][1][0] for t in teams}
 
@@ -103,15 +103,16 @@ def movers(rows: pd.DataFrame, count: int) -> dict[str, list[dict]]:
     return out
 
 
-def total_changes(model: PlayerModel, changes: pd.DataFrame, last_day: int) -> pd.DataFrame:
-    """Dönem satırlarını oyuncu başına toplar. Bir maçında bile değişimi bilinmeyen oyuncunun toplamı da bilinmez."""
+def total_changes(model: PlayerModel, changes: pd.DataFrame, first_day: int, last_day: int) -> pd.DataFrame:
+    """Dönem satırlarını oyuncu başına toplar. Bir maçında bile değişimi bilinmeyen oyuncunun toplamı da bilinmez.
+
+    Değer, kaçırılan maçlarda da düşebildiği için satırlardan toplanmaz; dönemin sonu ile başının farkıdır."""
     g = changes.groupby("player_id")
     out = g[["minutes", "goals", "assists"]].sum()
-    for column, digits in (("elo_delta", 1), ("value_delta", None)):
-        total = g[column].sum().where(g[column].count() == g.size())
-        out[column] = total.round(digits) if digits else round_change(total)
-    elo, value, _ = model.day_state(last_day)
+    out["elo_delta"] = g["elo_delta"].sum().where(g["elo_delta"].count() == g.size()).round(1)
+    (elo, value, _), (_, before, settled) = model.day_state(last_day), model.day_state(first_day - 1)
     i = np.searchsorted(model.pid, out.index)
+    out["value_delta"] = np.where(settled[i], round_change(value[i] - before[i]), np.nan)
     return out.assign(elo=elo[i], value=round_value(value[i])).reset_index()
 
 
@@ -128,7 +129,7 @@ def week_movers(model: PlayerModel, league: str, first_day: int, last_day: int) 
     changes = model.season_changes()
     changes = changes[changes["day"].between(first_day, last_day)]
     team = changes[changes["league"] == league].groupby("player_id")["team_id"].last()
-    rows = total_changes(model, changes[changes["player_id"].isin(team.index)], last_day)
+    rows = total_changes(model, changes[changes["player_id"].isin(team.index)], first_day, last_day)
     rows["team_id"] = rows["player_id"].map(team)
     return movers(rows[~unproven(model, rows["player_id"]).astype(bool)], config.WEEKLY_MOVERS)
 
@@ -137,7 +138,7 @@ def season_movers(model: PlayerModel, count: int, league: str | None = None) -> 
     """Sezonun bütün maçlarının toplamı; oyuncular bugünkü takımlarıyla. Sezon içinde kayda giren oyuncunun
     karşılaştırılacak bir sezon başı yoktur, listeye girmez."""
     changes = model.season_changes()
-    rows = total_changes(model, changes, model.today)
+    rows = total_changes(model, changes, int(changes["day"].min()), model.today)
     club = changes[changes["event_id"] >= 0].groupby("player_id")["minutes"].sum()
     rows = rows.merge(model.players[["player_id", "team_id", "league"]], on="player_id")
     rows["minutes"] = rows["player_id"].map(club).fillna(0)

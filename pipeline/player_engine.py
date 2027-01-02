@@ -89,10 +89,14 @@ class PlayerModel:
         self.league_of = {t: lg for lg, teams in members.items() for t in teams}
         self.rows = self._join(lineups)
         self.rows = self.rows[self.rows["day"] <= self.today].reset_index(drop=True)
+        self.guess = registry.set_index("player_id")["group"].map(config.GROUP_POSITION).dropna().to_dict()
         self.players = self._roster(squads, registry)
         self.international = self._international(international)
         self.position_fit: performance.Fit | None = None
         self._index()
+
+    def set_tail(self, thresholds: dict[str, tuple[int, ...]]) -> None:
+        self._tail = pd.DataFrame(thresholds, index=[q for q, _ in config.VALUE_TAIL]).T
 
     # --- Hazırlık ---
 
@@ -122,8 +126,11 @@ class PlayerModel:
         self.external_day = rows[rows["league"].isna()].groupby("player_id")["day"].min()
         rows = rows.dropna(subset=["league"])
         # Rakibin gücüne göre, ortalama bir lig takımının yemesi ve atması beklenen gol
-        strength = rows["league"].map(self.run.league_means(config.CURRENT_SEASON))
-        goals = self.run.games[["home_goals", "away_goals"]].astype(float).mean()
+        # Her maç kendi günündeki lig ortalamasıyla okunur; sonraki maçlar eski maçların skorunu değiştirmez.
+        means = {k: self.run.league_mean(*k) for k in set(zip(rows["season"], rows["league"], rows["date"].str[:10]))}
+        strength = np.array([means[k] for k in zip(rows["season"], rows["league"], rows["date"].str[:10])])
+        early = self.run.games[self.run.games["season"] <= config.FIRST_LINEUP_SEASON]
+        goals = early[["home_goals", "away_goals"]].astype(float).mean()
         home = (rows["team_id"] == rows["home_team_id"]).to_numpy()
         gap = np.exp(config.ELO_TO_LOG_RATING * (rows["opponent_elo"] - strength))
         rows["expected_conceded"] = np.where(home, goals["away_goals"], goals["home_goals"]) * gap
@@ -147,7 +154,8 @@ class PlayerModel:
         first = p["player_id"].map(self.rows.groupby("player_id")["day"].min())
         p["is_external_uefa"] = p["player_id"].map(self.external_day) < first.fillna(np.inf)
 
-        weight = 0.5 ** ((self.today - self.rows["day"]) / config.POSITION_HALF_LIFE_DAYS)
+        later = self.rows.groupby("player_id").cumcount(ascending=False)
+        weight = 0.5 ** (later / config.POSITION_HALF_LIFE_MATCHES)
         spots = positions_of(self.rows.assign(weighted=self.rows["minutes"] * weight))
         p = p.join(spots, on="player_id")
         p["position_estimated"] = p["primary"].isna()
@@ -165,6 +173,20 @@ class PlayerModel:
         club = set(zip(self.rows["player_id"], self.rows["day"]))
         return rows[(rows["day"] <= self.today) & np.array([k not in club for k in zip(rows["player_id"], rows["day"])], dtype=bool)]
 
+    def _match_positions(self) -> pd.Series:
+        """Her kadro satırında oyuncunun o maç dahil o güne kadarki asıl mevkisi; `_roster` ile aynı kural."""
+        decay = 0.5 ** (1 / config.POSITION_HALF_LIFE_MATCHES)
+        out, player, sums, best = [], None, {}, "CM"
+        for pid, position, minutes in zip(self.rows["player_id"], self.rows["position"], self.rows["minutes"]):
+            if pid != player:
+                player, sums, best = pid, {}, self.guess.get(pid, "CM")
+            sums = {k: v * decay for k, v in sums.items()}
+            if isinstance(position, str):
+                sums[position] = sums.get(position, 0.0) + minutes
+                best = min(sums, key=lambda k: (-sums[k], k))
+            out.append(best)
+        return pd.Series(out, index=self.rows.index)
+
     def _index(self) -> None:
         """Günlük durumu hızlı okumak için hazırlık: takım seviyeleri ve her oyuncunun maç maç durumu."""
         r, p = self.rows, self.players
@@ -180,16 +202,23 @@ class PlayerModel:
                     for k, v in {"uefa": cup * minutes, "uefa_minutes": (cup > 0) * minutes}.items()}
         self.first = np.searchsorted(self.row_key, self.pid * DAY_BASE)
 
-        # Mevki ortalamaları ve yayılımları bütün veriden bir kez ölçülür; geçmiş günler de aynı ölçekle okunur.
-        primary = pd.Series(p["primary"].to_numpy(), index=self.pid)
-        own = r["player_id"].map(primary)
-        rated = own.notna()
+        # Her maç, oyuncunun o günkü asıl mevkisiyle ölçülür ve ölçek ilk kadro sezonunda sabitlenir. Böylece yeni maçlar
+        # ya da sonradan değişen mevki, oynanmış maçların skorunu ve oynamayanların Elo'sunu değiştirmez.
+        own = self._match_positions()
         if self.position_fit is None:
-            self.position_fit = performance.fit(r[rated], own[rated])
-        self.rows["score"] = 0.0
-        self.rows.loc[rated, "score"] = performance.match_scores(r[rated], own[rated], self.position_fit)
+            first = r["season"] == config.FIRST_LINEUP_SEASON
+            first = first if first.any() else ~first
+            self.position_fit = performance.fit(r[first], own[first])
+        self.rows["score"] = performance.match_scores(r, own, self.position_fit)
         abroad = self.international
-        self.international = abroad.assign(score=performance.match_scores(abroad, abroad["player_id"].map(primary), self.position_fit) if len(abroad) else 0.0)
+        if len(abroad):
+            at = np.searchsorted(self.row_key, abroad["player_id"].to_numpy() * DAY_BASE + abroad["day"].to_numpy(), side="right") - 1
+            known = (at >= 0) & (r["player_id"].to_numpy()[np.maximum(at, 0)] == abroad["player_id"].to_numpy())
+            guess = abroad["player_id"].map(self.guess).fillna("CM")
+            abroad_position = pd.Series(np.where(known, own.to_numpy()[np.maximum(at, 0)], guess), index=abroad.index)
+            self.international = abroad.assign(score=performance.match_scores(abroad, abroad_position, self.position_fit))
+        else:
+            self.international = abroad.assign(score=0.0)
 
         elo_rows = [(self.team_code[t], d[:10], v) for t in self.team_code
                     for d, v in zip(*self.run.log.get(t, ([], [])))]
@@ -206,7 +235,7 @@ class PlayerModel:
         usual = r[r["season"] == config.CURRENT_SEASON].dropna(subset=["position"])
         count = usual.groupby(["team_id", "position"]).size() / usual.groupby("team_id")["event_id"].nunique()
         self.slots = {k: max(1, round(v)) for k, v in count.items()}
-        self._tail: pd.DataFrame | None = None
+        self.set_tail(config.VALUE_TAIL_ELO)
         self._targets = self._path = self._usage = self._changes = None
         self._day_states: dict[int, tuple[np.ndarray, ...]] = {}
 
@@ -214,6 +243,7 @@ class PlayerModel:
         self.team_games = {self.team_code[t]: list(zip(g["day"], g["event_id"], g["season"])) for t, g in played.groupby("team_id")}
         self._levels()
         self._states()
+        self.missed = self._missed()
 
     def _levels(self) -> None:
         """Takım seviyesi (takım × gün): lig ortalaması + TEAM_WEIGHT * (takımın son maçlardaki Elo'su - lig ortalaması).
@@ -221,26 +251,63 @@ class PlayerModel:
         Yalnızca takımın kendi maç günlerinde yenilenir. Oyuncunun Elo'su buraya yalnızca ilk maçında bağlanır."""
         days = np.arange(self.day0 - 1, self.today + 1)
         form = np.array([self._team_elo(np.full(len(days), c), days, self.elo_form) for c in range(len(self.team_code))])
-        names = list(self.team_code)
-        codes: dict[str, list[int]] = {}
-        for team, league in self.league_of.items():
-            codes.setdefault(league, []).append(self.team_code[team])
-        # Küme düşen takım son oynadığı ligin ortalamasına göre değerlendirilir.
-        self.last_league = {t: lg for _, leagues in sorted(self.run.members.items()) for lg, teams in leagues.items() for t in teams}
-        self.league_base = {lg: form[c].mean(axis=0) for lg, c in codes.items()}
+        names, members = list(self.team_code), self.run.members
+        self.last_league = {t: lg for _, leagues in sorted(members.items()) for lg, teams in leagues.items() for t in teams}
+        # Her gün, o sezonun lig üyeleriyle okunur; yeni sezonun üyeleri geçmişi değiştirmez.
+        opening = {s: int(d) for s, d in zip(*(lambda g: (g.index, day_number(g)))(self.run.games.groupby("season")["date"].min()))}
+        opening[min(opening)] = days[0]  # ilk sezondan önceki günler de ilk sezonun üyeleriyle okunur
+        spans = {s: (days >= opening[s]) & (days < opening.get(s + 1, self.today + 1)) for s in sorted(members) if s in opening}
+        self.league_base = {lg: np.zeros(len(days)) for lg in config.LEAGUES}
+        league = np.empty((len(names), len(days)), dtype=object)
+        for s, span in spans.items():
+            for lg, teams in members[s].items():
+                codes = [self.team_code[t] for t in teams if t in self.team_code]
+                if span.any() and codes:
+                    self.league_base[lg][span] = form[np.ix_(codes, span)].mean(axis=0)
+                    league[np.ix_(codes, span)] = lg
         self.level = np.empty_like(form)
         self.opening_level = np.empty(len(form))
         for c, name in enumerate(names):
-            base = self.league_base[self.last_league[name]]
+            # Kapsam dışına düşen takım, son oynadığı ligin ortalamasına göre değerlendirilir.
+            own_league = pd.Series(league[c]).ffill().fillna(self.last_league[name]).to_numpy()
+            base = np.select([own_league == lg for lg in self.league_base], list(self.league_base.values()))
             raw = base + config.TEAM_WEIGHT * (form[c] - base)
             own = np.array([d for d, *_ in self.team_games.get(c, [])], dtype=int) - days[0]
             last = np.searchsorted(own, days - days[0], side="right") - 1
-            opening = next((d for d, _, s in self.team_games.get(c, ()) if s == config.CURRENT_SEASON), self.today) - days[0] - 1
-            self.opening_level[c] = raw[max(opening, 0)]
+            first = next((d for d, _, s in self.team_games.get(c, ()) if s == config.CURRENT_SEASON), self.today) - days[0] - 1
+            self.opening_level[c] = raw[max(first, 0)]
             self.level[c] = np.where(last >= 0, raw[own[np.maximum(last, 0)]] if len(own) else raw, raw)
 
     def _team_level(self, code, day):
         return self.level[code, np.clip(day - self.day0 + 1, 0, self.level.shape[1] - 1)]
+
+    def _missed(self) -> pd.DataFrame:
+        """Oyuncunun kendi kulübü resmi maç oynarken 0 dakika aldığı maçlar: index, day, count (art arda kaçıncı).
+
+        Sayaç oynayınca ve kulüp değişince sıfırlanır. Yeni kulübün maçları ilk maça çıkışından, yaz transferinde sezon
+        başından sayılır; sezon içinde ne zaman geldiği bilinmeyen oyuncu, oynayana kadar maç kaçırmış sayılmaz."""
+        out = []
+        for index, (pid, home) in enumerate(zip(self.pid, self.current_team)):
+            g = self.rows.iloc[self.first[index]:np.searchsorted(self.row_key, (pid + 1) * DAY_BASE)]
+            if not len(g):
+                continue
+            team, day, on = g["team_id"].map(self.team_code).to_numpy(), g["day"].to_numpy(), set(g["event_id"])
+            starts = np.flatnonzero(np.r_[True, team[1:] != team[:-1]])
+            ends = np.r_[starts[1:] - 1, len(team) - 1]
+            spans = [(team[a], day[a], day[b]) for a, b in zip(starts, ends)]
+            if team[-1] == home:
+                spans[-1] = (home, spans[-1][1], self.today)
+            elif g["season"].iat[-1] < config.CURRENT_SEASON:
+                opening = next((d for d, _, s in self.team_games.get(home, ()) if s == config.CURRENT_SEASON), self.today + 1)
+                spans.append((home, opening, self.today))
+            for t, first, last in spans:
+                consecutive_missed_team_matches = 0
+                for d, event, _ in self.team_games.get(t, ()):
+                    if first <= d <= last:
+                        consecutive_missed_team_matches = 0 if event in on else consecutive_missed_team_matches + 1
+                        if consecutive_missed_team_matches:
+                            out.append((index, d, consecutive_missed_team_matches))
+        return pd.DataFrame(out, columns=["index", "day", "count"], dtype=int)
 
     def _states(self) -> None:
         """Her oyuncuyu oynadığı resmi maçlarda yürütür ve her maçtan sonraki durumunu saklar. Elo başka hiçbir gün değişmez:
@@ -315,8 +382,9 @@ class PlayerModel:
         self.state_first = np.searchsorted(self.state_key, self.pid * DAY_BASE)
 
     def _team_elo(self, code, day, values=None):
+        """O gün sonundaki Elo; takımın ilk kaydından önceki günlerde o ilk kayıt."""
         i = np.searchsorted(self.elo_key, code * DAY_BASE + day, side="right") - 1
-        return (self.elo_value if values is None else values)[np.maximum(i, 0)]
+        return (self.elo_value if values is None else values)[np.maximum(i, np.searchsorted(self.elo_key, code * DAY_BASE))]
 
     # --- Belirli bir gündeki durum ---
 
@@ -375,15 +443,9 @@ class PlayerModel:
         return s["player_elo"] - unpaid + self._talent(s) * (league + config.VALUE_ABSENCE_RELIEF * absence)
 
     def _tail_factor(self, value_elo: pd.Series, s: pd.DataFrame, age: np.ndarray, day: int) -> pd.Series:
-        """Mevkisinin en iyilerinde değeri üstel olarak açar. Eşikler bugünkü dağılımdan gelir ve bütün geçmişte
-        aynıdır; yoksa grafikler dağılımla birlikte oynardı."""
+        """Mevkisinin en iyilerinde değeri üstel olarak açar. Eşikler config'dedir: her gece dağılımdan ölçülseydi
+        oynamayan oyuncunun değeri de oynardı."""
         primary = self.players["primary"]
-        if self._tail is None:
-            if day != self.today:
-                self.snapshot(self.today)
-            else:
-                groups = value_elo[s["seen"]].groupby(primary[s["seen"]])
-                self._tail = pd.DataFrame({q: groups.quantile(q) for q, _ in config.VALUE_TAIL})
         extra = sum(slope * (value_elo - primary.map(self._tail[q])).clip(lower=0) / 100
                     for q, slope in config.VALUE_TAIL)
         return np.exp(extra.fillna(0) * ramp(age, *config.VALUE_TAIL_AGES, values=(1, 0)))
@@ -569,17 +631,26 @@ class PlayerModel:
         by_day = dict(list(r.groupby("day")))
 
         value, settled = target.copy(), np.zeros(seen.shape, bool)
+        absent = self.missed[self.missed["count"] > config.VALUE_MISSED_FREE]
+        absent = {day: g["index"].to_numpy() for day, g in absent.groupby("day")}
+        drop, floor = -np.log1p(-config.VALUE_MISSED_LOSS), -np.log1p(-config.VALUE_MISSED_LOSS_CAP)
+        lost = np.zeros(len(self.pid))  # kaçırılan maçlarla giden ve henüz geri kazanılmayan pay (log)
         count = seen[0].astype(int)  # değere giren maç sayısı
         for t in range(1, len(target)):
             day, goal = self.value_day0 + t, target[t]
             now = np.where(count > 0, value[t - 1], goal)
+            if len(out := absent.get(day, ())):
+                step = np.where(count[out] > 0, np.minimum(drop, floor - lost[out]), 0.0)
+                now[out], lost[out] = now[out] - step, lost[out] + step
             m = by_day.get(day, r.iloc[:0])
             i = np.searchsorted(self.pid, m["player_id"])
             m, i = m[known := m["club"].to_numpy(bool) | (count[i] > 0)], i[known]
             learn = config.VALUE_START_GAIN / (count[i] + config.VALUE_START_GAIN)
             club = m["club"].to_numpy(bool)
-            now[i] += np.where(club & (count[i] < config.VALUE_START_MATCHES), learn * (goal[i] - now[i]),
-                               match_step(now[i], goal[i], m))
+            step = np.where(club & (count[i] < config.VALUE_START_MATCHES), learn * (goal[i] - now[i]), match_step(now[i], goal[i], m))
+            now[i] += step
+            # Oynadıkça geri kazanılır; değer hedefine ulaştıysa geri kazanılacak pay kalmamıştır.
+            lost[i] = np.clip(lost[i] - np.maximum(step, 0), 0, np.maximum(goal[i] - now[i], 0))
             i = i[club]  # ilk değerleme dönemi kulüp maçlarıyla sayılır
             count[i] += 1
             settled[t:, i[count[i] >= config.VALUE_START_MATCHES]] = True
@@ -630,7 +701,7 @@ class PlayerModel:
                 # Milli takımların ölçeği kulüplerinkinden ayrıdır; rakip gücü yazılmaz.
                 "opponent": m.opponent if m.competition in config.INTERNATIONAL_WEIGHTS else team_name(m.opponent),
                 "opponent_elo": None if np.isnan(m.opponent_elo) else round(m.opponent_elo), "minutes": m.minutes, "goals": m.goals, "assists": m.assists,
-                "elo_delta": None if np.isnan(m.elo_delta) else round(m.elo_delta, 1),
+                "elo_delta": None if np.isnan(m.elo_delta) else round(m.elo_delta, 1) + 0.0,  # -0.0 yazılmaz
                 "value_delta": None if np.isnan(m.value_delta) else int(round_change(m.value_delta))})
         return out
 
@@ -645,8 +716,9 @@ class PlayerModel:
     def season_changes(self) -> pd.DataFrame:
         """Bu sezonun oyuncu × maç satırları, milli maçlar dahil (`event_id` ve `team_id` boştur), gün sırasında.
 
-        `elo_delta` ve `value_delta`, maç günü sonu ile bir önceki günün farkıdır (yuvarlanmamış). Oyuncunun Elo'su ve
-        değeri yalnızca maçlarda değiştiği için bir dönemin değişimi, o dönemdeki satırların toplamıdır. İlk maçında
+        `elo_delta` ve `value_delta`, maç günü sonu ile bir önceki günün farkıdır (yuvarlanmamış). Oyuncunun Elo'su
+        yalnızca maçlarda değiştiği için bir dönemin Elo değişimi, o dönemdeki satırların toplamıdır. Değer, kulübünün
+        oyuncusuz oynadığı maçlarda da düşebilir; onların burada satırı yoktur. İlk maçında
         `elo_delta`, ilk değerleme döneminde `value_delta` NaN'dır."""
         if self._changes is None:
             r = self.rows[(self.rows["season"] == config.CURRENT_SEASON) & self.rows["player_id"].isin(self.pid)]
@@ -705,6 +777,14 @@ def league_targets() -> dict[str, float]:
     """Liglerin hedef toplam değeri: Transfermarkt toplamı, en büyük ligle makası VALUE_LEAGUE_SOFTENING kadar daraltılmış."""
     top = max(lg.market_target_eur for lg in config.LEAGUES.values())
     return {c: lg.market_target_eur * (top / lg.market_target_eur) ** config.VALUE_LEAGUE_SOFTENING for c, lg in config.LEAGUES.items()}
+
+
+def tail_thresholds(model: PlayerModel) -> dict[str, tuple[int, ...]]:
+    """config.VALUE_TAIL_ELO: mevkinin değer Elo'sundaki üst yüzdelikler, bugünkü dağılımdan."""
+    s = model.snapshot(model.today)
+    groups = model._value_elo(s)[s["seen"]].groupby(model.players["primary"][s["seen"]])
+    table = pd.DataFrame({q: groups.quantile(q) for q, _ in config.VALUE_TAIL}).round().astype(int)
+    return {p: tuple(table.loc[p].tolist()) for p in config.POSITIONS}
 
 
 def market_factors(model: PlayerModel) -> dict[str, float]:
