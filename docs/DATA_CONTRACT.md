@@ -637,12 +637,12 @@ Değer iki adımda hesaplanır. Önce oyuncunun o günkü **hedef değeri** bulu
 | Mevki | Ölçülenler (ağırlıklar `SCORE_WEIGHTS`) |
 |---|---|
 | `GK` | isabetli şutta beklenenden fazla kurtarış, sahadayken yenen gol, gol yememe, ayarlı gol farkı, kurtarış sayısı, faul ve kart |
-| `CB` | sahadayken yenen gol, ayarlı gol farkı, faul ve kart, gol yememe, gol, asist |
-| `LB`, `RB` | sahadayken yenen gol, ayarlı gol farkı, asist, kilit pas, faul ve kart, gol yememe, gol |
-| `DM`, `CM`, `AM` | ayarlı gol farkı, kilit pas, gol, asist, kazanılan faul; `DM` ve `CM`'de sahadayken yenen gol ile faul ve kart, `AM`'de isabetli şut |
+| `CB` | sahadayken yenen gol, ayarlı gol farkı, savunma müdahalesi, faul ve kart, gol yememe, gol, asist |
+| `LB`, `RB` | sahadayken yenen gol, ayarlı gol farkı, savunma müdahalesi, asist, kilit pas, faul ve kart, gol yememe, gol |
+| `DM`, `CM`, `AM` | ayarlı gol farkı, kilit pas, gol, asist, kazanılan faul; `DM` ve `CM`'de savunma müdahalesi, sahadayken yenen gol ile faul ve kart, `AM`'de isabetli şut |
 | `LW`, `RW`, `ST` | gol, asist, isabetli şut, şut, kilit pas, ayarlı gol farkı, kazanılan faul |
 
-  Ayarlı gol farkı (`adjusted_plus_minus`): oyuncu sahadayken takımının attığı ve yediği gollerin farkı ile rakibin Elo'suna göre beklenen fark arasındaki fark. Yenen gol de beklenenle karşılaştırılır. Kilit pas `TUR-1`, `BEL-1` ve `SCO-1` maçlarında, şut ve kurtarış bazı UEFA eleme ve milli maçlarda yoktur. Top kapma, pas arası, uzaklaştırma, pas yüzdesi ve çalım kaynakta oyuncu başına hiç yoktur.
+  Ayarlı gol farkı (`adjusted_plus_minus`): oyuncu sahadayken takımının attığı ve yediği gollerin farkı ile rakibin Elo'suna göre beklenen fark arasındaki fark. Yenen gol de beklenenle karşılaştırılır. Kilit pas `TUR-1`, `BEL-1` ve `SCO-1` maçlarında, şut ve kurtarış bazı UEFA eleme ve milli maçlarda yoktur. Savunma müdahalesi (top kapma, pas arası, uzaklaştırma) kaynakta tek sayıdır ve 2026/27'de başlar; yarışmanın o mevkideki ortalamasına ve takımın üstünlüğüne göre ölçülür. Milli maçlarda yoktur. Pas yüzdesi ve çalım kullanılmaz.
 - **Zaman maçla ölçülür.** Süre ve performans payları takvimle eskimez; yaz arası, devre arası ve milli ara Elo'yu değiştirmez.
 - **Transfer:** oyuncu daha güçlü ya da daha zayıf takıma Elo'suyla aynen gelir. Takımından zayıf görünen oyuncu kazandıkça yükselir, güçlü görünen beklenenin altında kaldıkça düşer. Daha zayıf takıma geçenin değerinde eski ligin ölçeği, getirdiği fark durdukça geçerli kalır.
 - **Hiç oynamamış oyuncu** takımının sezon başındaki seviyesinde bir yedek sayılır.

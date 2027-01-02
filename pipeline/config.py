@@ -15,6 +15,7 @@ PLAYERS_CSV = CACHE_DIR / "players.csv"
 SQUADS_CSV = CACHE_DIR / "squads.csv"
 NATIONAL_DIR = CACHE_DIR / "national"  # matches/{takvim yılı}.csv, teams.csv, squads.csv
 STATS_DIR = CACHE_DIR / "stats"
+INTERVENTIONS_DIR = CACHE_DIR / "interventions"
 SNAPSHOTS_DIR = CACHE_DIR / "snapshots"  # {lig}.json: her hafta başındaki şampiyonluk ihtimalleri
 INCIDENTS_CSV = CACHE_DIR / "incidents.csv"  # kartlar ve kendi kalesine goller
 CONTRACT_MD = PIPELINE_DIR.parent / "docs" / "DATA_CONTRACT.md"
@@ -43,17 +44,17 @@ class League:
 
 # Piyasa toplamları: Transfermarkt verisi, SportingPedia derlemesi, 21 Eylül 2026.
 LEAGUES: dict[str, League] = {lg.contract_code: lg for lg in [
-    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.361),
+    League("E0", "ENG-1", "Premier League", "England", "eng.1", 20, 3, "goal_difference", 13_160_000_000, 0.362),
     League("SP1", "ESP-1", "La Liga", "Spain", "esp.1", 20, 3, "head_to_head", 5_880_000_000, 0.345),
-    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.374),
-    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.416),
-    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.384),
-    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.697),
-    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.319),
-    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.41),
+    League("D1", "GER-1", "Bundesliga", "Germany", "ger.1", 18, 2, "goal_difference", 4_930_000_000, 0.373),
+    League("I1", "ITA-1", "Serie A", "Italy", "ita.1", 20, 3, "head_to_head", 5_860_000_000, 0.418),
+    League("F1", "FRA-1", "Ligue 1", "France", "fra.1", 18, 2, "goal_difference", 3_940_000_000, 0.383),
+    League("T1", "TUR-1", "Süper Lig", "Türkiye", "tur.1", 18, 3, "head_to_head", 1_700_000_000, 0.693),
+    League("N1", "NED-1", "Eredivisie", "Netherlands", "ned.1", 18, 2, "goal_difference", 1_300_000_000, 0.32),
+    League("P1", "POR-1", "Liga Portugal", "Portugal", "por.1", 18, 2, "head_to_head", 1_830_000_000, 0.412),
     League("B1", "BEL-1", "Belgian Pro League", "Belgium", "bel.1", 18, 2, "wins", 980_780_000, 0.42),
     League("SC0", "SCO-1", "Scottish Premiership", "Scotland", "sco.1", 12, 1, "goal_difference",
-           386_480_000, 0.925, split_after=33),
+           386_480_000, 0.92, split_after=33),
 ]}
 # Mevcut web arayüzünün okuduğu teams/players/fixtures.json yalnızca bu ligleri içerir.
 LEGACY_LEAGUES = ("ENG-1", "TUR-1")
@@ -103,6 +104,9 @@ LINEUP_SEASONS = list(range(FIRST_LINEUP_SEASON, CURRENT_SEASON + 1))
 
 FOOTBALL_DATA_URL = "https://football-data.co.uk/mmz4281/{season}/{league}.csv"
 ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}"
+# Savunma müdahalesi yalnızca bu adreste vardır; takım × maç başına bir istek.
+ESPN_LEADERS_URL = "https://sports.core.api.espn.com/v2/sports/soccer/leagues/{slug}/events/{event}/competitions/{event}/competitors/{team}/leaders"
+INTERVENTION_REQUESTS = 2500   # bir çalıştırmada en çok; kalanı sonraki gün
 
 HTTP_TIMEOUT = 30
 HTTP_RETRIES = 3
@@ -249,24 +253,31 @@ ROLE_PRIOR_MATCHES = 3.0  # yeni oyuncunun süre payı bu kadar maçlık RESERVE
 RESERVE_SHARE = 0.20
 PERFORMANCE_ELO = 60.0    # mevkisindeki düzenli oyunculardan bir standart sapma iyi olmanın karşılığı (performance.py)
 STATS_PRIOR_MINUTES = 900 # az oynayanın skoru mevki ortalamasına bu ağırlıkla çekilir
-# Mevki skorunun sinyalleri ve ağırlıkları. Kaynakta oyuncu başına top kapma, pas arası, uzaklaştırma, pas ve çalım yoktur.
+# Mevki skorunun sinyalleri ve ağırlıkları.
 # adjusted_plus_minus: oyuncu sahadayken atılan ve yenen gollerin, rakibin Elo'suna göre beklenen gol farkından farkı;
 # defending: bunun yalnızca yenen gol kısmı; shot_stopping: isabetli şutlarda ortalama kaleciden fazla kurtarış;
 # discipline: faul ve kartlar (eksi)
-_FULL_BACK = {"defending": 0.25, "adjusted_plus_minus": 0.20, "clean_sheet": 0.05, "assists": 0.17, "key_passes": 0.17,
-              "goals": 0.04, "discipline": 0.12}
+# interventions: savunma müdahaleleri (top kapma, pas arası, uzaklaştırma...), yarışma ve mevki ortalamasına göre. Kaynakta
+# 2026/27'de başlar. Oyuncunun kalıcı bir özelliğidir (iki yarı arası korelasyon 0,4-0,55) ama takımının sonraki sonuçlarını
+# öngörmez; bu yüzden ağırlığı sınırlıdır.
+_FULL_BACK = {"defending": 0.18, "adjusted_plus_minus": 0.18, "interventions": 0.15, "clean_sheet": 0.05, "assists": 0.16,
+              "key_passes": 0.16, "goals": 0.04, "discipline": 0.08}
 _WINGER = {"goals": 0.27, "assists": 0.19, "shots_on_target": 0.11, "shots": 0.08, "key_passes": 0.19, "fouled": 0.06,
            "adjusted_plus_minus": 0.10}
 SCORE_WEIGHTS = {
     "GK": {"shot_stopping": 0.32, "defending": 0.25, "clean_sheet": 0.18, "adjusted_plus_minus": 0.10, "saves": 0.10, "discipline": 0.05},
-    "CB": {"defending": 0.38, "adjusted_plus_minus": 0.25, "clean_sheet": 0.10, "goals": 0.06, "assists": 0.06, "discipline": 0.15},
+    "CB": {"defending": 0.28, "adjusted_plus_minus": 0.22, "interventions": 0.20, "clean_sheet": 0.08, "goals": 0.06, "assists": 0.06, "discipline": 0.10},
     "LB": _FULL_BACK, "RB": _FULL_BACK,
-    "DM": {"adjusted_plus_minus": 0.38, "defending": 0.15, "key_passes": 0.15, "goals": 0.08, "assists": 0.09, "fouled": 0.05, "discipline": 0.10},
-    "CM": {"adjusted_plus_minus": 0.30, "defending": 0.05, "key_passes": 0.20, "goals": 0.20, "assists": 0.15, "fouled": 0.05, "discipline": 0.05},
+    "DM": {"adjusted_plus_minus": 0.30, "interventions": 0.18, "defending": 0.12, "key_passes": 0.15, "goals": 0.07, "assists": 0.08, "fouled": 0.04, "discipline": 0.06},
+    "CM": {"adjusted_plus_minus": 0.28, "interventions": 0.07, "defending": 0.05, "key_passes": 0.19, "goals": 0.19, "assists": 0.14, "fouled": 0.04, "discipline": 0.04},
     "AM": {"goals": 0.30, "assists": 0.20, "key_passes": 0.20, "adjusted_plus_minus": 0.15, "shots_on_target": 0.10, "fouled": 0.05},
     "LW": _WINGER, "RW": _WINGER,
     "ST": {"goals": 0.42, "assists": 0.13, "shots_on_target": 0.14, "shots": 0.09, "key_passes": 0.08, "fouled": 0.04, "adjusted_plus_minus": 0.10},
 }
+# Müdahale ölçeği bu günlerden bir kez öğrenilir ve sabittir; kayarsa oynamayanların Elo'su değişir.
+INTERVENTION_FIT_DAYS = ("2026-07-01", "2026-12-31")
+INTERVENTION_MIN_MATCHES = 20   # yarışma × mevki ortalaması için en az bu kadar 90 dakika
+INTERVENTION_EDGE = 0.04        # takımın her 100 Elo üstünlüğünde beklenen müdahale bu oranda azalır
 FOUL_CARD_SHARE, RED_CARD_WEIGHT = 0.15, 3.0   # sarı kart = 1
 SCORE_MIN_MATCHES = 8                          # yayılım, en az bu kadar 90 dakika oynayanlardan ölçülür
 SCORE_MIN_SPREAD, SCORE_MIN_TOTAL = 0.02, 0.2  # az veride skorun sıçramasını önleyen alt sınırlar
@@ -337,8 +348,8 @@ VALUE_ABSENCE_RELIEF, VALUE_ABSENCE_SHARE = 0.35, 0.75
 VALUE_TAIL = ((0.95, 0.25), (0.99, 0.25))
 # Eşikler, mevki başına değer Elo'su; `--calibrate-market` bugünkü dağılımdan hesaplar
 VALUE_TAIL_ELO = {
-    "GK": (1823, 1900), "CB": (1798, 1885), "LB": (1827, 1908), "RB": (1815, 1910), "DM": (1864, 1954),
-    "CM": (1799, 1943), "AM": (1839, 1976), "LW": (1846, 1932), "RW": (1835, 2003), "ST": (1800, 1947),
+    "GK": (1823, 1900), "CB": (1798, 1885), "LB": (1825, 1909), "RB": (1812, 1909), "DM": (1872, 1952),
+    "CM": (1798, 1943), "AM": (1839, 1976), "LW": (1846, 1932), "RW": (1837, 2002), "ST": (1800, 1947),
 }
 VALUE_TAIL_AGES = (27, 31)                    # ilk yaşa kadar tam, ikincide sıfır
 VALUE_ATTACK_POSITIONS = ("ST", "LW", "RW", "AM")

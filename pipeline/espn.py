@@ -14,6 +14,7 @@ MATCH_COLUMNS = ["event_id", "season", "competition", "stage", "date", "home_tea
 LINEUP_COLUMNS = ["event_id", "team_id", "player_id", "formation", "place", "minutes", "goals", "assists"]
 INCIDENT_COLUMNS = ["event_id", "player_id", "red_cards", "own_goals", "yellow_cards"]
 # Maç bazlı ek istatistikler; boş hücre "kaynakta yok" demektir, sıfır değildir.
+INTERVENTION_COLUMNS = ["event_id", "team_id", "player_id", "interventions"]
 STAT_COLUMNS = ["event_id", "player_id", "goals_for", "goals_against", "shots", "shots_on_target", "saves", "fouls", "fouled",
                 "key_passes"]
 SHOTS = ("shot-off-target", "shot-on-target", "shot-blocked", "shot-hit-woodwork")
@@ -174,6 +175,24 @@ def fetch_lineups(competition: str, event_id: int, extra_time: bool,
         return *parse_lineups(summary, event_id, length, registry), parse_stats(summary, event_id, length)
     except (KeyError, TypeError, ValueError) as e:
         raise SourceError(f"{competition} {event_id}: ESPN maç kadrosu biçimi beklenenden farklı ({e!r})") from e
+
+
+# --- Savunma müdahaleleri ------------------------------------------------------
+
+def parse_interventions(data: dict, event_id: int, team_id: str) -> list[tuple]:
+    """Takımın oyuncu başına savunma müdahalesi (top kapma, pas arası, uzaklaştırma...): INTERVENTION_COLUMNS satırları.
+    Kaynak o maçta saymamışsa herkes sıfırdır; o zaman tek bir boş satır döner."""
+    rows = [(event_id, team_id, int(re.search(r"/athletes/(\d+)", x["athlete"]["$ref"]).group(1)), int(x["value"]))
+            for c in data.get("categories") or [] if c["name"] == "defensiveInterventions" for x in c["leaders"]]
+    return rows if any(r[3] for r in rows) else [(event_id, team_id, "", "")]
+
+
+def fetch_interventions(competition: str, event_id: int, team_id: str, espn_team: int) -> list[tuple]:
+    url = config.ESPN_LEADERS_URL.format(slug=config.COMPETITIONS[competition].espn_slug, event=event_id, team=espn_team)
+    try:
+        return parse_interventions(get_json(url), event_id, team_id)
+    except (AttributeError, KeyError, TypeError, ValueError) as e:
+        raise SourceError(f"{competition} {event_id}: ESPN müdahale biçimi beklenenden farklı ({e!r})") from e
 
 
 # --- Takım kadroları ---------------------------------------------------------

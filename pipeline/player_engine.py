@@ -208,7 +208,8 @@ class PlayerModel:
         if self.position_fit is None:
             first = r["season"] == config.FIRST_LINEUP_SEASON
             first = first if first.any() else ~first
-            self.position_fit = performance.fit(r[first], own[first])
+            counted = r["date"].str[:10].between(*config.INTERVENTION_FIT_DAYS)
+            self.position_fit = performance.fit(r[first], own[first], r[counted], own[counted])
         self.rows["score"] = performance.match_scores(r, own, self.position_fit)
         abroad = self.international
         if len(abroad):

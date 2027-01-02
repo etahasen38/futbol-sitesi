@@ -63,6 +63,36 @@ def test_positions_are_judged_by_their_own_job():
     assert scored["ST"] > -2 * conceded["ST"] and -conceded["CB"] > 0.5 * scored["CB"]
 
 
+def with_interventions(rows, seed=2):
+    """Her ikinci oyuncu mevkisinden çok müdahale eder; "B" yarışmasında kaynak yarısını sayar."""
+    rng = np.random.default_rng(seed)
+    busy = np.where(rows["player_id"] % 2 == 0, 8, 4)
+    league = np.where(rows["player_id"] % 1000 < 10, "A", "B")
+    return rows.assign(competition=league, edge=0.0, interventions=rng.poisson(busy) * np.where(league == "A", 2, 1))
+
+
+def test_defensive_work_counts_for_defenders_only():
+    rows = with_interventions(games())
+    fitted = performance.fit(rows, rows["position"], rows, rows["position"])
+    for position in config.POSITIONS:
+        gain = effect(position, fitted, rows, interventions=30)
+        assert gain > 0 if "interventions" in config.SCORE_WEIGHTS[position] else gain == 0
+    assert effect("CB", fitted, rows, interventions=30) > effect("CM", fitted, rows, interventions=30) > 0
+    rate = fitted.interventions                                        # kaynağın az saydığı lig cezalandırılmaz
+    assert rate["A", "CB"] == pytest.approx(2 * rate["B", "CB"], rel=0.1)
+    full, half = (rows[(rows["position"] == "CB") & (rows["competition"] == c)].head(1).assign(
+        goals=0, assists=0, goals_for=1, goals_against=1, shots=0, shots_on_target=0, saves=0, fouls=0, fouled=0, key_passes=0,
+        interventions=rate[c, "CB"]) for c in "AB")
+    assert scores(full, fitted)[0] == pytest.approx(scores(half, fitted)[0])
+
+
+def test_missing_interventions_are_neutral():
+    rows = with_interventions(games())
+    fitted = performance.fit(rows, rows["position"], rows, rows["position"])
+    bare = scores(rows.assign(interventions=np.nan), fitted)
+    assert bare == pytest.approx(scores(rows.drop(columns=["interventions", "edge"]), fitted)) and np.isfinite(bare).all()
+
+
 def test_plus_minus_is_measured_against_the_expectation():
     rows = games()
     fitted = performance.fit(rows, rows["position"])

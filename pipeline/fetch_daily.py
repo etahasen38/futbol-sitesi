@@ -181,6 +181,45 @@ def update_lineups(matches: pd.DataFrame, registry: TeamRegistry) -> tuple[int, 
     return fetched, len(todo) - fetched, names
 
 
+# --- Savunma müdahaleleri ------------------------------------------------------
+
+def load_interventions() -> pd.DataFrame:
+    frames = [pd.read_csv(p) for p in sorted(config.INTERVENTIONS_DIR.glob("*/*.csv"))]
+    return pd.concat(frames) if frames else pd.DataFrame(columns=espn.INTERVENTION_COLUMNS)
+
+
+def update_interventions(matches: pd.DataFrame, registry: TeamRegistry, limit: int | None = None) -> int:
+    """On ligin takımlarının, kadrosu çekilmiş maçlarındaki savunma müdahalelerini tamamlar; en yeni maç önce.
+    Kalan istek sayısını döndürür. Bu veri olmadan da model çalışır."""
+    domestic = matches[matches["competition"].isin(config.LEAGUES)]
+    members = set(zip(domestic["season"], domestic["home_team_id"]))
+    lineups = load_lineups()
+    pairs = set(zip(*[lineups.dropna(subset=["player_id", "team_id"])[c] for c in ("event_id", "team_id")]))
+    have = load_interventions()
+    have = set(zip(have["event_id"], have["team_id"]))
+    number = {t: e for e, t in registry.ids.items()}
+    todo = [(m.event_id, t, m.competition, m.date[:7]) for m in matches.sort_values("date", ascending=False).itertuples()
+            for t in (m.home_team_id, m.away_team_id)
+            if (m.event_id, t) in pairs and (m.event_id, t) not in have and (m.season, t) in members and t in number]
+    jobs = todo[:config.INTERVENTION_REQUESTS if limit is None else limit]
+    done = 0
+    for i in range(0, len(jobs), LINEUP_BATCH):
+        results, errors = get_many(jobs[i:i + LINEUP_BATCH], lambda j: espn.fetch_interventions(j[2], j[0], j[1], number[j[1]]))
+        new: dict[Path, list] = {}
+        for (_, _, competition, month), rows in results.items():
+            new.setdefault(config.INTERVENTIONS_DIR / competition / f"{month}.csv", []).extend(rows)
+        for path, rows in new.items():
+            old = [pd.read_csv(path, dtype=str, keep_default_na=False)] if path.exists() else []
+            write_csv_atomic(pd.concat([*old, pd.DataFrame(rows, columns=espn.INTERVENTION_COLUMNS).astype(str)]), path)
+        done += len(results)
+        log.info("Savunma müdahaleleri: %d/%d", min(i + LINEUP_BATCH, len(jobs)), len(jobs))
+        for job, e in list(errors.items())[:3]:
+            log.warning("Maç %d savunma verisi alınamadı: %s", job[0], e)
+        if len(errors) > len(results):  # adres kapalı ya da sınır doldu; yarın sürer
+            break
+    return len(todo) - done
+
+
 # --- Takım kadroları ---------------------------------------------------------
 
 def update_squads(matches: pd.DataFrame, registry: TeamRegistry, names: dict[int, str]) -> list[str]:
@@ -235,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     fetched, left, names = update_lineups(matches, registry)
     log.info("%d maçın kadrosu çekildi, %d maç sonraki çalıştırmaya kaldı.", fetched, left)
     update_squads(matches, registry, names)
+    if left := update_interventions(matches, registry):
+        log.warning("%d takım-maçın savunma verisi sonraki çalıştırmaya kaldı.", left)
     registry.save()
     return 0
 

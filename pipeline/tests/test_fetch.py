@@ -325,3 +325,12 @@ def test_season_rolls_over_in_july(monkeypatch):
     assert config.season_start_year(date(2027, 6, 30)) == 2026
     assert config.season_start_year(date(2027, 7, 1)) == 2027
     assert config.season_code(2026) == "2627"
+
+
+def test_interventions_are_read_per_player():
+    ref = "http://x/seasons/2026/athletes/{}?lang=en"
+    leaders = [{"value": v, "athlete": {"$ref": ref.format(p)}} for p, v in ((7, 5.0), (8, 0.0))]
+    data = {"categories": [{"name": "goals", "leaders": leaders[:1]}, {"name": "defensiveInterventions", "leaders": leaders}]}
+    assert espn.parse_interventions(data, 1, "goztepe") == [(1, "goztepe", 7, 5), (1, "goztepe", 8, 0)]
+    for empty in ({}, {"categories": [{"name": "defensiveInterventions", "leaders": leaders[1:]}]}):
+        assert espn.parse_interventions(empty, 1, "goztepe") == [(1, "goztepe", "", "")]   # kaynak saymamış

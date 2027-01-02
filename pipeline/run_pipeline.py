@@ -48,7 +48,9 @@ def uefa_fixtures(matches: pd.DataFrame) -> pd.DataFrame:
 
 def with_stats(lineups: pd.DataFrame) -> pd.DataFrame:
     """Kadro satırlarına maçın ek istatistiklerini ekler; olmayan alan NaN kalır."""
-    return lineups.merge(fetch_daily.load_stats(), on=["event_id", "player_id"], how="left")
+    extra = fetch_daily.load_interventions().dropna(subset=["player_id"])[["event_id", "player_id", "interventions"]]
+    return lineups.merge(fetch_daily.load_stats(), on=["event_id", "player_id"], how="left").merge(
+        extra.drop_duplicates(["event_id", "player_id"]), on=["event_id", "player_id"], how="left")
 
 
 def international_games() -> pd.DataFrame | None:

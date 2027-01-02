@@ -8,7 +8,7 @@ goller ile gol ve asist kalır.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -26,6 +26,9 @@ class Fit:
     mean: pd.DataFrame
     spread: pd.DataFrame
     total: pd.Series
+    total_counted: pd.Series  # müdahale verisi olan maçlarda `total`; ek sinyal toplam skorun yayılımını değiştirir
+    # Yarışma ve mevki başına 90 dakikada ortalama savunma müdahalesi: kaynak bazı liglerde daha azını sayıyor.
+    interventions: dict[tuple[str, str], float] = field(default_factory=dict)
 
 
 def _signals(rows: pd.DataFrame, save_rate: float) -> pd.DataFrame:
@@ -45,7 +48,25 @@ def _signals(rows: pd.DataFrame, save_rate: float) -> pd.DataFrame:
     out["saves"] = column("saves")
     out["shot_stopping"] = out["saves"] - save_rate * (out["saves"] + against)
     out["discipline"] = -(column("fouls") * config.FOUL_CARD_SHARE + column("yellow_cards", 0) + config.RED_CARD_WEIGHT * column("red_cards", 0))
+    out["interventions"] = np.nan  # fit sonrası _centered ekler
     return pd.DataFrame(out)[SIGNALS]
+
+
+def intervention_rates(rows: pd.DataFrame, position: pd.Series) -> dict[tuple[str, str], float]:
+    known = rows[rows["interventions"].notna()]
+    g = known.groupby([known["competition"], position[known.index]])[["interventions", "minutes"]].sum()
+    g = g[(g["minutes"] >= 90 * config.INTERVENTION_MIN_MATCHES) & (g["interventions"] > 0)]
+    return (g["interventions"] / g["minutes"] * 90).to_dict()
+
+
+def _interventions(rows: pd.DataFrame, position: pd.Series, rates: dict) -> pd.Series:
+    """Müdahale sayısının, o yarışmada o mevkinin beklenenine oranından farkı. Topa daha çok sahip olan güçlü takımın
+    savunmacısından daha az müdahale beklenir."""
+    if not rates or not {"interventions", "edge"} <= set(rows):  # milli maçta yok
+        return pd.Series(np.nan, index=rows.index)
+    rate = pd.Series([rates.get(k, np.nan) for k in zip(rows["competition"], position)], index=rows.index)
+    usual = rate * (1 - config.INTERVENTION_EDGE * rows["edge"] / 100).clip(0.5, 1.5)
+    return pd.to_numeric(rows["interventions"]) / usual - rows["minutes"] / 90
 
 
 def _spread(values: pd.DataFrame, rows: pd.DataFrame, position: pd.Series, floor: float) -> pd.DataFrame:
@@ -65,12 +86,15 @@ def _combine(centered: pd.DataFrame, position: pd.Series, spread: pd.DataFrame) 
     return pd.Series(np.divide(score, present, out=np.zeros(len(score)), where=present > 0), index=centered.index)
 
 
-def _centered(rows: pd.DataFrame, position: pd.Series, save_rate: float, mean: pd.DataFrame) -> pd.DataFrame:
-    return _signals(rows, save_rate) - mean.loc[position].to_numpy() * (rows["minutes"] / 90).to_numpy()[:, None]
+def _centered(rows: pd.DataFrame, position: pd.Series, save_rate: float, mean: pd.DataFrame, rates: dict) -> pd.DataFrame:
+    out = _signals(rows, save_rate) - mean.loc[position].to_numpy() * (rows["minutes"] / 90).to_numpy()[:, None]
+    return out.assign(interventions=_interventions(rows, position, rates))
 
 
-def fit(rows: pd.DataFrame, position: pd.Series) -> Fit:
-    """`rows`: kulüp maçları; `position`: her satırdaki oyuncunun asıl mevkisi."""
+def fit(rows: pd.DataFrame, position: pd.Series, recent: pd.DataFrame | None = None, recent_position: pd.Series | None = None) -> Fit:
+    """`rows`: kulüp maçları; `position`: her satırdaki oyuncunun asıl mevkisi.
+
+    Savunma müdahalesi kaynakta 2026/27'de başladığı için ölçeği ayrı bir dönemden, `recent` satırlarından bulunur."""
     keepers = rows[position == "GK"]
     save_rate = 0.7
     if "saves" in keepers and "goals_against" in keepers:
@@ -80,13 +104,25 @@ def fit(rows: pd.DataFrame, position: pd.Series) -> Fit:
     raw = _signals(rows, save_rate)
     part = raw.notna().mul(rows["minutes"] / 90, axis=0).groupby(position).sum()
     mean = (raw.groupby(position).sum() / part.where(part > 0)).reindex(config.POSITIONS).fillna(0)
-    centered = _centered(rows, position, save_rate, mean)
+    rates = {} if recent is None or "interventions" not in recent else intervention_rates(recent, recent_position)
+    centered = _centered(rows, position, save_rate, mean, rates)
     spread = _spread(centered, rows, position, config.SCORE_MIN_SPREAD)
+    if rates:
+        values = _interventions(recent, recent_position, rates).to_frame("interventions")
+        spread["interventions"] = _spread(values, recent, recent_position, config.SCORE_MIN_SPREAD)["interventions"]
     total = _spread(_combine(centered, position, spread).to_frame("total"), rows, position, config.SCORE_MIN_TOTAL)["total"]
-    return Fit(save_rate, mean, spread, total)
+    counted = total
+    if rates:
+        late = _centered(recent, recent_position, save_rate, mean, rates)
+        late = late[late["interventions"].notna()]
+        widths = [_spread(_combine(x, recent_position[x.index], spread).to_frame("total"), recent.loc[x.index],
+                          recent_position[x.index], config.SCORE_MIN_TOTAL)["total"] for x in (late, late.assign(interventions=np.nan))]
+        counted = total * widths[0] / widths[1]
+    return Fit(save_rate, mean, spread, total, counted, rates)
 
 
 def match_scores(rows: pd.DataFrame, position: pd.Series, fitted: Fit) -> np.ndarray:
     """Maç başına skor; dakikayla orantılıdır, 90 dakikalık ortalaması oyuncunun mevki içindeki z-skorudur."""
-    score = _combine(_centered(rows, position, fitted.save_rate, fitted.mean), position, fitted.spread)
-    return score.to_numpy() / fitted.total.loc[position].to_numpy()
+    centered = _centered(rows, position, fitted.save_rate, fitted.mean, fitted.interventions)
+    total = np.where(centered["interventions"].notna(), fitted.total_counted.loc[position], fitted.total.loc[position])
+    return _combine(centered, position, fitted.spread).to_numpy() / total
